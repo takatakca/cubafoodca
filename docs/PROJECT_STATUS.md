@@ -30,3 +30,13 @@
 **Not 100% complete.** See `TASK_QUEUE.md` and `AGENT_HANDOFF.md`.
 
 **Verification update — 2026-10-16:** `e3f766012d1184b7945539001d750acebe741ccb` has same-SHA successful CI [38625132202](https://github.com/takatakca/cubafoodca/actions/runs/38625132202), sitemap [38625132229](https://github.com/takatakca/cubafoodca/actions/runs/38625132229), MochaHost deploy [38625132193](https://github.com/takatakca/cubafoodca/actions/runs/38625132193), and headless Browser QA rerun [38625309171](https://github.com/takatakca/cubafoodca/actions/runs/38625309171). This update is a historical baseline, not proof of any subsequent commit.
+
+## Recovery audit — 2026-12-05
+
+- Current `main`: `028cdce1a4874e24e93baca764ba188f346e3435`; same-SHA CI `38951431302`, sitemap `38951431292`, MochaHost deployment `38951431325`, and Browser QA `38951538410` succeeded on 2026-10-16.
+- **Important status correction:** GitHub issue #14 was closed as **Not planned** on 2026-11-29. Older status text above calling it open is historical/stale. Closure does not demonstrate implementation or owner/legal approval.
+- The issue body and current migrations still describe public anonymous INSERT access with `WITH CHECK (true)` and no public SELECT. This is read protection, not effective spam/abuse prevention. No approved trusted-edge anti-abuse controls, trilingual consent/privacy wording, or staging security evidence were found in the reviewed project record.
+- Do not call intake production-grade or privacy-compliant until owner/legal approval, authorized staged server-edge/RLS changes, and negative/positive security tests are evidenced. No production DB changes or synthetic submissions were made.
+- Fresh direct public HTTP checks were unavailable due this session's outbound DNS/network failure. Historical Actions success is not a fresh live browser check.
+
+— Taktak, 2026-12-05
