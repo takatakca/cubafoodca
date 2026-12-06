@@ -31,3 +31,13 @@
 1. Read newest `main` SHA and all workflows sharing that SHA. Diagnose failures via per-job logs, keep release rollback/health gates.
 2. If all green, continue safe P1 SEO/canonical checks and responsive-media review. No synthetic participant insertion on production.
 3. Keep this handoff up-to-date before another session ends and do not claim 100% completion until #14 and #161 are resolved.
+
+## Recovery audit — 2026-12-05
+
+- Current `main` is `028cdce1a4874e24e93baca764ba188f346e3435`. Same-SHA CI `38951431302`, sitemap `38951431292`, MochaHost deployment `38951431325`, and Browser QA `38951538410` are successful (2026-10-16). These are historical same-SHA release records, not a fresh HTTP check from this session.
+- GitHub issue #14 is **closed / Not planned** as of 2026-11-29. Older sections in this handoff and queue that call it OPEN are stale. Its underlying legal/security requirements remain unresolved: anonymous browser INSERT with `WITH CHECK (true)` is still documented; no approved trusted-edge anti-abuse implementation or approved trilingual privacy/consent package has been evidenced.
+- Do not silently reopen #14 or treat its closure as approval. Owner/legal must decide the disclosure/controller/retention/consent terms and authorize staging migration/testing before any production RLS/grant change. No synthetic production submissions.
+- Direct public `/healthz`, `robots.txt`, and sitemap HTTP checks were attempted but this session's outbound DNS/network access failed. Do not claim fresh direct-live verification.
+- Documentation audit is tracked in draft PR #16; it does not authorize a production change.
+
+— Taktak, 2026-12-05
