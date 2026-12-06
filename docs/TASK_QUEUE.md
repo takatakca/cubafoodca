@@ -16,3 +16,15 @@ Read alongside `PROJECT_STATUS.md` and `AGENT_HANDOFF.md`. Choose the first **un
 | P2 | OWNER EVIDENCE | Add verified land area, institutional approvals, partner identities, operational reports or crop/aid figures only when documented. |
 
 Do not equate UI checks with server-side abuse controls; #14 remains a gate until the approved migration is independently proven.
+
+## Recovery audit — 2026-12-05
+
+| Priority | Status | Acceptance |
+|---|---|---|
+| P0 | OWNER DECISION REQUIRED — issue #14 closed Not planned (2026-11-29) | Owner/legal must decide and approve controller identity, FR/EN/ES privacy disclosures, purposes, retention/deletion, processors/transfers, and separate operational-contact vs marketing consent. Do not silently reopen the issue or invent legal wording. |
+| P0 | BLOCKED — explicit staging/migration authorization | After owner/legal approval, authorize a staging-only trusted server-edge validation, anti-bot/rate limiting, bounded field validation, Supabase grants/RLS migration, no-public-read and tenant-boundary tests. Do not alter production grants/RLS or submit synthetic production records before staging evidence and explicit production authorization. |
+| P0 | BLOCKED — TAKATAK master service contract | `takatak-v1#161` remains the separate dependency for any identity/entitlement integration; do not invent endpoints or reuse another app credential. |
+
+Historical rows above that describe #14 as OPEN are superseded by this dated audit. Draft PR #16 records the recovery findings; no application or production changes are included.
+
+— Taktak, 2026-12-05
