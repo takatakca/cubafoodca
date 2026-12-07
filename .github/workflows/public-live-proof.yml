@@ -1,0 +1,18 @@
+name: Public LIVE proof
+on:
+  push:
+    branches: [fix/cubafood-finalisation-20261207]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch public health and record served release
+        run: |
+          set -eu
+          curl --fail --silent --show-error --max-time 30 --output health.json --write-out 'HTTP %{http_code}\n' https://cubafood.ca/healthz
+          jq -e '.ok == true and .service == "cubafood-web" and (.release_sha | test("^[a-f0-9]{40}$"))' health.json
+          jq '{ok,service,release_sha}' health.json
+          echo "Public health only; this does not certify SMTP, database or candidate deployment."
