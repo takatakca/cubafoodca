@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 import { Pool } from "pg";
 import { readServiceConfig } from "./service-config.server";
+import { intakeSchemas, type IntakeTable } from "./intake-schema.server";
 
 export function createServerServices(env: NodeJS.ProcessEnv = process.env) {
   const config = readServiceConfig(env);
@@ -27,6 +28,21 @@ export function createServerServices(env: NodeJS.ProcessEnv = process.env) {
         throw new Error("SMTP recipient not accepted");
       }
       return { messageId: result.messageId };
+    },
+    async insertIntake(table: IntakeTable, input: unknown) {
+      if (!Object.prototype.hasOwnProperty.call(intakeSchemas, table)) {
+        throw new Error("Unknown intake type");
+      }
+      const row = intakeSchemas[table].parse(input);
+      const entries = Object.entries(row).filter(([, value]) => value !== undefined);
+      const columns = entries.map(([key]) => '"' + key + '"').join(", ");
+      const placeholders = entries.map((_, index) => "$" + (index + 1)).join(", ");
+      const values = entries.map(([, value]) => value);
+      const duplicate = table === "newsletter_subscribers" ? " ON CONFLICT DO NOTHING" : "";
+      await pool.query(
+        'INSERT INTO public."' + table + '" (' + columns + ") VALUES (" + placeholders + ")" + duplicate,
+        values,
+      );
     },
     async verifyPostgres() {
       const result = await pool.query("SELECT 1 AS ok");
