@@ -1,0 +1,27 @@
+name: Validate service lockfile
+on:
+  push:
+    branches: [fix/cubafood-finalisation-20261207]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+      - run: bun install
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regenerated-service-lock
+          path: bun.lock
+          if-no-files-found: error
+      - run: bun install --frozen-lockfile
+      - run: bun test tests/service-config.test.ts
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run build
