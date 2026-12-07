@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useI18n } from "@/i18n";
 import { PRIMARY_NAV, SECONDARY_NAV, SITE } from "@/content/site";
 import { WhatsAppButton, EmailButton } from "./whatsapp";
+import { PrivacyNotice } from "./privacy-notice";
 
 export function Footer() {
   const { t } = useI18n();
@@ -84,6 +85,7 @@ export function Footer() {
             {t({ fr: "Pour demander l'accès, la rectification, la suppression de vos renseignements ou le retrait de votre consentement, communiquez avec nous.", en: "Contact us to request access, correction, deletion of your personal information or withdrawal of consent.", es: "Contáctenos para solicitar acceso, rectificación, eliminación de sus datos o retirar su consentimiento." })}
           </p>
           <div className="mt-3"><EmailButton /></div>
+          <PrivacyNotice />
         </section>
 
         <div className="mt-16 flex flex-col gap-3 border-t border-cream/15 pt-8 text-xs opacity-50 md:flex-row md:items-center md:justify-between">
