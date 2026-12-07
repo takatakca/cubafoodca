@@ -22,6 +22,6 @@ jobs:
           if-no-files-found: error
       - run: bun install --frozen-lockfile
       - run: bun test tests/service-config.test.ts
+      - run: bun run build
       - run: bun run typecheck
       - run: bun run lint
-      - run: bun run build
