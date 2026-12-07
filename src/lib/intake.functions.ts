@@ -10,7 +10,7 @@ export const submitIntake = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => envelope.parse(input))
   .handler(async ({ data }) => {
     // Keep the new endpoint closed until consent, abuse protection and migration are approved.
-    if (process.env.INTAKE_SERVER_ENABLED !== "true") {
+    if (process.env["INTAKE_SERVER_ENABLED"] !== "true") {
       throw new Error("Registration temporarily unavailable");
     }
     const { createServerServices } = await import("./services.server");
