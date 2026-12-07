@@ -16,8 +16,21 @@ export const submitIntake = createServerFn({ method: "POST" })
     const { createServerServices } = await import("./services.server");
     const services = createServerServices();
     try {
-      await services.insertIntake(data.table, data.row);
-      return { ok: true };
+      const saved = await services.insertIntake(data.table, data.row);
+      // Never report a failed registration after the database has accepted it.
+      // Durable retry and abuse controls are required before enabling intake.
+      if (saved.inserted && saved.email) {
+        try {
+          await services.sendText(
+            saved.email,
+            "Cuba Food — Confirmation / Confirmación",
+            "Votre inscription a été reçue. / Your registration was received. / Recibimos su inscripción.",
+          );
+        } catch {
+          return { ok: true, confirmationSent: false };
+        }
+      }
+      return { ok: true, confirmationSent: Boolean(saved.inserted && saved.email) };
     } catch {
       throw new Error("Registration could not be saved");
     } finally {
