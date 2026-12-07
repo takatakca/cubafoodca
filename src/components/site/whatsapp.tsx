@@ -82,17 +82,17 @@ export function WhatsAppFloat() {
     ? t(UI.whatsapp)
     : t({ en: "Explore participation options", es: "Explorar formas de participar", fr: "Voir les possibilités de participation" });
   const cls =
-    "fixed bottom-5 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-[var(--shadow-plate)] transition-transform hover:scale-105 md:h-14 md:w-14";
+    "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-[var(--shadow-plate)] transition-transform hover:scale-105 md:h-14 md:w-14";
   if (!href) {
     return (
       <Link to="/participate" className={cls} aria-label={label} title={label}>
-        <ArrowUpRight className="h-7 w-7" aria-hidden />
+        <ArrowUpRight className="h-5 w-5 md:h-7 md:w-7" aria-hidden />
       </Link>
     );
   }
   return (
     <a href={href} target="_blank" rel="noreferrer" className={cls} aria-label={label} title={label}>
-      <WhatsAppGlyph className="h-7 w-7" />
+      <WhatsAppGlyph className="h-5 w-5 md:h-7 md:w-7" />
     </a>
   );
 }
