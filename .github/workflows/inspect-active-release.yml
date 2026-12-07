@@ -1,0 +1,48 @@
+name: Inspect active MochaHost release
+on:
+  push:
+    branches: [fix/cubafood-finalisation-20261207]
+    paths: ['.github/workflows/inspect-active-release.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HOST: ${{ secrets.CUBAFOOD_PRODUCTION_HOST }}
+      PORT: ${{ secrets.CUBAFOOD_PRODUCTION_SSH_PORT }}
+      SSH_USER: ${{ secrets.CUBAFOOD_PRODUCTION_USER }}
+      APP_ROOT: ${{ secrets.CUBAFOOD_PRODUCTION_APP_ROOT }}
+      KEY: ${{ secrets.CUBAFOOD_PRODUCTION_SSH_PRIVATE_KEY }}
+      KNOWN_HOSTS: ${{ secrets.CUBAFOOD_PRODUCTION_KNOWN_HOSTS }}
+    steps:
+      - name: Inspect release metadata read-only
+        shell: bash
+        run: |
+          set -eu
+          for name in HOST PORT SSH_USER APP_ROOT KEY KNOWN_HOSTS; do
+            if [[ -z "${!name}" ]]; then echo "::error::Missing configuration: $name"; exit 1; fi
+          done
+          [[ "$PORT" =~ ^[0-9]+$ ]]
+          [[ "$APP_ROOT" =~ ^/[a-zA-Z0-9_./-]+$ ]]
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/inspection_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          trap 'rm -f ~/.ssh/inspection_key' EXIT
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -i ~/.ssh/inspection_key -p "$PORT" "$SSH_USER@$HOST" "bash -s -- '$APP_ROOT'" <<'REMOTE'
+          set -eu
+          root="$1"
+          active="$(readlink -f "$root/current")"
+          test -d "$active"
+          echo "Active directory resolved"
+          for marker in "$active/RELEASE_SHA" "$active/.output/RELEASE_SHA"; do
+            if test -f "$marker"; then
+              sha="$(cat "$marker")"
+              if [[ "$sha" =~ ^[a-f0-9]{40}$ ]]; then printf 'Active marker SHA: %s\n' "$sha"; else echo "Invalid release marker"; fi
+            fi
+          done
+          test ! -f "$active/server/index.mjs" || echo "Active Nitro entry present"
+          test ! -f "$root/.htaccess" || echo "Application htaccess present"
+          REMOTE
