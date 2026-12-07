@@ -39,10 +39,11 @@ export function createServerServices(env: NodeJS.ProcessEnv = process.env) {
       const placeholders = entries.map((_, index) => "$" + (index + 1)).join(", ");
       const values = entries.map(([, value]) => value);
       const duplicate = table === "newsletter_subscribers" ? " ON CONFLICT DO NOTHING" : "";
-      await pool.query(
+      const result = await pool.query(
         'INSERT INTO public."' + table + '" (' + columns + ") VALUES (" + placeholders + ")" + duplicate,
         values,
       );
+      return { inserted: result.rowCount === 1, email: row.email };
     },
     async verifyPostgres() {
       const result = await pool.query("SELECT 1 AS ok");
