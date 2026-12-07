@@ -35,7 +35,7 @@ export function Footer() {
                 ))}
                 <li>
                   <Link to="/contact" className="text-sm opacity-70 hover:opacity-100">
-                    Contact
+                    {t({ en: "Contact", es: "Contacto", fr: "Contact" })}
                   </Link>
                 </li>
               </ul>
