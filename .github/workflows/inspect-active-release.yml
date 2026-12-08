@@ -71,6 +71,39 @@ jobs:
               echo "Running application process cwd differs from active release"
             fi
           done
+          # Classify own Node processes without printing arguments, paths or environment.
+          python3 - "$root" "$active" <<'PY'
+          import os, pathlib, sys
+          root, active = map(pathlib.Path, sys.argv[1:])
+          counts = dict(node=0, active=0, other_release=0, app_root=0, outside=0, unreadable=0)
+          for proc in pathlib.Path("/proc").iterdir():
+              if not proc.name.isdigit():
+                  continue
+              try:
+                  if proc.stat().st_uid != os.getuid():
+                      continue
+                  exe = (proc / "exe").resolve(strict=True).name
+                  if exe not in ("node", "nodejs"):
+                      continue
+                  counts["node"] += 1
+                  cwd = (proc / "cwd").resolve(strict=True)
+                  if cwd == active or active in cwd.parents:
+                      counts["active"] += 1
+                  elif root / "releases" in cwd.parents:
+                      counts["other_release"] += 1
+                  elif cwd == root or root in cwd.parents:
+                      counts["app_root"] += 1
+                  else:
+                      counts["outside"] += 1
+              except (OSError, RuntimeError):
+                  counts["unreadable"] += 1
+          print("Own process classification:", counts)
+          PY
+          if ! command -v passenger-status >/dev/null 2>&1; then
+            echo "Passenger status command unavailable"
+          elif ! passenger-status --show=xml >/dev/null 2>&1; then
+            echo "Passenger status inaccessible to SSH account"
+          fi
           # Inspect only the compiled health handler, never dump source or environment.
           python3 - "$active/server" "${sha:-}" <<'PY'
           import pathlib, re, sys
