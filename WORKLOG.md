@@ -1,3 +1,5 @@
+- 2026-12-08 | ChatGPT/Taktak | PR #17 | active | draft isolated outbox schema | no migration execution or activation.
+
 - 2026-12-08 | ChatGPT/Taktak | PR #17 | PR #17 — cleanup candidate pushed, durable retry blocked | 104de4a1 isolates close error; bc758dc3 documents transactional outbox and real regression gates; no actual tests yet | verify CI, implement reviewed outbox with authorized schema, execute staging PG/SMTP; no activation.
 
 - 2026-12-08 | ChatGPT/Taktak | PR #17 | Chromium failure diagnosed; test repair pending CI | 39db513d CI 48038544222 job 147381654212 build and local SHA d8668ba4 passed; help Enter assertion timed out, later assertions skipped. Test now waits for actual click state transition after hydration, resets closed state, then tests independent keyboard Enter with text payload; candidate 3b4dace101fd00a6a21d7b7bf5ae1da6d517268b. Root cause hydration timing is hypothesis, not proven. | verify actual Chromium CI; do not waive assertions. PG/SMTP staging, consent, abuse, signup remain. CARE benchmark unchanged; no merge/deploy/activation/email; LIVE historical 1/13.
