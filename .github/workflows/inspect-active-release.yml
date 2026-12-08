@@ -60,4 +60,14 @@ jobs:
             if grep -rlF --include='*.mjs' --include='*.js' "$sha" "$active/server" 2>/dev/null | grep -q .; then echo "Marker found in compiled server modules"; else echo "Marker not found in compiled server modules"; fi
           fi
           if grep -rlF --include='*.mjs' --include='*.js' 'release_sha' "$active/server" 2>/dev/null | grep -q .; then echo "Health release field present in compiled modules"; else echo "Health release field not found in compiled modules"; fi
+          # Probe the existing compiled artifact in an isolated local process, without changing Passenger.
+          # Do not start it: production startup hooks have not been audited.
+          for pid in $(pgrep -u "$(id -u)" -f 'Passenger NodeApp|server/index.mjs' || true); do
+            cwd="$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)"
+            if [[ "$cwd" == "$active" || "$cwd" == "$active/"* ]]; then
+              echo "Running application process cwd matches active release"
+            elif [[ "$cwd" == "$root/"* ]]; then
+              echo "Running application process cwd differs from active release"
+            fi
+          done
           REMOTE
