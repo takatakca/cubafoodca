@@ -46,4 +46,14 @@ jobs:
           done
           test ! -f "$active/server/index.mjs" || echo "Active Nitro entry present"
           test ! -f "$root/.htaccess" || echo "Application htaccess present"
+          if grep -Fq "$sha" "$active/server/index.mjs" 2>/dev/null; then echo "Marker embedded in entry: yes"; else echo "Marker embedded in entry: not found"; fi
+          for config in "$root/.htaccess" "$active/.htaccess" "$root/public/.htaccess"; do
+            if test -f "$config"; then
+              echo "Passenger configuration file present"
+              awk '$1=="PassengerAppRoot" || $1=="PassengerStartupFile" || $1=="PassengerAppType" {print $1 " configured"}' "$config"
+            fi
+          done
+          if command -v passenger-status >/dev/null 2>&1; then
+            if passenger-status --show=xml 2>/dev/null | grep -Fq "$active"; then echo "Passenger status references active release"; else echo "Passenger active release not confirmed"; fi
+          fi
           REMOTE
