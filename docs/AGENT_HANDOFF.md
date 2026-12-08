@@ -2,6 +2,15 @@
 
 **Updated:** 2026-10-16 · Repository: `takatakca/cubafoodca` · Branch: `main`.
 
+## 2026-12-08 (après-midi, Claude) — cause d'hébergement, médias, clés
+
+- **Preuve publique** : `cubafood.ca` et `www` pointent vers `209.145.49.63` (Contabo). Le 2026-10-16 (run 38951431325) le même code répondait publiquement avec le SHA exact. `main` construit ici avec `VITE_CUBAFOOD_RELEASE_SHA` répond avec le SHA : l'accès `import.meta.env[...]` n'explique pas à lui seul le `null`. Inférence : le build servi n'est pas celui du déploiement MochaHost (ressemble à Coolify, non confirmé).
+- **Médias** : les 10 fichiers `/media/cubafood/field-{1..5}` répondent 404 en ligne. Ils ne sont pas dans le dépôt ; le workflow les télécharge depuis la production, donc un déploiement depuis `main` échouerait à cette étape.
+- **Parcours lecture seule** : smoke PASS (29 pages, 3 formulaires, 404) ; configuration Supabase présente dans le bundle ; aucune soumission.
+- **PostgreSQL jetable local (16, TLS verify-full), pas le staging Coolify** : 5/5 tables avec `id uuid` clé primaire ; champs Zod tous présents ; `insertIntakeWithConfirmation` réussit 5/5, doublon infolettre ignoré, annulation si l'outbox refuse ; rôle applicatif sans lecture des données.
+- **Défaut trouvé** : sans politiques RLS dédiées, ce rôle est refusé (`RETURNING id` exige aussi SELECT), même si `inspect-intake-keys.review.sql` affiche les privilèges à vrai. Candidat : `docs/staging/app-role-grants.review.sql` (non appliqué hors local).
+- **Reste (propriétaire)** : choisir l'hébergeur (DNS vers MochaHost, ou Coolify avec `VITE_CUBAFOOD_RELEASE_SHA`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` et les 10 médias) ; accès au staging PostgreSQL Coolify ; SMTP ; approbation légale #14. Aucune fusion, aucun déploiement.
+
 ## Last verified production release
 
 - Code SHA before this change: `e3f766012d1184b7945539001d750acebe741ccb`.
