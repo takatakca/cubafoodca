@@ -56,4 +56,8 @@ jobs:
           if command -v passenger-status >/dev/null 2>&1; then
             if passenger-status --show=xml 2>/dev/null | grep -Fq "$active"; then echo "Passenger status references active release"; else echo "Passenger active release not confirmed"; fi
           fi
+          if [[ "${sha:-}" =~ ^[a-f0-9]{40}$ ]]; then
+            if grep -rlF --include='*.mjs' --include='*.js' "$sha" "$active/server" 2>/dev/null | grep -q .; then echo "Marker found in compiled server modules"; else echo "Marker not found in compiled server modules"; fi
+          fi
+          if grep -rlF --include='*.mjs' --include='*.js' 'release_sha' "$active/server" 2>/dev/null | grep -q .; then echo "Health release field present in compiled modules"; else echo "Health release field not found in compiled modules"; fi
           REMOTE
