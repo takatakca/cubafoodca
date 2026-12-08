@@ -46,8 +46,12 @@ export function createServerServices(env: NodeJS.ProcessEnv = process.env) {
       return { inserted: result.rowCount === 1, email: row.email };
     },
     async verifyPostgres() {
-      const result = await pool.query("SELECT 1 AS ok");
-      if (result.rows[0]?.ok !== 1) throw new Error("PostgreSQL probe failed");
+      const result = await pool.query(
+        "SELECT 1 AS ok, ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()",
+      );
+      if (result.rows[0]?.ok !== 1 || result.rows[0]?.ssl !== true) {
+        throw new Error("PostgreSQL TLS probe failed");
+      }
     },
     async close() {
       smtp.close();
