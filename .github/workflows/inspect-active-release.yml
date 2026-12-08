@@ -70,4 +70,20 @@ jobs:
               echo "Running application process cwd differs from active release"
             fi
           done
+          # Inspect only the compiled health handler, never dump source or environment.
+          python3 - "$active/server" "${sha:-}" <<'PY'
+          import pathlib, re, sys
+          root, sha = pathlib.Path(sys.argv[1]), sys.argv[2]
+          matches = 0
+          for path in root.rglob("*"):
+              if path.suffix not in (".js", ".mjs") or not path.is_file():
+                  continue
+              data = path.read_text(errors="replace")
+              if "release_sha" not in data or "cubafood-web" not in data:
+                  continue
+              matches += 1
+              print("Health handler candidate: marker present =", bool(sha and sha in data))
+              print("Health handler candidate: unresolved build variable =", "VITE_CUBAFOOD_RELEASE_SHA" in data)
+          print("Health handler candidates:", matches)
+          PY
           REMOTE
