@@ -1,4 +1,4 @@
-- 2026-12-08 | ChatGPT/Taktak | PR #17 | active | outbox worker candidate | keep unwired until schema and staging approval.
+- 2026-12-08 | ChatGPT/Taktak | PR #17 | blocked: staging/schema approval | 441e54b1 CI 3/3 success; ea183b65 worker candidate with SKIP LOCKED, lease token, bounded retry and terminal cleanup | verify CI; reconcile real registration keys, wire transaction/SMTP adapter and run authorized regressions; no activation.
 
 - 2026-12-08 | ChatGPT/Taktak | PR #17 | blocked: staging/schema approval | ccd40d03 CI 3/3 success; f0c3c643 adds review-only SQL outbox schema | reconcile actual registration keys/grants/retention, wire transaction and worker, run real regressions; no migration or activation.
 
