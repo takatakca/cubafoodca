@@ -20,7 +20,7 @@ jobs:
           path: bun.lock
           if-no-files-found: error
       - run: bun install --frozen-lockfile
-      - run: bun test tests/service-config.test.ts
+      - run: bun test tests/service-config.test.ts tests/intake-schema.test.ts
       - run: bun run build
         env:
           VITE_CUBAFOOD_RELEASE_SHA: ${{ github.sha }}
