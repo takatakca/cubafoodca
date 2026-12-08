@@ -34,6 +34,11 @@ export const submitIntake = createServerFn({ method: "POST" })
     } catch {
       throw new Error("Registration could not be saved");
     } finally {
-      await services.close();
+      try {
+        await services.close();
+      } catch {
+        // Cleanup must not override a committed registration or the original error.
+        console.error("Intake service cleanup failed");
+      }
     }
   });
