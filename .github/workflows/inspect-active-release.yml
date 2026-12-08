@@ -38,6 +38,7 @@ jobs:
           active="$(readlink -f "$root/current")"
           test -d "$active"
           echo "Active directory resolved"
+          sha=""
           for marker in "$active/RELEASE_SHA" "$active/.output/RELEASE_SHA"; do
             if test -f "$marker"; then
               sha="$(cat "$marker")"
@@ -46,7 +47,7 @@ jobs:
           done
           test ! -f "$active/server/index.mjs" || echo "Active Nitro entry present"
           test ! -f "$root/.htaccess" || echo "Application htaccess present"
-          if grep -Fq "$sha" "$active/server/index.mjs" 2>/dev/null; then echo "Marker embedded in entry: yes"; else echo "Marker embedded in entry: not found"; fi
+          if [[ "$sha" =~ ^[a-f0-9]{40}$ ]] && grep -Fq "$sha" "$active/server/index.mjs" 2>/dev/null; then echo "Marker embedded in entry: yes"; else echo "Marker embedded in entry: not found"; fi
           for config in "$root/.htaccess" "$active/.htaccess" "$root/public/.htaccess"; do
             if test -f "$config"; then
               echo "Passenger configuration file present"
