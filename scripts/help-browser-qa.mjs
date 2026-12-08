@@ -21,7 +21,7 @@ await withChrome(async ({ send, evaluate }) => {
   await wait(button + '.getAttribute("aria-expanded") === "false"');
   await evaluate(button + ".focus()");
   const key = async (key, code, vk) => {
-    for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, ...(type === "keyDown" && key === "Enter" ? { text: "\\r", unmodifiedText: "\\r" } : {}) });
+    for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, ...(type === "keyDown" && key === "Enter" ? { text: "\r", unmodifiedText: "\r" } : {}) });
   };
   await key("Enter", "Enter", 13);
   await wait(button + '.getAttribute("aria-expanded") === "true"');
