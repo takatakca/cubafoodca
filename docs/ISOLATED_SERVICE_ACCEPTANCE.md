@@ -13,3 +13,8 @@ Test each locale with keyboard and mobile viewport, consent per purpose, rejecti
 
 ## Release
 CI 48022979958 verified synthetic merge SHA 2c67c35a2ef01eb419ad6119390eff20241e4da1. Public run 48022966321 returned HTTP 200 with null release_sha. Matt must authorize production release; compare active artifact and public SHA after deployment. No claim of live certification from staging or CI.
+
+## Durable confirmation regression gate (2026-12-08)
+Before activation, implement a reviewed transactional outbox: registration and one confirmation intent committed in the same transaction; unique event key tied to the registration, bounded retries with backoff, lease recovery and terminal failure state. Restrict worker access, redact logs, minimize recipient retention and approve deletion policy. SMTP acceptance is not receipt; a crash after acceptance but before recording it can cause duplicates, so do not promise exactly-once SMTP delivery. No production schema changes without approval.
+
+Run against authorized isolated PostgreSQL and SMTP, not mocks: (1) force SMTP failure with an approved staging fault, verify committed registration and pending intent; (2) restore SMTP, verify worker retry, acceptance and mailbox correlation; (3) concurrent workers claim one intent, verify lease recovery and duplicate submission behavior; (4) induce cleanup failure after commit and verify successful registration response, and after insert failure verify original failure is preserved. Record actual outcomes only. Cleanup guard in intake.functions.ts is a candidate fix, not an executed regression proof.
