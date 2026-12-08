@@ -1,4 +1,4 @@
-- 2026-12-08 | ChatGPT/Taktak | PR #17 | active | candidate transaction and SMTP adapter | no activation before schema approval.
+- 2026-12-08 | ChatGPT/Taktak | PR #17 | blocked: staging/schema approval | a3ad2203 CI 3/3; public 48101519479 HTTP 200 SHA null; 831657ef adds transaction and SMTP adapter candidates | verify actual id mapping, grants, CI and eight regressions; no handler/scheduler activation.
 
 - 2026-12-08 | ChatGPT/Taktak | PR #17 | blocked: staging/schema approval | 441e54b1 CI 3/3 success; ea183b65 worker candidate with SKIP LOCKED, lease token, bounded retry and terminal cleanup | verify CI; reconcile real registration keys, wire transaction/SMTP adapter and run authorized regressions; no activation.
 
