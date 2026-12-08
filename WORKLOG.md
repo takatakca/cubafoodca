@@ -1,4 +1,4 @@
-- 2026-12-08 | ChatGPT/Taktak | PR #17 | active | draft isolated outbox schema | no migration execution or activation.
+- 2026-12-08 | ChatGPT/Taktak | PR #17 | blocked: staging/schema approval | ccd40d03 CI 3/3 success; f0c3c643 adds review-only SQL outbox schema | reconcile actual registration keys/grants/retention, wire transaction and worker, run real regressions; no migration or activation.
 
 - 2026-12-08 | ChatGPT/Taktak | PR #17 | PR #17 — cleanup candidate pushed, durable retry blocked | 104de4a1 isolates close error; bc758dc3 documents transactional outbox and real regression gates; no actual tests yet | verify CI, implement reviewed outbox with authorized schema, execute staging PG/SMTP; no activation.
 
