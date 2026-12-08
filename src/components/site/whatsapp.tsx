@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Mail } from "lucide-react";
+import { useId, useState } from "react";
+import { ArrowUpRight, Mail, CircleHelp } from "lucide-react";
 import { useI18n } from "@/i18n";
 import { UI } from "@/content/site";
 import { whatsappLink, emailLink, type WhatsAppContext } from "@/lib/contact";
@@ -77,22 +78,36 @@ export function EmailButton({ subject, className }: { subject?: string; classNam
 
 export function WhatsAppFloat() {
   const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
   const href = whatsappLink("general");
-  const label = href
-    ? t(UI.whatsapp)
-    : t({ en: "Explore participation options", es: "Explorar formas de participar", fr: "Voir les possibilités de participation" });
-  const cls =
-    "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-[var(--shadow-plate)] transition-transform hover:scale-105 md:h-14 md:w-14";
-  if (!href) {
-    return (
-      <Link to="/participate" className={cls} aria-label={label} title={label}>
-        <ArrowUpRight className="h-5 w-5 md:h-7 md:w-7" aria-hidden />
-      </Link>
-    );
-  }
+  const label = t({ en: "Help and contact", es: "Ayuda y contacto", fr: "Aide et contact" });
   return (
-    <a href={href} target="_blank" rel="noreferrer" className={cls} aria-label={label} title={label}>
-      <WhatsAppGlyph className="h-5 w-5 md:h-7 md:w-7" />
-    </a>
+    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          setOpen(false);
+          event.currentTarget.querySelector("button")?.focus();
+        }
+      }}>
+      <button type="button" aria-expanded={open} aria-controls={panelId} aria-label={label}
+        onClick={() => setOpen(!open)}
+        className="order-last flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-[var(--shadow-plate)] focus-visible:outline-2 focus-visible:outline-offset-2">
+        <CircleHelp aria-hidden className="h-6 w-6" />
+      </button>
+      <section id={panelId} hidden={!open} aria-label={label}
+        className="w-72 max-w-full rounded-xl border border-input bg-background p-4 text-foreground shadow-lg">
+        <h2 className="mb-2 font-semibold">{label}</h2>
+        <div className="flex flex-col gap-2">
+          <Link to="/participate" onClick={() => setOpen(false)} className="min-h-11 rounded border border-input p-2">
+            {t({ en: "Participation options", es: "Formas de participar", fr: "Possibilités de participation" })}
+          </Link>
+          <Link to="/contact" onClick={() => setOpen(false)} className="min-h-11 rounded border border-input p-2">
+            {t({ en: "Contact options", es: "Opciones de contacto", fr: "Options de contact" })}
+          </Link>
+          {href && <a href={href} target="_blank" rel="noreferrer" className="min-h-11 rounded border border-input p-2">{t(UI.whatsapp)}</a>}
+        </div>
+      </section>
+    </div>
   );
 }
