@@ -1,3 +1,5 @@
+- 2026-12-08 | Claude | fix/cubafood-finalisation-20261207 → PR #17 | blocked: Matt chooses host | Hosting decision file docs/DECISION_HEBERGEUR.md (options, 10 media, variable names) | after the choice: restore media, prove live; no merge of #18, no deploy, intake stays off
+
 - 2026-12-08 | Claude | fix/cubafood-finalisation-20261207 → PR #17 | blocked: hosting/staging access, #14 | Live served from 209.145.49.63 with null SHA and 10 media 404; local TLS PostgreSQL proves 5/5 intake writes with new review grants (RLS defect found) | owner picks host, restores media, grants Coolify PG staging; details in AGENT_HANDOFF
 
 - 2026-12-08 | ChatGPT/Taktak | PR #17 | candidate release preflight pushed | daaa688d checks built Nitro HTTP SHA before SSH/upload; main 028cdce1 historical deploy 38951431325 success, current public SHA null; no staging access evidence | verify candidate CI, inspect active hosting artifact and Passenger routing with authorization; no deploy.
