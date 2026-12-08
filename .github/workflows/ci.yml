@@ -34,7 +34,19 @@ jobs:
       # The TanStack file-route plugin regenerates routeTree.gen.ts during build.
       # Build before TypeScript validation whenever routes are added or removed.
       - name: Production build
+        env:
+          VITE_CUBAFOOD_RELEASE_SHA: ${{ github.sha }}
         run: bun run build
+
+      - name: Verify built release identity locally
+        shell: bash
+        run: |
+          set -euo pipefail
+          PORT=18765 HOST=127.0.0.1 node .output/server/index.mjs > /tmp/cubafood-ci-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 5 http://127.0.0.1:18765/healthz -o /tmp/cubafood-ci-health.json
+          node scripts/verify-release-health.mjs /tmp/cubafood-ci-health.json "$GITHUB_SHA"
 
       - name: Verify exact-release health contract (offline)
         run: node --test scripts/verify-release-health.test.mjs
