@@ -18,6 +18,23 @@ jobs:
       KEY: ${{ secrets.CUBAFOOD_PRODUCTION_SSH_PRIVATE_KEY }}
       KNOWN_HOSTS: ${{ secrets.CUBAFOOD_PRODUCTION_KNOWN_HOSTS }}
     steps:
+      - name: Compare public DNS with configured MochaHost endpoint (read-only)
+        env:
+          HOST: ${{ secrets.CUBAFOOD_PRODUCTION_HOST }}
+        run: |
+          python3 - <<'PY'
+          import os, socket
+          for name, host in (("apex", "cubafood.ca"), ("www", "www.cubafood.ca"), ("configured_host", os.environ.get("HOST", ""))):
+              if not host:
+                  print(name + ": not configured")
+                  continue
+              try:
+                  rows = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+                  addresses = sorted({row[4][0] for row in rows})
+                  print(name + " IPv4/IPv6:", ", ".join(addresses))
+              except OSError as exc:
+                  print(name + " resolution failed:", type(exc).__name__)
+          PY
       - name: Inspect release metadata read-only
         shell: bash
         run: |
