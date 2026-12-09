@@ -2,6 +2,14 @@
 
 **Updated:** 2026-10-16 · Repository: `takatakca/cubafoodca` · Branch: `main`.
 
+## 2026-12-09 13:30 EST (Claude) — nouvelle vérification en direct
+
+- **Inchangé** : DNS cubafood.ca et www = 209.145.49.63 ; `/healthz` release_sha=null ; 10 médias sur 10 en 404 ; smoke lecture seule PASS (29 pages, 3 formulaires, 404). `main` = 028cdce1 ; PR #18 non fusionnée.
+- **Décision d'hébergeur** : aucune réponse de Matt trouvée (courriel, Drive compte promohavana, GitHub).
+- **Sonde directe de MochaHost (209.42.24.127)** : invalide. Dans cet environnement le trafic passe par un relais qui présente son propre certificat ; la sonde ne prouve donc rien sur MochaHost. Seul cPanel ou une machine du propriétaire peut le confirmer.
+- **PostgreSQL** : toujours 0 sur 5 sur Coolify (aucun accès). Seule preuve : base locale jetable du 2026-12-08.
+- **Bloque encore sur Matt** : hébergeur, médias (fichiers à fournir), accès staging PostgreSQL, SMTP, approbation légale #14.
+
 ## 2026-12-08 (après-midi, Claude) — cause d'hébergement, médias, clés
 
 - **Preuve publique** : `cubafood.ca` et `www` pointent vers `209.145.49.63` (Contabo). Le 2026-10-16 (run 38951431325) le même code répondait publiquement avec le SHA exact. `main` construit ici avec `VITE_CUBAFOOD_RELEASE_SHA` répond avec le SHA : l'accès `import.meta.env[...]` n'explique pas à lui seul le `null`. Inférence : le build servi n'est pas celui du déploiement MochaHost (ressemble à Coolify, non confirmé).
