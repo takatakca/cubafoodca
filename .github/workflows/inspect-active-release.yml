@@ -35,6 +35,21 @@ jobs:
               except OSError as exc:
                   print(name + " resolution failed:", type(exc).__name__)
           PY
+      - name: Probe configured MochaHost origin without changing DNS (read-only)
+        env:
+          HOST: ${{ secrets.CUBAFOOD_PRODUCTION_HOST }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          ORIGIN_IP="$(python3 - <<'PY'
+          import os, socket
+          rows = socket.getaddrinfo(os.environ["HOST"], 443, socket.AF_INET, socket.SOCK_STREAM)
+          print(rows[0][4][0])
+          PY
+          )"
+          echo "Configured origin IPv4: $ORIGIN_IP"
+          curl --silent --show-error --max-time 20 --resolve "cubafood.ca:443:$ORIGIN_IP" --output origin-health.json --write-out 'Configured origin HTTPS status: %{http_code}\\n' https://cubafood.ca/healthz || true
+          if test -s origin-health.json; then jq '{ok,service,release_sha}' origin-health.json; else echo "Configured origin returned no readable health JSON"; fi
       - name: Inspect release metadata read-only
         shell: bash
         run: |
