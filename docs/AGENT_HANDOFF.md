@@ -2,6 +2,13 @@
 
 **Updated:** 2026-10-16 · Repository: `takatakca/cubafoodca` · Branch: `main`.
 
+## 2026-12-09 16:45 EST (Claude) — re-vérification, rien n'a changé depuis 13 h 30
+
+- Direct : DNS cubafood.ca et www = 209.145.49.63 ; `/healthz` release_sha=null ; 10 médias sur 10 en 404 ; smoke PASS (29 pages, 3 formulaires, 404).
+- GitHub : `main` = 028cdce1 ; PR #18 ouverte, brouillon, non fusionnée ; INTAKE_SERVER_ENABLED non activé (rien déployé). PR #17 à fc5274ba : validate, verify, sitemap réussis ; Public LIVE proof en échec (attendu).
+- Aucune réponse de Matt depuis 13 h 30 (courriel, GitHub, Drive promohavana). PostgreSQL Coolify : toujours aucun accès, 0 sur 5.
+- Aucune réparation ne peut avancer sans Matt : 1) choisir l'hébergeur (recommandation : MochaHost, après contrôle cPanel) ; 2) fournir les 10 médias ou dire où ils sont ; 3) accès staging PostgreSQL + SMTP, puis approbation légale #14.
+
 ## 2026-12-09 13:30 EST (Claude) — nouvelle vérification en direct
 
 - **Inchangé** : DNS cubafood.ca et www = 209.145.49.63 ; `/healthz` release_sha=null ; 10 médias sur 10 en 404 ; smoke lecture seule PASS (29 pages, 3 formulaires, 404). `main` = 028cdce1 ; PR #18 non fusionnée.
