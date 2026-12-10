@@ -246,6 +246,12 @@ jobs:
             }
           done
 
+          (cd .output/public/media/cubafood &&
+            sha256sum --check --quiet --strict "$GITHUB_WORKSPACE/deploy/cubafood-media.sha256") || {
+            echo "::error::Release artifact media do not match deploy/cubafood-media.sha256"
+            exit 1
+          }
+
           printf '%s\n' "$RELEASE_SHA" > .output/RELEASE_SHA
 
           echo "Release artifact verified."
