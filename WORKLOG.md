@@ -1,5 +1,7 @@
 # Work log
 
+- 2026-12-10 | Claude | claude/sweet-brown-u1intp | active | Fingerprint of the build served by cubafood.ca vs local main build; read-only MochaHost media inventory | record findings in handoff; owner decisions still required
+
 - 2026-10-16 | ChatGPT | main | code/docs pushed; CI/deploy pending | Confirmed e3f7660 same-SHA successful CI/sitemap/MochaHost and rerun Chrome QA; changed browser QA to reject stale SHA rather than mark skipped runs successful; refreshed handoff/status/queue | check new SHA CI/sitemap/deploy/browser QA and continue SEO/canonical checks; #14/#161 remain gated
 
 - 2026-10-14 | ChatGPT | main | browser QA selector corrected, deploy pending | Normalized CDP project-link selection so the evaluated browser expression is valid JavaScript; browser QA remains isolated from production rollback and never submits real participant records | confirm CI, new deploy and browser workflow result; repair based on browser logs

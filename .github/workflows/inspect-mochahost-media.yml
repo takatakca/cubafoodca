@@ -1,0 +1,89 @@
+name: Inspect MochaHost media copies (read-only)
+# Read-only: lists whether the ten CUBAFOOD field media files still exist on the
+# configured MochaHost account, with size and SHA-256. Changes nothing on the
+# server, prints no paths, environment values or secrets.
+on:
+  push:
+    branches: [claude/sweet-brown-u1intp]
+    paths: ['.github/workflows/inspect-mochahost-media.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect-media:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    env:
+      HOST: ${{ secrets.CUBAFOOD_PRODUCTION_HOST }}
+      PORT: ${{ secrets.CUBAFOOD_PRODUCTION_SSH_PORT }}
+      SSH_USER: ${{ secrets.CUBAFOOD_PRODUCTION_USER }}
+      APP_ROOT: ${{ secrets.CUBAFOOD_PRODUCTION_APP_ROOT }}
+      KEY: ${{ secrets.CUBAFOOD_PRODUCTION_SSH_PRIVATE_KEY }}
+      KNOWN_HOSTS: ${{ secrets.CUBAFOOD_PRODUCTION_KNOWN_HOSTS }}
+    steps:
+      - name: List media copies on MochaHost (read-only)
+        shell: bash
+        run: |
+          set -eu
+          for name in HOST PORT SSH_USER APP_ROOT KEY KNOWN_HOSTS; do
+            if [[ -z "${!name}" ]]; then echo "::error::Missing configuration: $name"; exit 1; fi
+          done
+          [[ "$PORT" =~ ^[0-9]+$ ]]
+          [[ "$APP_ROOT" =~ ^/[a-zA-Z0-9_./-]+$ ]]
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/inspection_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          trap 'rm -f ~/.ssh/inspection_key' EXIT
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -i ~/.ssh/inspection_key -p "$PORT" "$SSH_USER@$HOST" "bash -s -- '$APP_ROOT'" <<'REMOTE'
+          set -eu
+          root="$1"
+          python3 - "$root" <<'PY'
+          import hashlib, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          expected = {
+              "field-1.mp4": 2861658, "field-1-poster.jpg": 52650,
+              "field-2.mp4": 19261615, "field-2-poster.jpg": 55351,
+              "field-3.mp4": 4074519, "field-3-poster.jpg": 103979,
+              "field-4.mp4": 3064759, "field-4-poster.jpg": 32701,
+              "field-5.mp4": 3356381, "field-5-poster.jpg": 30022,
+          }
+          def sha256(path):
+              h = hashlib.sha256()
+              with path.open("rb") as fh:
+                  for block in iter(lambda: fh.read(1 << 20), b""):
+                      h.update(block)
+              return h.hexdigest()
+          candidates = []
+          current = root / "current"
+          if current.exists():
+              candidates.append(("active", current.resolve()))
+          releases = root / "releases"
+          if releases.is_dir():
+              for rel in sorted(releases.iterdir()):
+                  if rel.is_dir():
+                      candidates.append(("release " + rel.name[:12], rel))
+          print("Release directories inspected:", len(candidates))
+          complete = []
+          for label, base in candidates:
+              media = base / "public" / "media" / "cubafood"
+              ok = 0
+              rows = []
+              for name, size in expected.items():
+                  path = media / name
+                  if path.is_file():
+                      actual = path.stat().st_size
+                      match = actual == size
+                      ok += 1 if match else 0
+                      rows.append(f"  {name}: {actual} bytes {'size-ok' if match else 'SIZE-MISMATCH'} sha256={sha256(path) if match else '-'}")
+                  else:
+                      rows.append(f"  {name}: missing")
+              print(f"{label}: {ok}/10 files with expected size")
+              if label == "active" or ok == 10:
+                  print("\n".join(rows))
+              if ok == 10:
+                  complete.append(label)
+          print("Complete copies:", ", ".join(complete) if complete else "none")
+          PY
+          REMOTE
