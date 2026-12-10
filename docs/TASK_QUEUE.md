@@ -1,3 +1,21 @@
+## Current queue — 2026-12-10 latest audit
+
+| Priority | Status | Acceptance / next action |
+|---|---|---|
+| P0 | BLOCKED — owner chooses public origin | Public apex/www is Contabo `209.145.49.63`; GitHub deployment target is MochaHost `209.42.24.124`. Public `/healthz` is HTTP 200 but `release_sha:null` (PR17 proof run [48654513279](https://github.com/takatakca/cubafoodca/actions/runs/48654513279)). Owner/host admin must choose origin and explicitly authorize maintenance/cutover. No blind DNS/host change. |
+| P0 | CANDIDATE ONLY — PR #19 draft | Head `4cd1b4e0f1306a82b10301e07aa86daf5145d16e`; CI [48658381552](https://github.com/takatakca/cubafoodca/actions/runs/48658381552) and sitemap [48658381568](https://github.com/takatakca/cubafoodca/actions/runs/48658381568) pass. SSH fallback restores build-time media from MochaHost active release with pinned SHA-256 and public build fingerprint tests. Do not merge/deploy until public origin is authorized. |
+| P0 | BLOCKED — release SHA and media at chosen origin | Public build is main `028cdce1` but lacked `VITE_CUBAFOOD_RELEASE_SHA` and ten media assets. Ten authentic files are confirmed 10/10 on MochaHost (read-only runs [48657318062](https://github.com/takatakca/cubafoodca/actions/runs/48657318062), [48657703659](https://github.com/takatakca/cubafoodca/actions/runs/48657703659)); they are missing on Contabo, not lost. Restore to selected origin, deploy approved SHA, then require public health exact SHA match. |
+| P0 | BLOCKED — owner/legal; issue #14 closed Not planned | Obtain approval for responsible controller/contact, FR/EN/ES notice, purposes, separate request-contact vs marketing consent, retention/deletion, processors/transfers and versioned consent evidence. Issue closure is not legal sign-off. |
+| P0 | BLOCKED — authorized isolated staging | Provision approved staging PostgreSQL and test real schema/types, TLS `verify-full`, least-privilege grants/RLS, no public read, tenant separation, positive/negative abuse, duplicate handling and rollback. Review-only SQL remains unapplied. No production test submissions. |
+| P0 | BLOCKED — SMTP acceptance | Provide protected staging SMTP configuration plus explicitly authorized test mailbox. Verify TLS, acceptance, receipt correlation, failure/retry and durable outbox. Current PR17 handler's SMTP path is not yet certified against a real service; do not enable intake. |
+| P0 | BLOCKED — TAKATAK contract; issue #161 closed Not planned | Master API remains scoped to source app `1lv`. Obtain separate CUBAFOOD app registration, service credential, verified identity linking, tenant/entitlement contract, tests and production approval before signup/sync. Do not invent routes or reuse another product's secret. |
+| P0 | CANDIDATE ONLY — PR #17 draft | Head `b84b8f49243044ffdb23b61fa42ff0056064ca84`; CI [48654527224](https://github.com/takatakca/cubafoodca/actions/runs/48654527224), sitemap [48654527355](https://github.com/takatakca/cubafoodca/actions/runs/48654527355), service-lock [48654527283](https://github.com/takatakca/cubafoodca/actions/runs/48654527283) reported green; public exact-SHA proof fails. Form handler remains disabled unless `INTAKE_SERVER_ENABLED=true`; no real staging DB/SMTP proof. Keep as draft. |
+| P1 | WAIT — selected origin first | After deployment, verify public `/healthz`, `robots.txt`, `sitemap.xml`, the 29 public routes, canonical tags, article/404 behavior and Search Console ownership. Candidate sitemap CI is not a public live crawl. |
+| P1 | WAIT — origin/assets first | Run production mobile/browser visual QA and PageSpeed/Lighthouse with responsive image/video loading after authentic media is available. No current live score is claimed. |
+| P1 | DOCUMENTATION — PR #16 draft | This documentation-only branch is being refreshed with exact current evidence and blockers. Checks from the previous head do not prove the new docs commit; no production deploy is triggered from this branch. |
+
+**Scope correction:** the ten authentic media assets are not lost; they are SHA-256-verified on MochaHost but absent from the currently public Contabo origin. Issue #14 and #161 are closed / Not planned; their acceptance requirements remain blockers, not open tickets or approvals.
+
 # CUBAFOOD.CA — task queue
 
 ## Current queue — 2026-12-10 (America/Toronto)
