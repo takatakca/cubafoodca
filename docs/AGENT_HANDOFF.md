@@ -1,3 +1,13 @@
+## 2026-12-10 — continuation: documentary CI + owner/staging pack
+
+- Re-read handoff, status, queue and worklog before acting. Documentation branch HEAD before this continuation was `92e5716545eada5f9ba57ea38c340eb8756b1b55`.
+- Exact-head CI [48663023374](https://github.com/takatakca/cubafoodca/actions/runs/48663023374) SUCCESS, job 149568700532; every step succeeded: frozen install, production build, offline release-health/smoke contracts, blocked-storage i18n, browser script syntax, TypeScript, lint and manual cPanel recovery checks.
+- Exact-head sitemap [48663024567](https://github.com/takatakca/cubafoodca/actions/runs/48663024567) SUCCESS, job 149568705841; sitemap check succeeded. Intermediate docs-only commits were superseded/cancelled; final pre-pack head has green CI+sitemap.
+- Added `docs/OWNER_PRIVACY_STAGING_ACCEPTANCE_20261210.md` (commit `7386520ce12b612f3d00d1a57f0f37a89da9fd52`). It contains an explicitly unapproved FR/EN/ES privacy-notice draft with placeholders, legal/owner decision checklist, consent interaction acceptance, PostgreSQL/RLS synthetic staging matrix, SMTP/outbox acceptance, trusted-edge abuse tests, code caveats and evidence ledger. It does not invent controller/contact/retention/vendor facts or claim any staging tests ran.
+- Re-read PR #17 exact head `b84b8f49243044ffdb23b61fa42ff0056064ca84`: purpose-separated consent and FR/EN/ES copy exist; tests cover separation/denied/mixed purpose; trusted-edge proof fails closed and tests missing/wrong/correct proof; intake handler remains disabled unless `INTAKE_SERVER_ENABLED=true`. Existing services use verify-full PostgreSQL and transactionally write consent evidence. Important gap: active handler sends immediate SMTP; durable outbox worker exists but is not wired into handler. Review SQL remains unapplied and real staging schema/types/roles not reconciled.
+- Google Drive: no Drive tools/connector are available in this session; no Drive notes could be read or updated. No fallback via unrelated account access was attempted.
+- Production remains NOT finalized/LIVE-certified: public proof [48654513279](https://github.com/takatakca/cubafoodca/actions/runs/48654513279) still shows HTTP 200 but `release_sha:null`; public DNS/hosting choice and deployment require owner. No staging DB, SMTP mailbox, trusted-edge, legal approval, production crawl, DNS/hosting mutation, SQL, merge, deploy, production POST, payment or completion email occurred.
+
 # CUBAFOOD.CA — Agent handoff
 
 ## 2026-12-10 — ChatGPT re-check (latest verified evidence)
