@@ -43,3 +43,9 @@ This comparison does not imply partnership, endorsement or competition for a con
 - No beneficiary, funding, approval, harvest or outcome figure is added to CUBAFOOD.
 - No popup offer/discount is invented.
 - No intake activation, database migration, SMTP send or production deployment is authorized by this benchmark.
+
+## 2026-12-10 16:xx EST re-verification and additional improvement
+
+Re-checked the official Global Affairs Canada Project Browser. **She Produces Too: Cuba Food Security** remains listed as Operational, 2022-09-07 to 2027-03-02, with work in Perico and Jovellanos, Matanzas. The official profile keeps **Expected results** separate from **Results achieved**, with achieved results currently shown as N/A. Source: https://w05.international.gc.ca/projectbrowser-banqueprojets/project-projet/details/P009805001
+
+Autonomous improvement added to PR #17 from that reporting pattern, without copying CARE figures or implying affiliation: `/transparency` now gives visitors an explicit trilingual **Expected outcomes** versus **Verified achieved outcomes** distinction. A new local Chrome acceptance gate verifies the distinction and the FR/ES/EN purpose-consent UI without sending a form.
