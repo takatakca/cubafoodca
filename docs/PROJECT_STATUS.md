@@ -1,3 +1,18 @@
+## Current verification snapshot — 2026-12-10
+
+**Status: NOT finalized; public LIVE release SHA is not verified.**
+
+- Published `main` is `028cdce1a4874e24e93baca764ba188f346e3435`. Its same-SHA CI `38951431302`, sitemap `38951431292`, MochaHost deploy `38951431325` and Browser QA `38951538410` succeeded on 2026-10-16 only; no more recent main deployment evidence is available.
+- PR #17 candidate `b84b8f49243044ffdb23b61fa42ff0056064ca84`: CI `48654527224`, sitemap `48654527355`, service-lock `48654527283` green; public proof `48654513279` failed exact-SHA because `https://cubafood.ca/healthz` returned HTTP 200 with `release_sha:null`.
+- PR #19 candidate `4cd1b4e0f1306a82b10301e07aa86daf5145d16e`: exact-head CI `48658381552` and sitemap `48658381568` green. Its deploy-workflow media fallback and fingerprint checks are on an unmerged draft only.
+- Public apex/www DNS is `209.145.49.63` (Contabo); configured MochaHost deployment is `209.42.24.124`. The public build fingerprint matches main source `028cdce1` but lacked `VITE_CUBAFOOD_RELEASE_SHA`; public source build did not include the ten project media assets. Public health cannot currently identify the running build. Owner must choose/authorize the public host and cutover; do not mutate DNS or services without that decision.
+- Ten authentic field media files are intact on MochaHost active and five historical releases. Read-only inventory [48657318062](https://github.com/takatakca/cubafoodca/actions/runs/48657318062) and SCP/hash run [48657703659](https://github.com/takatakca/cubafoodca/actions/runs/48657703659) verified 10/10. They remain missing on the public Contabo origin, not lost.
+- Issue #14 and TAKATAK #161 are closed / Not planned, not approvals. Privacy/legal/consent/retention/transfers, trusted-edge anti-abuse, staging DB/RLS/grants and SMTP/mailbox tests remain external gates. The master API still has no authorized `cubafood` contract; sign-in/sync remain unavailable.
+- PR #17 intake remains disabled unless `INTAKE_SERVER_ENABLED=true`; no real staging database or mail transport proof exists. No production submission, DB change, DNS change, merge or deploy was made.
+- Direct public crawl and Google Drive access could not be completed in this session. No Drive connector is available; direct DNS resolution for public browser/container checks failed. No fresh production robots/sitemap/canonical or PageSpeed result is claimed.
+
+**Decision required:** owner must choose Contabo (inject exact build SHA and restore the ten media there) or MochaHost (restore Node/Passenger+TLS and authorize DNS cutover). Then run deployment and require public `/healthz.release_sha` to equal the deployed SHA. Complete legal/staging/SMTP gates independently before any intake enablement. PR #19 evidence was recorded in comment [7602561077](https://github.com/takatakca/cubafoodca/pull/19#issuecomment-7602561077).
+
 # CUBAFOOD.CA — project status
 
 **Snapshot:** 2026-12-10 (current audit). Repository: `takatakca/cubafoodca`; published branch: `main`.
