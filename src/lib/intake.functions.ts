@@ -23,30 +23,17 @@ export const submitIntake = createServerFn({ method: "POST" })
       throw new Error("Registration temporarily unavailable");
     }
 
-    const [{ getRequestHeader }, { assertTrustedEdgeAbuseProof }, { createServerServices }] = await Promise.all([
+    const [{ getRequestHeader }, { assertTrustedEdgeAbuseProof }, { createIntakeServices }] = await Promise.all([
       import("@tanstack/react-start/server"),
       import("./intake-abuse.server"),
       import("./services.server"),
     ]);
     assertTrustedEdgeAbuseProof((name) => getRequestHeader(name), process.env);
 
-    const services = createServerServices();
+    const services = createIntakeServices();
     try {
-      const saved = await services.insertIntakeWithConsent(data.table, data.row, data.consent);
-      // Never report a failed registration after the database has accepted it.
-      // Durable retry and abuse controls are required before enabling intake.
-      if (saved.inserted && saved.email) {
-        try {
-          await services.sendText(
-            saved.email,
-            "Cuba Food — Confirmation / Confirmación",
-            "Votre inscription a été reçue. / Your registration was received. / Recibimos su inscripción.",
-          );
-        } catch {
-          return { ok: true, confirmationSent: false };
-        }
-      }
-      return { ok: true, confirmationSent: Boolean(saved.inserted && saved.email) };
+      await services.insertIntakeWithConsent(data.table, data.row, data.consent);
+      return { ok: true };
     } catch {
       throw new Error("Registration could not be saved");
     } finally {

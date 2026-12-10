@@ -18,6 +18,10 @@ AND table_name IN ('participants','partner_inquiries','farmer_registrations','vo
 ORDER BY table_name,ordinal_position;
 SELECT table_schema,table_name,grantee,privilege_type FROM information_schema.table_privileges
 WHERE (table_schema='public' AND table_name IN ('participants','partner_inquiries','farmer_registrations','volunteer_interest','newsletter_subscribers'))
-OR (table_schema='cubafood_private' AND table_name='confirmation_outbox')
+OR (table_schema='cubafood_private' AND table_name IN ('confirmation_outbox','intake_consent_events'))
 ORDER BY table_schema,table_name,grantee,privilege_type;
+SELECT table_name, column_name, grantee, privilege_type
+FROM information_schema.column_privileges
+WHERE table_schema='cubafood_private' AND table_name IN ('confirmation_outbox','intake_consent_events')
+ORDER BY table_name, column_name, grantee, privilege_type;
 ROLLBACK;

@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { readServiceConfig } from "../src/lib/service-config.server";
+import { readIntakeDatabaseUrl, readServiceConfig } from "../src/lib/service-config.server";
 
 const env = {
   SMTP_HOST: "smtp.example.test",
@@ -32,4 +32,10 @@ test("rejects plaintext SMTP, missing auth and insecure database URLs", () => {
       "Invalid server service configuration",
     );
   }
+});
+
+test("web intake requires a TLS database but no SMTP credentials", () => {
+  expect(readIntakeDatabaseUrl({ DATABASE_URL: env.DATABASE_URL })).toBe(env.DATABASE_URL);
+  expect(() => readIntakeDatabaseUrl({})).toThrow();
+  expect(() => readIntakeDatabaseUrl({ DATABASE_URL: "postgresql://localhost/test?sslmode=disable" })).toThrow();
 });

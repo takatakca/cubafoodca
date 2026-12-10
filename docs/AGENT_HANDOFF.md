@@ -1,5 +1,15 @@
 # CUBAFOOD.CA — Agent handoff
 
+## 2026-12-10 18 h 08 HNE — Inscriptions et confirmations
+
+La [CI de la révision 539939fd](https://github.com/takatakca/cubafoodca/actions/runs/48667400108) a validé le rendu Nitro, Chrome, TypeScript et la compilation. Le [bilan public](https://github.com/takatakca/cubafoodca/pull/17#issuecomment-7603456584) reste inchangé.
+
+L’ancien parcours candidat écrivait les consentements sans droit d’insertion correspondant, puis tentait un envoi SMTP direct. L’inscription, les deux décisions et l’éventuelle confirmation sont maintenant enregistrées dans une transaction unique. Une adresse déjà inscrite reçoit la même réponse générique. L’application web n’a besoin d’aucun identifiant SMTP. Le traitement de la file utilise un rôle séparé, sans planification ni envoi automatique activé. Un arrêt après acceptation SMTP et avant mise à jour SQL peut entraîner une nouvelle tentative avec le même identifiant de message.
+
+Le test `bun scripts/test-intake-local.ts` crée uniquement une base PostgreSQL jetable avec un socket privé et simule les réponses du transport. En local, PostgreSQL 16.16 en mode autonome a vérifié l’écriture des consentements, le passage au rôle de traitement et le retrait du destinataire. Les 32 tests Bun ont réussi. Vérifier la CI complète de la dernière révision pour les cinq catégories, les refus et les reprises.
+
+Aucun SQL appliqué sur un service distant. Les scripts de docs/staging restent des propositions. Sur une base isolée autorisée, revoir dans l’ordre la file, les consentements et les rôles. Vérifier aussi la révocation des accès directs historiques après validation du parcours de remplacement, les politiques RLS, le filtre anti-abus, les décisions de confidentialité et le transport sans envoi externe. Garder le nouveau point d’entrée désactivé jusque-là.
+
 ## 2026-12-10 17 h 55 HNE — Résultats des tests et visite du site public
 
 Les deux expressions régulières du contrôle des balises canoniques avaient un échappement en trop. Le contrôle corrigé poursuit les 29 lectures avant de signaler les écarts. Les 27 tests Node et 31 tests Bun sont passés localement. Le plan du site est à jour. La compilation Nitro locale a été interrompue par SIGKILL. Lire le résultat de la CI de la dernière révision avant toute promotion.

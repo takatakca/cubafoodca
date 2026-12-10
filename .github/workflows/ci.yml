@@ -51,6 +51,13 @@ jobs:
           node scripts/help-browser-qa.mjs
           node scripts/privacy-browser-qa.mjs
 
+      - name: Test intake transaction and retry worker on disposable PostgreSQL without SMTP
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$(pg_config --bindir):$PATH"
+          bun scripts/test-intake-local.ts
+
       - name: Verify participant field mapping without submitting
         run: node --experimental-strip-types --test scripts/participant-submission.test.mjs
 
