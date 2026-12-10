@@ -1,3 +1,5 @@
+# CUBAFOOD.CA — task queue
+
 ## Current queue — 2026-12-10 latest audit
 
 | Priority | Status | Acceptance / next action |
@@ -15,8 +17,6 @@
 | P1 | DOCUMENTATION — PR #16 draft | This documentation-only branch is being refreshed with exact current evidence and blockers. Checks from the previous head do not prove the new docs commit; no production deploy is triggered from this branch. |
 
 **Scope correction:** the ten authentic media assets are not lost; they are SHA-256-verified on MochaHost but absent from the currently public Contabo origin. Issue #14 and #161 are closed / Not planned; their acceptance requirements remain blockers, not open tickets or approvals.
-
-# CUBAFOOD.CA — task queue
 
 ## Current queue — 2026-12-10 (America/Toronto)
 
