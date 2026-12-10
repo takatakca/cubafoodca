@@ -78,6 +78,9 @@ jobs:
       - name: Verify Loi 25 consent separation and fail-closed abuse gate
         run: bun test tests/privacy-consent.test.ts tests/intake-abuse.test.ts
 
+      - name: Verify media fallback and loading behavior
+        run: bun test tests/media-fallback.test.tsx
+
       - name: Check headless browser smoke script syntax
         run: node --check scripts/browser-qa.mjs
 
