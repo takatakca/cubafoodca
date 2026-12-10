@@ -86,3 +86,16 @@ Do not equate UI checks with server-side abuse controls; issue #14 is closed / N
 Historical rows above that describe #14 as OPEN are superseded by this dated audit. Draft PR #16 records the recovery findings; no application or production changes are included.
 
 — Taktak, 2026-12-05
+
+
+## Current blockers — 2026-12-10 continuation
+
+| Priority | Status | Exact next action / gate |
+|---|---|---|
+| P0 | BLOCKED — public release SHA | Published main is `028cdce1a4874e24e93baca764ba188f346e3435`; public proof [48669462024](https://github.com/takatakca/cubafoodca/actions/runs/48669462024) saw HTTP 200 but `release_sha:null`. Re-run current proof, then owner/host admin must reconcile Contabo public DNS with configured MochaHost deployment target. No DNS/hosting change without explicit approval. |
+| P0 | CANDIDATE PASS — durable outbox; activation BLOCKED | PR #17 head `cae83cd700c5d9d654e4745df16d53408f400929`, CI [48669470469](https://github.com/takatakca/cubafoodca/actions/runs/48669470469), sitemap [48669470514](https://github.com/takatakca/cubafoodca/actions/runs/48669470514), service-lock [48669470850](https://github.com/takatakca/cubafoodca/actions/runs/48669470850) green. Next: owner-authorized staging schema/role/RLS inventory; convert review SQL into ordered migration after reconciliation; add and test isolated worker entry point/scheduler; authorized SMTP retry/restart/unknown-delivery tests; keep intake flag false until written legal/security approval. |
+| P1 | BLOCKED — live canonical QA | Public read-only smoke on [48669462024](https://github.com/takatakca/cubafoodca/actions/runs/48669462024) read 29 routes and three form shells but canonical URL checks failed on 28 routes. Repair in candidate and repeat on public production only after authorized release. |
+| P0 | OWNER DECISION — privacy and hosting | Approve controller, purpose, retention/deletion, transfer and trilingual notice; choose/authorize public host and media restoration. No staging/prod database or SMTP access exists in this session. |
+
+Detailed plan/evidence: `docs/OUTBOX_IMPLEMENTATION_AND_STAGING_PLAN_20261210.md`. This plan is non-authorizing; no production changes.
+
