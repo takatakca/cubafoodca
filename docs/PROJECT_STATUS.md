@@ -87,3 +87,8 @@ PR #17 candidate head `cae83cd700c5d9d654e4745df16d53408f400929` has successful 
 
 The latest public proof [48669462024](https://github.com/takatakca/cubafoodca/actions/runs/48669462024) re-read published main `028cdce1a4874e24e93baca764ba188f346e3435`: public `/healthz` returned HTTP 200, `ok:true`, `service:cubafood-web`, but `release_sha:null` (exact-SHA gate fails). Public read-only smoke passed the route/form reads and intended 404 but failed canonical validation on 28 routes. The failed jobs were rerun (attempt 2) and still failed: public `release_sha:null` and canonical URL checks failed on 28 routes. No new origin/build change has occurred. **Production remains NOT 100% LIVE-verified.** See `docs/OUTBOX_IMPLEMENTATION_AND_STAGING_PLAN_20261210.md` for the staged activation checklist and at-least-once delivery caveat.
 
+
+
+## Additional release-path blocker — 2026-12-10
+
+Draft PR #18 [CI 48673113101](https://github.com/takatakca/cubafoodca/actions/runs/48673113101) and [sitemap 48673113166](https://github.com/takatakca/cubafoodca/actions/runs/48673113166) pass with a candidate build-time SHA source fallback, but this is local-only verification. Its handoff cites Coolify vps2/main; the repo main-push deployment workflow targets MochaHost; previously verified public DNS points to Contabo. The authoritative Cuba Food build resource, deployment trigger, actual origin and rollback path must be confirmed by the owner/hosting admin before a production release. PR #18 remains draft/unmerged. No routing or hosting changes were made.
