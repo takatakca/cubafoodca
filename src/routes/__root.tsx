@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -175,10 +176,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const canonical = useRouterState({
+    select: ({ matches }) => {
+      const page = matches.at(-1);
+      if (!page || matches.some((m) => m.status !== "success" || m._notFound)) return null;
+      const path = page.pathname.replace(/\/+$/, "") || "/";
+      return `https://cubafood.ca${path}`;
+    },
+  });
+
   return (
     <html lang="fr">
       <head>
         <HeadContent />
+        {canonical && <link rel="canonical" href={canonical} />}
+        {canonical && <meta property="og:url" content={canonical} />}
       </head>
       <body>
         {children}
