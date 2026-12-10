@@ -31,12 +31,18 @@ Absentes : `VITE_CUBAFOOD_RELEASE_SHA`, `VITE_PROJECT_WHATSAPP`,
 `VITE_PROJECT_EMAIL`. Contrôle positif : un build local avec
 `VITE_CUBAFOOD_RELEASE_SHA` fait apparaître ce nom dans le même objet.
 
-**Conclusion prouvée :** le serveur public compile le code source de `main`
-(même contenu que `028cdce1`) avec les trois variables Supabase publiques
-seulement. Le `release_sha: null` vient de la configuration de ce build, pas
-d'un code différent ni d'un défaut de `healthz`. La plateforme exacte sur
-Contabo (Coolify probable) et son déclencheur (branche suivie, déploiement
-automatique ou manuel) restent **non vérifiés**.
+**Portée de la preuve du 10 décembre.** Les fichiers du navigateur concordent
+avec le code client de `028cdce1`. Les noms des variables visibles dans les
+fichiers du navigateur ne permettent pas de déduire le code du serveur, le
+processus actif, ni la cause unique de `release_sha: null`. Le déploiement
+exact sur Contabo et son déclencheur restent à identifier.
+
+Le [contrôle public du 10 décembre](https://github.com/takatakca/cubafoodca/actions/runs/48664941873)
+sur la révision `4b1db3c2` a comparé les octets même à nom identique et
+refusé toute redirection, réponse vide ou de type inattendu. Trois fichiers
+sont identiques, trois concordent après normalisation des références, un
+après normalisation des variables. Les dix fichiers du manifeste ont chacun
+renvoyé HTTP 404. Conserver les originaux déjà retrouvés sur MochaHost.
 
 Pour reproduire :
 

@@ -1,5 +1,11 @@
 # CUBAFOOD.CA — Agent handoff
 
+## 2026-12-10 17 h 46 HNE — Contrôle des fichiers publics, PR #19
+
+- [4b1db3c2](https://github.com/takatakca/cubafoodca/commit/4b1db3c23205adeec5d93323bf779be165e2953f) compare les octets, refuse les listes vides, les redirections et les types inattendus. Le contrôle des médias exige cinq vidéos et cinq affiches distinctes, leurs types et leurs empreintes SHA-256. L’archive de secours vérifie également ses dix fichiers avant et après compilation.
+- Les dix tests locaux sont passés. [CI](https://github.com/takatakca/cubafoodca/actions/runs/48664950040) et [sitemap](https://github.com/takatakca/cubafoodca/actions/runs/48664950041) réussis sur ce code. [Test public](https://github.com/takatakca/cubafoodca/actions/runs/48664941873) en échec sur les médias, 10 HTTP 404. Côté navigateur, trois fichiers sont identiques et quatre concordent après normalisation. Le serveur renvoie toujours `release_sha: null`.
+- Confirmer l’origine publique, y installer les originaux authentifiés avant la compilation et y injecter le SHA approuvé. Relancer les deux contrôles publics. Ne pas fusionner les modifications communes à #17 et #19 deux fois. Aucun déploiement ni changement DNS.
+
 ## 2026-12-10 17:30 EST (Claude, branche `claude/sweet-brown-u1intp`) — origine publique identifiée, médias retrouvés
 
 Détails et commandes : `docs/LIVE_ORIGIN_EVIDENCE_20261210.md`.
