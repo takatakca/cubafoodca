@@ -9,7 +9,7 @@ import { isMediaPublished, setPublishedMedia, parsePublishedMedia } from "../src
 import { scanPublishedMedia } from "../src/lib/published-media-scan";
 import { FIELD_MEDIA, VIDEOS } from "../src/content/media";
 import { SafeImage, SafeVideo } from "../src/components/site/safe-media";
-import { BackgroundVideo, VideoPlayer } from "../src/components/site/media";
+import { BackgroundVideo, BeforeAfter, VideoPlayer } from "../src/components/site/media";
 import { MediaStage } from "../src/components/site/editorial";
 import { FieldMosaic } from "../src/components/site/field-mosaic";
 
@@ -116,4 +116,23 @@ test("no page renders a raw <video> or <img> that bypasses the safe components",
   };
   walk("src");
   expect(offenders).toEqual([]);
+});
+
+
+test("manual video players defer network loading until interaction", () => {
+  setPublishedMedia([FIELD_MEDIA.clip1.src, FIELD_MEDIA.clip1.poster]);
+  const html = render(<VideoPlayer src={FIELD_MEDIA.clip1.src} poster={FIELD_MEDIA.clip1.poster} title="Clip" />);
+  expect(html).toContain('preload="none"');
+  expect(html).toContain('poster="/media/cubafood/field-1-poster.jpg"');
+});
+
+test("BeforeAfter routes managed images through SafeImage", () => {
+  const missing = render(<BeforeAfter title="Compare" before={FIELD_MEDIA.clip1.poster} />);
+  expect(missing).not.toContain("<img");
+  expect(missing).toContain('data-media-fallback="notice"');
+  setPublishedMedia([FIELD_MEDIA.clip1.poster]);
+  const published = render(<BeforeAfter title="Compare" before={FIELD_MEDIA.clip1.poster} />);
+  expect(published).toContain("<img");
+  expect(published).toContain('loading="lazy"');
+  expect(published).toContain('decoding="async"');
 });
