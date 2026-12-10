@@ -42,6 +42,8 @@
 
 # Work log
 
+- 2026-12-10 | ChatGPT/Taktak | fix/cubafood-finalisation-20261207 → PR #17 | candidate green; LIVE blocked by public-origin mismatch | Added trilingual expected-vs-achieved transparency and Chrome privacy gate; candidate CI/sitemap/lockfile green; fresh LIVE HTTP 200 release_sha=null; read-only inspection proves apex/www 209.145.49.63 vs configured origin 209.42.24.124, TLS hostname failure at configured origin, active MochaHost marker 028cdce1 and no visible active app Node process | repair/authorize actual public origin, then deploy approved SHA and require exact public release_sha; no blind DNS/merge/deploy
+
 - 2026-10-16 | ChatGPT | main | code/docs pushed; CI/deploy pending | Confirmed e3f7660 same-SHA successful CI/sitemap/MochaHost and rerun Chrome QA; changed browser QA to reject stale SHA rather than mark skipped runs successful; refreshed handoff/status/queue | check new SHA CI/sitemap/deploy/browser QA and continue SEO/canonical checks; #14/#161 remain gated
 
 - 2026-10-14 | ChatGPT | main | browser QA selector corrected, deploy pending | Normalized CDP project-link selection so the evaluated browser expression is valid JavaScript; browser QA remains isolated from production rollback and never submits real participant records | confirm CI, new deploy and browser workflow result; repair based on browser logs
