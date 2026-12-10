@@ -2,6 +2,13 @@
 
 **Updated:** 2026-10-16 · Repository: `takatakca/cubafoodca` · Branch: `main`.
 
+## 2026-12-10 06:05 EST (Claude) — analyse concurrent + re-vérification
+
+- Concurrent analysé : Cuba Paisa (Montréal), site et menu consultés en direct ; voir `docs/COMPETITOR-CUBA-PAISA-20261210.md`. Réserve : CUBAFOOD.CA est un site éditorial agricole Cuba–Canada, pas un restaurant ; comparaison limitée à la présence web et à l'engagement.
+- Direct (11:05 UTC) : DNS = 209.145.49.63 ; `/healthz` release_sha=null ; 10 médias sur 10 en 404 ; smoke lecture seule PASS (29 pages, 3 formulaires, 404). `main` = 028cdce1 ; #18 brouillon non fusionnée ; PR #17 tête 6a249041 (CI, sitemap, lockfile en succès) ; rien déployé ; INTAKE_SERVER_ENABLED non activé.
+- Aucune réponse de Matt (courriel, GitHub, Drive). PostgreSQL staging : aucun accès, 0 sur 5.
+- Toujours bloqué côté Matt : hébergeur/routage et autorisation de maintenance, 10 médias, accès PostgreSQL staging + SMTP, approbation légale (ticket #14).
+
 ## 2026-12-10 02:20 EST (Claude) — re-vérification
 
 - Direct (07:18 UTC) : DNS cubafood.ca et www = 209.145.49.63 ; `/healthz` release_sha=null ; 10 médias sur 10 en 404 ; smoke lecture seule PASS (29 pages, 3 formulaires, 404). `main` = 028cdce1 ; PR #18 brouillon, non fusionnée (71dd0ed5) ; rien déployé ; INTAKE_SERVER_ENABLED non activé.
