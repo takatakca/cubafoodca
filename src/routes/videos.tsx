@@ -4,6 +4,8 @@ import { useI18n } from "@/i18n";
 import { VIDEOS, VIDEO_CATEGORIES, FIELD_MEDIA } from "@/content/media";
 import { EditorialHero, SectionIntro, StatusBadge } from "@/components/site/editorial";
 import { ActionLink } from "@/components/site/primitives";
+import { isMediaPublished } from "@/lib/media-availability";
+import { SafeImage, SafeVideo } from "@/components/site/safe-media";
 
 export const Route = createFileRoute("/videos")({
   head: () => ({
@@ -23,7 +25,7 @@ export const Route = createFileRoute("/videos")({
 function Page() {
   const { t } = useI18n();
   const [category, setCategory] = useState("all");
-  const published = VIDEOS.filter((video) => !video.comingSoon && video.src);
+  const published = VIDEOS.filter((video) => !video.comingSoon && video.src && isMediaPublished(video.src));
   const upcoming = VIDEOS.filter((video) => video.comingSoon);
   const available = published.filter((video) => category === "all" || video.category === category);
   const lead = published[0];
@@ -61,7 +63,7 @@ function Page() {
               <StatusBadge status="PROJECT_FACT" />
             </div>
             <figure className="overflow-hidden bg-black shadow-[var(--shadow-plate)]">
-              <video
+              <SafeVideo
                 className="aspect-video w-full bg-black object-contain"
                 controls
                 playsInline
@@ -113,7 +115,7 @@ function Page() {
               {available.map((video, i) => (
                 <article key={video.id} className="group border-t border-foreground/20 pt-5">
                   <div className="relative overflow-hidden bg-charcoal">
-                    <video
+                    <SafeVideo
                       className="aspect-video w-full object-contain"
                       src={video.src}
                       poster={video.poster}
