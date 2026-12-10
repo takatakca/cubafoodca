@@ -1,6 +1,19 @@
 # CUBAFOOD.CA — project status
 
-**Snapshot:** 2026-10-14. Repository: `takatakca/cubafoodca`; published branch: `main`.
+**Snapshot:** 2026-12-10 (current audit). Repository: `takatakca/cubafoodca`; published branch: `main`.
+
+## Current release audit — 2026-12-10 (America/Toronto)
+
+- Published main: 028cdce1a4874e24e93baca764ba188f346e3435, committed 2026-10-16. The latest verified main deployment remains the historical 2026-10-16 record (CI 38951431302, sitemap 38951431292, deploy 38951431325, Browser QA 38951538410); this does not certify the current live domain.
+- Draft PR #17 head b84b8f49243044ffdb23b61fa42ff0056064ca84 has CI 48654527224, sitemap 48654527355 and service-lock validation 48654527283 green. Its public-health proof 48654513279 fails because /healthz returns HTTP 200 with release_sha=null. PR #16 and PR #18 also remain drafts; PR #18's CI/sitemap evidence dates to 2026-12-08 and is not a production release.
+- Read-only origin audit: public apex/www DNS 209.145.49.63; configured deployment origin 209.42.24.124; direct HTTPS to the configured origin failed TLS/HTTP 000. Host-to-domain routing and the currently serving process remain unresolved. Do not change DNS or deploy to either origin without an explicit, tested host decision.
+- The production homepage, robots.txt, sitemap.xml, representative routes and media could not be independently fetched by the browser tool. No fresh production SEO/canonical or Lighthouse/PageSpeed score is claimed. Candidate sitemap CI verifies 29 routes; this is not a production crawl.
+- The PR #17 candidate keeps server intake gated by INTAKE_SERVER_ENABLED and trusted-edge proof. Consent events are written in a transaction. The current handler uses immediate SMTP; the candidate outbox/worker is not wired into the handler. No approved PostgreSQL staging/schema/RLS/grant validation or real SMTP/mailbox test is evidenced. Keep intake disabled and all SQL under docs/staging review-only.
+- Issue #14 is CLOSED / Not planned (2026-11-29), last updated 2026-12-10; closure is not owner/legal approval. Privacy controller/contact, purpose, retention, transfer, abuse and staged migration requirements remain unresolved. TAKATAK master issue #161 is CLOSED (2026-11-29), but the master API contract remains restricted to 1lv; no CUBAFOOD-specific contract is evidenced.
+- Ten original field media files (five MP4s and five posters, 32,893,635 bytes) are absent from recovered Git history and documented as unavailable/404. PR #17's media fallback prevents broken empty players in its candidate build but does not restore authentic assets.
+- Competitor review: CARE Canada's She Produces Too is a direct sector comparator in Perico/Jovellanos, Matanzas (2022–2027); project snapshot, targets, partners and related field stories provide a strong evidence model. Global Affairs Canada's profile labels it Operational and lists CAD 4.6M maximum contribution while the achieved-results field is N/A. AVISOREX is a commercial agricultural equipment/supply comparator with product categories, rental, spare parts, repair, maintenance and training. Cuba Paisa is a Montréal restaurant, not a direct sector competitor; its listing is only a cross-industry conversion benchmark for menu/order/phone/hours. CUBAFOOD's PR #17 improves trilingual participation/help paths and separates expected from verified outcomes; no CARE metrics or affiliation are copied.
+- No Google Drive connector is available in this session; no Drive access was attempted or retried. GitHub remains the record.
+- No DNS edits, production writes/migrations, secret access, SMTP testing/sending, account changes, real participant submissions, merges or deployments were performed.
 
 ## Last independently confirmed production baseline
 
@@ -19,8 +32,8 @@
 
 ## What remains incomplete
 
-- [#14](https://github.com/takatakca/cubafoodca/issues/14): approved privacy disclosure/consent, anti-abuse trusted edge, RLS/GRANT migration and staged tests.
-- [TAKATAK master #161](https://github.com/takatakca/takatak-v1/issues/161): no live supported `cubafood` identity/entitlement/service event contract, so sign-in remains unavailable rather than fake.
+- [#14](https://github.com/takatakca/cubafoodca/issues/14) is closed / Not planned, but legal/privacy/consent, trusted-edge anti-abuse, RLS/GRANT migration and staging requirements remain unresolved.
+- [TAKATAK master #161](https://github.com/takatakca/takatak-v1/issues/161) is closed, but its master API remains scoped to 1lv; there is no authorized CUBAFOOD identity/entitlement/service-event contract.
 - Browser/mobile/a11y and full end-to-end form tests still need verified staging coverage; Search Console account verification is external.
 
 **Update 2026-10-14:** Last previously verified live SHA `69ea96f85ea8f55a0c84620d9bf9911509b605ae` ([CI](https://github.com/takatakca/cubafoodca/actions/runs/38614407296), [sitemap](https://github.com/takatakca/cubafoodca/actions/runs/38614407242), [deploy](https://github.com/takatakca/cubafoodca/actions/runs/38614407289)). A new read-only public smoke is being added to the release workflow; the new commit requires its own verification.
