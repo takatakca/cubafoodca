@@ -63,3 +63,6 @@ Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
 
 - 2026-12-10 | ChatGPT | documentation branch → PR #16 | notes updated; LIVE blocked | Rechecked exact docs-head CI 48663844716 + sitemap 48663844858 SUCCESS on e9e5945; reviewed PR17 head cae83cd CI/sitemap/service-lock green; documented transactional outbox, private worker, disposable PG evidence and production activation/delivery limitations; public proof 48669462024 still HTTP 200 with release_sha:null and canonical failures on 28 routes; new plan 724df9d | poll public-proof rerun attempt 2, fix candidate canonical issue, obtain authorized staging DB/RLS/roles + SMTP + legal and host decisions; no deploy/DNS/production writes |
+
+
+- 2026-12-10 | ChatGPT | documentation branch → PR #16 | deployment path conflict recorded; LIVE blocked | Reviewed PR18 draft head b80bf7f; CI 48673113101 and sitemap 48673113166 green; local build release SHA tests passed; PR18 handoff identifies Coolify vps2/main, repository deploy workflow targets MochaHost, public DNS evidence targets Contabo; documented owner reconciliation gate. No hosting change | owner/admin must confirm actual resource, origin, duplicate triggers and rollback before any authorized release
