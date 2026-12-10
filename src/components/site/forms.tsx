@@ -3,6 +3,8 @@ import { useI18n, type T } from "@/i18n";
 import { cn } from "@/lib/utils";
 import type { ParticipantRecord } from "@/content/types";
 import { WhatsAppButton } from "./whatsapp";
+import { ConsentFields, readConsentChoice } from "./consent-fields";
+import { consentForMode, type IntakeConsent } from "@/lib/privacy-consent";
 import type { WhatsAppContext } from "@/lib/contact";
 import {
   submitParticipant,
@@ -147,20 +149,20 @@ function SubmitButton({ pending, label }: { pending: boolean; label: string }) {
   );
 }
 
-function useSubmitter<TRow>(save: (row: TRow) => Promise<void>) {
+function useSubmitter<TRow>(save: (row: TRow, consent: IntakeConsent) => Promise<void>) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const inFlight = useRef(false);
 
-  const run = async (row: TRow) => {
+  const run = async (row: TRow, consent: IntakeConsent) => {
     // State updates can batch: guard rapid Enter/click duplicate inserts.
     if (inFlight.current) return;
     inFlight.current = true;
     setPending(true);
     setError(null);
     try {
-      await save(row);
+      await save(row, consent);
       setDone(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "error");
@@ -293,7 +295,7 @@ export function MultiStepForm({
       setStep(0);
       return;
     }
-    void run(record);
+    void run(record, consentForMode("request", lang, readConsentChoice(e.currentTarget)));
   };
 
   return (
@@ -313,6 +315,7 @@ export function MultiStepForm({
 
       <div className="mt-6 space-y-5">{current.render({ ...data, selections }, set, toggle)}</div>
 
+      {last ? <ConsentFields mode="request" /> : null}
       <ErrorNote message={error} />
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -345,7 +348,7 @@ export function MultiStepForm({
 /* ------------------------------ farmer form ------------------------------ */
 
 export function FarmerForm({ provinces }: { provinces: string[] }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [f, setF] = useState<Record<string, string>>({});
   const { pending, error, done, run } = useSubmitter(submitFarmerRegistration);
   const on = (k: string) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }));
@@ -385,7 +388,7 @@ export function FarmerForm({ provinces }: { provinces: string[] }) {
           storage: f["storage"],
           collaboration_interest: f["collaboration_interest"],
           message: f["message"],
-        });
+        }, consentForMode("request", lang, readConsentChoice(e.currentTarget)));
       }}
     >
       <h3 className="display text-2xl">
@@ -452,6 +455,7 @@ export function FarmerForm({ provinces }: { provinces: string[] }) {
           <TextArea value={f["message"] ?? ""} onChange={on("message")} />
         </Field>
       </div>
+      <ConsentFields mode="request" />
       <ErrorNote message={error} />
       <div className="mt-7 flex flex-wrap gap-3">
         <SubmitButton pending={pending} label={t({ en: "Register as a farmer", es: "Registrarme como agricultor", fr: "M'inscrire" })} />
@@ -470,7 +474,7 @@ export function PartnerForm({
   sourcePage: string;
   contributionOptions: { id: string; label: string }[];
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [f, setF] = useState<Record<string, string>>({});
   const [types, setTypes] = useState<string[]>([]);
   const { pending, error, done, run } = useSubmitter(submitPartnerInquiry);
@@ -514,7 +518,7 @@ export function PartnerForm({
           expertise_description: f["expertise_description"],
           message: f["message"],
           source_page: sourcePage,
-        });
+        }, consentForMode("request", lang, readConsentChoice(e.currentTarget)));
       }}
     >
       <h3 className="display text-2xl">
@@ -570,6 +574,7 @@ export function PartnerForm({
           <TextArea value={f["message"] ?? ""} onChange={on("message")} />
         </Field>
       </div>
+      <ConsentFields mode="request" />
       <ErrorNote message={error} />
       <div className="mt-7 flex flex-wrap gap-3">
         <SubmitButton pending={pending} label={t({ en: "Send inquiry", es: "Enviar consulta", fr: "Envoyer" })} />
@@ -582,7 +587,7 @@ export function PartnerForm({
 /* ----------------------------- volunteer form ---------------------------- */
 
 export function VolunteerForm({ categories }: { categories: { id: string; label: string }[] }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [f, setF] = useState<Record<string, string>>({});
   const [cats, setCats] = useState<string[]>([]);
   const { pending, error, done, run } = useSubmitter(submitVolunteerInterest);
@@ -619,7 +624,7 @@ export function VolunteerForm({ categories }: { categories: { id: string; label:
           volunteer_categories: cats,
           availability: f["availability"],
           message: f["message"],
-        });
+        }, consentForMode("request", lang, readConsentChoice(e.currentTarget)));
       }}
     >
       <h3 className="display text-2xl">
@@ -669,6 +674,7 @@ export function VolunteerForm({ categories }: { categories: { id: string; label:
           <TextArea value={f["message"] ?? ""} onChange={on("message")} />
         </Field>
       </div>
+      <ConsentFields mode="request" />
       <ErrorNote message={error} />
       <div className="mt-7 flex flex-wrap gap-3">
         <SubmitButton pending={pending} label={t({ en: "I can volunteer", es: "Puedo ser voluntario", fr: "Je peux aider" })} />
@@ -708,7 +714,7 @@ export function NewsletterForm({ sourcePage }: { sourcePage: string }) {
           country: f["country"],
           preferred_language: lang,
           source_page: sourcePage,
-        });
+        }, consentForMode("newsletter", lang, readConsentChoice(e.currentTarget)));
       }}
     >
       <TextInput
@@ -727,7 +733,8 @@ export function NewsletterForm({ sourcePage }: { sourcePage: string }) {
       />
       <SubmitButton pending={pending} label={t({ en: "Follow the project", es: "Seguir el proyecto", fr: "Suivre le projet" })} />
       <div className="sm:col-span-3">
-        <ErrorNote message={error} />
+        <ConsentFields mode="newsletter" />
+      <ErrorNote message={error} />
       </div>
     </form>
   );
