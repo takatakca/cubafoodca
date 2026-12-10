@@ -1,5 +1,15 @@
 # CUBAFOOD.CA — Agent handoff
 
+## 10 décembre 2026, 18 h 35 HNE — Confirmation, accès et clavier
+
+L’inventaire central d’hébergement du 4 novembre, mis à jour le 10 décembre, situe Cuba Food sur Coolify vps2 avec déploiement de main. Le dépôt conserve aussi une publication MochaHost. Vérifier directement la ressource Cuba Food avant toute fusion. Sur le site, la version est nulle, les dix médias sont en 404 et 28 pages sur 29 échouent au contrôle des URL canoniques. Les trois formulaires sont visibles. Aucune soumission.
+
+La [PR nº 18](https://github.com/takatakca/cubafoodca/pull/18) garde la correction de version séparée des inscriptions. [Compilation et tests réussis](https://github.com/takatakca/cubafoodca/actions/runs/48673113101) pour b80bf7f3. Les réglages Vite des deux branches devront conserver le contrôle des médias de la nº 17 et l’identification de la nº 18 lors de leur intégration.
+
+La PR nº 17 place chaque confirmation dans un état non repris automatiquement avant l’appel au transport. En cas de réponse perdue ou d’échec SQL après acceptation, rapprocher l’identifiant de l’événement des journaux autorisés avant toute décision. Un arrêt juste avant l’appel peut laisser une confirmation non envoyée. Les cinq catégories ont des droits directs hérités des migrations initiales pour anon et authenticated. Le script de restriction est une proposition séparée pour les essais isolés. Ne jamais l’appliquer aux formulaires actuels.
+
+Les groupes de choix Canada, Cuba et bénévolat ont chacun une légende et des boutons distincts. La vérification du clavier sur mobile couvre Tab et Espace, sans soumission. Revoir la CI sur le nouveau commit, puis tester en préproduction autorisée les permissions effectives, les consentements, la prévention des abus, le traitement des réponses ambiguës et le retour arrière. Aucune activation, migration distante ni transmission de courriel.
+
 ## 2026-12-10 18 h 08 HNE — Inscriptions et confirmations
 
 La [CI de la révision 539939fd](https://github.com/takatakca/cubafoodca/actions/runs/48667400108) a validé le rendu Nitro, Chrome, TypeScript et la compilation. Le [bilan public](https://github.com/takatakca/cubafoodca/pull/17#issuecomment-7603456584) reste inchangé.

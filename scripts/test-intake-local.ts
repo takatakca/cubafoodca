@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node
 import { join } from "node:path";
 import { Pool } from "pg";
 import { storeIntake } from "../src/lib/services.server";
-import { processConfirmation } from "../src/lib/confirmation-worker.server";
+import { processConfirmation, smtpFailure } from "../src/lib/confirmation-worker.server";
 import type { IntakeTable } from "../src/lib/intake-schema.server";
 
 const dir = mkdtempSync("/tmp/cubafood-intake-");
@@ -53,6 +53,42 @@ try {
   for (const path of ["confirmation-outbox", "intake-consent-evidence", "app-role-grants"]) {
     await sql("docs/staging/" + path + ".review.sql");
   }
+  // Only in this disposable cluster: demonstrate the legacy direct-write
+  // path before the proposed cutover, then check both browser roles.
+  const roles = ["anon", "authenticated"];
+  const registrationTables = Object.keys(fixtures);
+  for (const role of roles) {
+    for (const table of registrationTables) {
+      const result = await admin.query(
+        "SELECT has_table_privilege($1::name, $2::text, 'INSERT') AS allowed", [role, "public." + table]);
+      assert.equal(result.rows[0].allowed, true);
+    }
+  }
+  // A separately inherited grant must roll back the entire cutover.
+  const cutover = "docs/staging/restrict-direct-intake.review.sql";
+  const audit = await admin.connect();
+  try {
+    await audit.query("CREATE ROLE legacy_client; GRANT legacy_client TO anon; GRANT INSERT ON public.participants TO legacy_client");
+    await assert.rejects(audit.query(readFileSync(cutover, "utf8")), /Review client privileges/);
+    await audit.query("ROLLBACK");
+    assert.equal((await audit.query(
+      "SELECT has_table_privilege('authenticated','public.participants','INSERT') AS allowed")).rows[0].allowed, true);
+    await audit.query("REVOKE legacy_client FROM anon; REVOKE INSERT ON public.participants FROM legacy_client; DROP ROLE legacy_client");
+    await audit.query(readFileSync(cutover, "utf8"));
+    for (const role of roles) {
+      await audit.query("SET ROLE " + role);
+      for (const table of registrationTables) {
+        await assert.rejects(audit.query("INSERT INTO public." + table + " DEFAULT VALUES"), { code: "42501" });
+        await assert.rejects(audit.query("SELECT id FROM public." + table), { code: "42501" });
+      }
+      // Public editorial data must remain readable.
+      await audit.query("SELECT 1 FROM public.project_geo_points LIMIT 1");
+      await audit.query("RESET ROLE");
+    }
+  } finally {
+    audit.release(true);
+  }
+  console.log("PASS legacy INSERT grants detected, unsafe change rolled back, both browser roles denied reads and writes on five intake tables");
   // LOGIN is confined to this disposable cluster and the private socket.
   await admin.query("ALTER ROLE cubafood_app LOGIN; ALTER ROLE cubafood_worker LOGIN");
   for (const table of Object.keys(fixtures) as IntakeTable[]) {
@@ -92,7 +128,7 @@ try {
   console.log("PASS both private-write failures roll back the entire registration");
 
   const ids = new Set<string>();
-  const accept = async (_recipient: string, id: string) => { ids.add(id); };
+  const accept = async (_recipient: string, id: string) => { ids.add(id); return "accepted" as const; };
   const pair = await Promise.all([processConfirmation(worker, accept), processConfirmation(worker, accept)]);
   assert.deepEqual(pair, ["accepted", "accepted"]);
   assert.equal(ids.size, 2);
@@ -102,7 +138,7 @@ try {
     await admin.query("UPDATE cubafood_private.confirmation_outbox SET available_at=now() WHERE state='pending'");
     const result = await processConfirmation(worker, async (_to, id) => {
       attempts.push(id);
-      throw new Error("Simulated refusal");
+      return smtpFailure({ responseCode: 451, command: "DATA" });
     });
     assert.equal(result, "failed");
     assert.equal(await processConfirmation(worker, accept), "idle");
@@ -114,6 +150,77 @@ try {
   assert.equal(final.filter(r => r.state === "dead" && r.attempts === 5).length, 1);
   assert.ok(final.every(r => r.recipient === null));
   console.log("PASS independent leases, bounded retry, stable receipt id and recipient removal. No mail sent.");
+  for (const error of [new Error("reset"), { code: "ETIMEDOUT" }, null,
+    { command: "DATA", responseCode: 250 }, { command: "QUIT", responseCode: 500 },
+    { command: "DATA", responseCode: 451, accepted: ["test@example.invalid"] }]) {
+    assert.equal(smtpFailure(error), "uncertain");
+  }
+  for (const command of ["MAIL FROM", "RCPT TO", "DATA"]) {
+    assert.equal(smtpFailure({ command, responseCode: 450 }), "refused");
+    assert.equal(smtpFailure({ command, responseCode: 550 }), "refused");
+  }
+
+  const enqueue = async () => {
+    await storeIntake(app, "participants", { ...fixtures.participants, email: "queue@example.invalid" }, request);
+    const { rows } = await admin.query("SELECT event_id FROM cubafood_private.confirmation_outbox WHERE state='pending'");
+    assert.equal(rows.length, 1);
+    return rows[0].event_id as string;
+  };
+  const verifyHold = async (id: string) => {
+    const { rows } = await admin.query(`SELECT state, recipient, attempts, lease_token, lease_until, accepted_at
+      FROM cubafood_private.confirmation_outbox WHERE event_id=$1`, [id]);
+    assert.deepEqual(rows[0], { state: "uncertain", recipient: null, attempts: 1,
+      lease_token: null, lease_until: null, accepted_at: null });
+    assert.equal(await processConfirmation(worker, accept), "idle");
+  };
+
+  // No callback was invoked while this expired lease was held.
+  const expired = await enqueue();
+  await admin.query(`UPDATE cubafood_private.confirmation_outbox SET state='leased', attempts=1,
+    lease_token=gen_random_uuid(), lease_until=now()-interval '1 minute' WHERE event_id=$1`, [expired]);
+  assert.equal(await processConfirmation(worker, accept), "accepted");
+  assert.ok(ids.has(expired));
+
+  const lostReply = await enqueue();
+  let calls = 0;
+  const timedOut = await processConfirmation(worker, async () => {
+    calls++;
+    throw new Error("Simulated lost SMTP reply");
+  });
+  assert.equal(timedOut, "uncertain");
+  await verifyHold(lostReply);
+
+  const accepted = await enqueue();
+  // Allow dispatch but reject the UPDATE after the transport accepted the message.
+  await admin.query(`CREATE FUNCTION fail_ack() RETURNS trigger LANGUAGE plpgsql AS $ack$
+    BEGIN RAISE EXCEPTION 'Simulated acknowledgement loss'; END $ack$;
+    CREATE TRIGGER fail_ack BEFORE UPDATE ON cubafood_private.confirmation_outbox
+    FOR EACH ROW WHEN (NEW.state='accepted') EXECUTE FUNCTION fail_ack()`);
+  let competing: string | undefined;
+  let dispatched: string | undefined;
+  await assert.rejects(processConfirmation(worker, async (_to, id) => {
+    calls++;
+    dispatched = id;
+    competing = await processConfirmation(worker, accept);
+    return "accepted" as const;
+  }), /Simulated acknowledgement loss/);
+  await admin.query("DROP TRIGGER fail_ack ON cubafood_private.confirmation_outbox; DROP FUNCTION fail_ack()");
+  assert.equal(dispatched, accepted);
+  assert.equal(competing, "idle");
+  await verifyHold(accepted);
+  assert.equal(calls, 2);
+  assert.ok(!ids.has(accepted) && !ids.has(lostReply));
+  console.log("PASS expired pre-send lease, timeout, competing worker and SQL failure after SMTP acceptance. No resend.");
+
+  // An expired lease after the last claim must not dispatch or retain the address.
+  const last = await enqueue();
+  await admin.query(`UPDATE cubafood_private.confirmation_outbox SET state='leased', attempts=5,
+    lease_token=gen_random_uuid(), lease_until=now()-interval '1 minute' WHERE event_id=$1`, [last]);
+  assert.equal(await processConfirmation(worker, accept), "idle");
+  const exhausted = await admin.query(`SELECT state, recipient FROM cubafood_private.confirmation_outbox
+    WHERE event_id=$1`, [last]);
+  assert.deepEqual(exhausted.rows[0], { state: "dead", recipient: null });
+  console.log("PASS exhausted lease discarded and address removed. No mail sent.");
 } finally {
   await Promise.all([app.end(), worker.end(), admin.end()]);
   if (!running && existsSync(join(dir, "pg.log"))) console.error(readFileSync(join(dir,"pg.log"), "utf8"));

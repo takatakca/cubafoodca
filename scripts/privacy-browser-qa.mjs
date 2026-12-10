@@ -68,8 +68,36 @@ await withChrome(async ({ send, evaluate }) => {
 
   await navigate("/canada");
   await wait(`document.querySelector(${JSON.stringify(consentSelector)}) !== null`, "partner consent field");
-  assert.ok(await evaluate('document.body.textContent.includes("Use the information in this form")'));
+  await wait('document.body.textContent.includes("Use the information in this form")', "partner form hydrated in English");
   assert.ok(!await evaluate('document.body.textContent.includes("Subscribe me to project updates sent by email.")'));
+
+  // Exercise the native buttons while leaving the partner form unsubmitted.
+  const chips = 'document.querySelectorAll("#contribute form fieldset button[aria-pressed]")';
+  assert.ok(await evaluate(`(() => {
+    const buttons = ${chips};
+    if (buttons.length < 2) return false;
+    const group = buttons[0].closest("fieldset");
+    return group.querySelector(":scope > legend")?.textContent.trim() === "How could you contribute?"
+      && [...buttons].every(b => group.contains(b) && !b.closest("label") && b.type === "button"
+        && b.textContent.trim() && b.getAttribute("aria-pressed") === "false");
+  })()`), "individually named partner options in a labelled group");
+  const press = async (key, code, vk) => {
+    for (const type of ["keyDown", "keyUp"]) {
+      await send("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
+    }
+  };
+  await evaluate(`${chips}[0].focus()`);
+  await press(" ", "Space", 32);
+  await wait(`${chips}[0].getAttribute("aria-pressed") === "true"`, "Space selects first contribution");
+  await press("Tab", "Tab", 9);
+  await wait(`document.activeElement === ${chips}[1]`, "Tab reaches second contribution");
+  await press(" ", "Space", 32);
+  await wait(`${chips}[1].getAttribute("aria-pressed") === "true"`, "Space selects second contribution");
+  assert.ok(await evaluate(`${chips}[0].getAttribute("aria-pressed") === "true"`));
+  await press(" ", "Space", 32);
+  await wait(`${chips}[1].getAttribute("aria-pressed") === "false"`, "Space clears only second contribution");
+  assert.ok(await evaluate(`${chips}[0].getAttribute("aria-pressed") === "true" && document.activeElement === ${chips}[1]`));
+  console.log("Partner options PASS: named group, Tab, Space, independent selections and focus retained");
 
   await navigate("/transparency");
   assert.ok(await evaluate('document.body.textContent.includes("Expected outcomes")'));

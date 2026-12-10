@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { processConfirmation } from "./confirmation-worker.server";
+import { processConfirmation, smtpFailure } from "./confirmation-worker.server";
 import nodemailer from "nodemailer";
 import { Pool } from "pg";
 import { readServiceConfig, readIntakeDatabaseUrl } from "./service-config.server";
@@ -93,14 +93,18 @@ export function createServerServices(env: NodeJS.ProcessEnv = process.env) {
     },
     async processQueuedConfirmation() {
       return processConfirmation(pool, async (recipient, eventId) => {
-        const result = await smtp.sendMail({
-          from, to: recipient,
-          subject: "Cuba Food — Confirmation / Confirmación",
-          text: "Votre inscription a été reçue. / Your registration was received. / Recibimos su inscripción.",
-          messageId: "<" + eventId + "@cubafood.ca>",
-        });
-        if (!result.accepted.length || result.rejected.length) {
-          throw new Error("SMTP recipient not accepted");
+        try {
+          const result = await smtp.sendMail({
+            from, to: recipient,
+            subject: "Cuba Food — Confirmation / Confirmación",
+            text: "Votre inscription a été reçue. / Your registration was received. / Recibimos su inscripción.",
+            messageId: "<" + eventId + "@cubafood.ca>",
+          });
+          if (result.accepted.length === 1 && result.rejected.length === 0) return "accepted";
+          if (result.accepted.length === 0 && result.rejected.length === 1) return "refused";
+          return "uncertain";
+        } catch (error) {
+          return smtpFailure(error);
         }
       });
     },

@@ -8,7 +8,9 @@ CREATE TABLE cubafood_private.confirmation_outbox (
   intake_table text NOT NULL CHECK (intake_table IN ('participants','partner_inquiries','farmer_registrations','volunteer_interest','newsletter_subscribers')),
   registration_key text NOT NULL,
   recipient text,
-  state text NOT NULL DEFAULT 'pending' CHECK (state IN ('pending','leased','accepted','dead')),
+  -- 'leased' is recoverable only before dispatch. 'uncertain' requires
+  -- manual reconciliation by event_id and never stores the address.
+  state text NOT NULL DEFAULT 'pending' CHECK (state IN ('pending','leased','uncertain','accepted','dead')),
   attempts integer NOT NULL DEFAULT 0 CHECK (attempts BETWEEN 0 AND 5),
   available_at timestamptz NOT NULL DEFAULT now(),
   lease_token uuid,
@@ -16,6 +18,7 @@ CREATE TABLE cubafood_private.confirmation_outbox (
   accepted_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (intake_table, registration_key),
+  CHECK (state = 'pending' OR attempts > 0),
   CHECK ((state = 'leased') = (lease_token IS NOT NULL AND lease_until IS NOT NULL)),
   CHECK ((lease_token IS NULL) = (lease_until IS NULL)),
   CHECK ((state = 'accepted') = (accepted_at IS NOT NULL)),

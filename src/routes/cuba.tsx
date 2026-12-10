@@ -66,6 +66,8 @@ function Page() {
       render: (v, set, toggle) => (
         <>
           <ChipGroup
+            label={t({ en: "Roles that interest you", es: "Funciones que te interesan", fr: "Rôles qui vous intéressent" })}
+            hideLabel
             options={CUBA_ROLES.map((r) => ({ id: r.id, label: t(r.label) }))}
             selected={v.selections}
             onToggle={toggle}

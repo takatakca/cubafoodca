@@ -68,34 +68,41 @@ export function Select({
 }
 
 export function ChipGroup({
+  label,
+  hideLabel = false,
   options,
   selected,
   onToggle,
 }: {
+  label: string;
+  hideLabel?: boolean;
   options: { id: string; label: string }[];
   selected: string[];
   onToggle: (id: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
-      {options.map((o) => {
-        const on = selected.includes(o.id);
-        return (
-          <button
-            key={o.id}
-            type="button"
-            aria-pressed={on}
-            onClick={() => onToggle(o.id)}
-            className={cn(
-              "min-h-11 rounded-full border px-4 py-2.5 text-sm transition-colors",
-              on ? "border-primary bg-primary text-primary-foreground" : "border-input hover:bg-muted",
-            )}
-          >
-            {o.label}
-          </button>
-        );
-      })}
-    </div>
+    <fieldset className="min-w-0">
+      <legend className={hideLabel ? "sr-only" : "eyebrow mb-2 opacity-65"}>{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => {
+          const on = selected.includes(o.id);
+          return (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onToggle(o.id)}
+              className={cn(
+                "min-h-11 rounded-full border px-4 py-2.5 text-sm transition-colors",
+                on ? "border-primary bg-primary text-primary-foreground" : "border-input hover:bg-muted",
+              )}
+            >
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }
 
@@ -538,13 +545,12 @@ export function PartnerForm({
         </Field>
       </div>
       <div className="mt-6 space-y-5">
-        <Field label={t({ en: "How could you contribute?", es: "¿Cómo podría contribuir?", fr: "Comment pouvez-vous contribuer ?" })}>
-          <ChipGroup
-            options={contributionOptions}
-            selected={types}
-            onToggle={(id) => setTypes((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))}
-          />
-        </Field>
+        <ChipGroup
+          label={t({ en: "How could you contribute?", es: "¿Cómo podría contribuir?", fr: "Comment pouvez-vous contribuer ?" })}
+          options={contributionOptions}
+          selected={types}
+          onToggle={(id) => setTypes((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))}
+        />
         <Field label={t({ en: "Equipment description", es: "Descripción de equipos", fr: "Description de l'équipement" })}>
           <TextArea value={f["equipment_description"] ?? ""} onChange={on("equipment_description")} />
         </Field>
@@ -638,13 +644,12 @@ export function VolunteerForm({ categories }: { categories: { id: string; label:
         </Field>
       </div>
       <div className="mt-6 space-y-5">
-        <Field label={t({ en: "Where could you help?", es: "¿Dónde podrías ayudar?", fr: "Où pourriez-vous aider ?" })}>
-          <ChipGroup
-            options={categories}
-            selected={cats}
-            onToggle={(id) => setCats((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))}
-          />
-        </Field>
+        <ChipGroup
+          label={t({ en: "Where could you help?", es: "¿Dónde podrías ayudar?", fr: "Où pourriez-vous aider ?" })}
+          options={categories}
+          selected={cats}
+          onToggle={(id) => setCats((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))}
+        />
         <Field label={t({ en: "Professional background", es: "Experiencia profesional", fr: "Parcours professionnel" })}>
           <TextArea value={f["professional_background"] ?? ""} onChange={on("professional_background")} />
         </Field>
