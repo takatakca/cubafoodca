@@ -1,3 +1,5 @@
+# CUBAFOOD.CA — Agent handoff
+
 ## 2026-12-10 — ChatGPT re-check (latest verified evidence)
 
 ### Published main vs candidate branches
@@ -22,8 +24,6 @@
 3. Owner/legal: approve the trilingual controller/privacy/consent/retention/transfer wording; provision trusted-edge anti-abuse policy and an isolated staging PostgreSQL endpoint/schema with TLS verify-full.
 4. Provide protected staging SMTP settings and an explicitly authorized test mailbox; complete DB, anti-abuse, retry/outbox and email acceptance without production participant data.
 5. Only after all independent gates pass, obtain explicit production merge/deploy/intake approval. Keep TAKATAK login/sync disabled until a separately approved `cubafood` master contract exists. Do not send `TERMINÉ` before exact public SHA verification and all gates.
-
-# CUBAFOOD.CA — Agent handoff
 
 ## 2026-12-10 16:51 EST (ChatGPT) — finalization audit; production remains blocked
 
