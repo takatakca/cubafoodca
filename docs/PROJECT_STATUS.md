@@ -79,3 +79,11 @@
 - Fresh direct public HTTP checks were unavailable due this session's outbound DNS/network failure. Historical Actions success is not a fresh live browser check.
 
 — Taktak, 2026-12-05
+
+
+## Verification update — 2026-12-10 (outbox candidate / public proof)
+
+PR #17 candidate head `cae83cd700c5d9d654e4745df16d53408f400929` has successful exact-head CI [48669470469](https://github.com/takatakca/cubafoodca/actions/runs/48669470469), sitemap [48669470514](https://github.com/takatakca/cubafoodca/actions/runs/48669470514), and service-lock [48669470850](https://github.com/takatakca/cubafoodca/actions/runs/48669470850). Candidate code now atomically records the intake row, both consent-purpose events and confirmation-outbox row; a separate leased worker is covered by disposable PostgreSQL tests. Tests passed with a simulated transport and **no email delivery**. The worker is not scheduled, its SQL remains review-only, and staging DB/RLS/role reconciliation, authorized SMTP acceptance and legal approval remain outstanding. The outbox implementation is not merged or deployed.
+
+The latest public proof [48669462024](https://github.com/takatakca/cubafoodca/actions/runs/48669462024) re-read published main `028cdce1a4874e24e93baca764ba188f346e3435`: public `/healthz` returned HTTP 200, `ok:true`, `service:cubafood-web`, but `release_sha:null` (exact-SHA gate fails). Public read-only smoke passed the route/form reads and intended 404 but failed canonical validation on 28 routes. The failed proof jobs were queued for a current rerun. **Production remains NOT 100% LIVE-verified.** See `docs/OUTBOX_IMPLEMENTATION_AND_STAGING_PLAN_20261210.md` for the staged activation checklist and at-least-once delivery caveat.
+
