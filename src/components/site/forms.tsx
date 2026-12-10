@@ -283,7 +283,7 @@ export function MultiStepForm({
     }
   };
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     // Enter on an early step must never submit a partial record.
     if (!last) {
