@@ -1,5 +1,19 @@
 # CUBAFOOD.CA — Agent handoff
 
+## 2026-12-10 16:42 EST (ChatGPT) — finalisation autonome + blocage LIVE prouvé
+
+- PR #17 candidate before this handoff: `3fc3eab6b8100ac574c59a8c5b01754ce471aff8`, draft/mergeable, base/main `028cdce1a4874e24e93baca764ba188f346e3435`.
+- Same-head candidate evidence: CUBAFOOD CI `48654108571` SUCCESS; sitemap `48654108637` SUCCESS; service-lock `48654109083` and `48654098247` SUCCESS. CI log: Help mobile keyboard QA PASS, new Privacy browser QA PASS (required purpose consent FR/ES/EN + expected-vs-achieved transparency, no submissions), privacy/abuse 7/7, typecheck PASS, lint PASS.
+- Current competitor recheck: Global Affairs Canada still lists CARE Canada “She Produces Too: Cuba Food Security” as Operational through 2027-03-02 in Perico/Jovellanos, Matanzas, with Expected results separated from Results achieved (currently N/A). No affiliation is claimed and CARE figures are not copied into CUBAFOOD.
+- Applied autonomous improvement: `/transparency` now explicitly separates Expected outcomes from Verified achieved outcomes in FR/EN/ES; local Chrome gate covers this and purpose-consent UI without POST.
+- Fresh public proof `48654098252` at 21:41:05 UTC: HTTP 200, `ok=true`, `service=cubafood-web`, `release_sha=null` => production remains **UNCERTIFIED**.
+- Fresh read-only origin inspection: rerun of `48450705915`, job `149538002313` SUCCESS. apex/www resolve `209.145.49.63`; configured production host resolves `209.42.24.124`. Direct HTTPS to configured origin with SNI/Host `cubafood.ca` fails certificate hostname validation and returns HTTP 000/no health JSON. SSH inspection: active marker `028cdce1a4874e24e93baca764ba188f346e3435`, Nitro entry + cPanel startup file present, no filesystem Passenger directives, no active-release Node process visible, passenger-status unavailable, compiled health handler still contains unresolved `VITE_CUBAFOOD_RELEASE_SHA`.
+- Therefore a merge/deploy cannot truthfully produce a verified public release without choosing/repairing the actual public origin/routing. Do not change DNS blindly and do not deploy to the configured MochaHost endpoint as though it currently serves the public domain.
+- Google Drive is intentionally bypassed per Matt order; no reconnect attempted and no task depends on it.
+- No purchase, payment, Work/Codex, Coolify, SQL, SMTP, secret disclosure, merge, deployment or DNS mutation performed.
+- Next real production action requires an authorized, working public origin: either make the configured origin serve `cubafood.ca` with valid TLS/application startup before deployment, or explicitly adapt deployment to the current public origin. After that, deploy an approved SHA and require public `/healthz.release_sha` to equal it before declaring LIVE.
+
+
 **Updated:** 2026-10-16 · Repository: `takatakca/cubafoodca` · Branch: `main`.
 
 ## 2026-12-10 11:30 EST (Claude) — dégradation gracieuse des médias (PR #17)
