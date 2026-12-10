@@ -64,6 +64,13 @@ jobs:
       - name: Verify exact-release health contract (offline)
         run: node --test scripts/verify-release-health.test.mjs
 
+      - name: Verify release SHA fallback from exact checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          env -u VITE_CUBAFOOD_RELEASE_SHA bun scripts/verify-release-sha-fallback.ts
+          bun test tests/release-sha-build.test.ts
+
       - name: Verify public-build fingerprint logic (offline)
         run: node --test scripts/fingerprint-public-build.test.mjs
 
