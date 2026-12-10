@@ -60,3 +60,6 @@ Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
 - 2026-10-08 | claude (owner setup) | default branch | done | Added the work log rule, this log and the stop reminder | every agent follows AGENTS.md › Work log rule
+
+
+- 2026-12-10 | ChatGPT | documentation branch → PR #16 | notes updated; LIVE blocked | Rechecked exact docs-head CI 48663844716 + sitemap 48663844858 SUCCESS on e9e5945; reviewed PR17 head cae83cd CI/sitemap/service-lock green; documented transactional outbox, private worker, disposable PG evidence and production activation/delivery limitations; public proof 48669462024 still HTTP 200 with release_sha:null and canonical failures on 28 routes; new plan 724df9d | poll public-proof rerun attempt 2, fix candidate canonical issue, obtain authorized staging DB/RLS/roles + SMTP + legal and host decisions; no deploy/DNS/production writes |
