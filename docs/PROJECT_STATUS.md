@@ -1,3 +1,5 @@
+# CUBAFOOD.CA — project status
+
 ## Current verification snapshot — 2026-12-10
 
 **Status: NOT finalized; public LIVE release SHA is not verified.**
@@ -12,8 +14,6 @@
 - Direct public crawl and Google Drive access could not be completed in this session. No Drive connector is available; direct DNS resolution for public browser/container checks failed. No fresh production robots/sitemap/canonical or PageSpeed result is claimed.
 
 **Decision required:** owner must choose Contabo (inject exact build SHA and restore the ten media there) or MochaHost (restore Node/Passenger+TLS and authorize DNS cutover). Then run deployment and require public `/healthz.release_sha` to equal the deployed SHA. Complete legal/staging/SMTP gates independently before any intake enablement. PR #19 evidence was recorded in comment [7602561077](https://github.com/takatakca/cubafoodca/pull/19#issuecomment-7602561077).
-
-# CUBAFOOD.CA — project status
 
 **Snapshot:** 2026-12-10 (current audit). Repository: `takatakca/cubafoodca`; published branch: `main`.
 
