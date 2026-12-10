@@ -4,6 +4,7 @@ import nodemailer from "nodemailer";
 import { Pool } from "pg";
 import { readServiceConfig } from "./service-config.server";
 import { intakeSchemas, type IntakeTable } from "./intake-schema.server";
+import type { IntakeConsent } from "./privacy-consent";
 
 export function createServerServices(env: NodeJS.ProcessEnv = process.env) {
   const config = readServiceConfig(env);
@@ -46,6 +47,52 @@ export function createServerServices(env: NodeJS.ProcessEnv = process.env) {
         values,
       );
       return { inserted: result.rowCount === 1, email: row.email };
+    },
+    // Candidate path: registration and consent evidence commit atomically.
+    // It stays unreachable while INTAKE_SERVER_ENABLED is off and fails if the
+    // review-only consent table has not been approved/applied in staging.
+    async insertIntakeWithConsent(table: IntakeTable, input: unknown, consent: IntakeConsent) {
+      if (!Object.prototype.hasOwnProperty.call(intakeSchemas, table)) {
+        throw new Error("Unknown intake type");
+      }
+      const row = intakeSchemas[table].parse(input);
+      const entries = Object.entries(row).filter(([, value]) => value !== undefined);
+      const columns = entries.map(([key]) => '"' + key + '"').join(", ");
+      const placeholders = entries.map((_, index) => "$" + (index + 1)).join(", ");
+      const duplicate = table === "newsletter_subscribers" ? " ON CONFLICT DO NOTHING" : "";
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const result = await client.query<{ registration_key: string }>(
+          'INSERT INTO public."' + table + '" (' + columns + ") VALUES (" + placeholders + ")" + duplicate + " RETURNING id::text AS registration_key",
+          entries.map(([, value]) => value),
+        );
+        const key = result.rows[0]?.registration_key;
+        if (result.rowCount === 1 && !key) throw new Error("Missing registration key");
+        if (key) {
+          const sourcePage = typeof (row as Record<string, unknown>)["source_page"] === "string"
+            ? String((row as Record<string, unknown>)["source_page"])
+            : null;
+          const capturedAt = new Date().toISOString();
+          const purposes = [
+            ["request_contact", consent.requestContact],
+            ["project_updates", consent.projectUpdates],
+          ] as const;
+          for (const [purpose, granted] of purposes) {
+            await client.query(
+              "INSERT INTO cubafood_private.intake_consent_events (event_id, intake_table, registration_key, purpose, granted, language, captured_at, source_page) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)",
+              [randomUUID(), table, key, purpose, granted, consent.language, capturedAt, sourcePage],
+            );
+          }
+        }
+        await client.query("COMMIT");
+        return { inserted: result.rowCount === 1, email: row.email };
+      } catch (error) {
+        try { await client.query("ROLLBACK"); } catch { console.error("Intake consent rollback failed"); }
+        throw error;
+      } finally {
+        client.release();
+      }
     },
     // Explicit staging candidate; never called by the public intake handler yet.
     async insertIntakeWithConfirmation(table: IntakeTable, input: unknown) {
