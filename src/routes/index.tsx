@@ -9,6 +9,7 @@ import { CUBA_ROLES, CANADA_CATEGORIES } from "@/content/roles";
 import { TRANSPARENCY_MODULES } from "@/content/transparency";
 import { Section, Eyebrow, Headline, Lede, ActionLink, StatusTag, EmptyState } from "@/components/site/primitives";
 import { BackgroundVideo, VideoPlayer } from "@/components/site/media";
+import { SafeImage } from "@/components/site/safe-media";
 import { LocationMap } from "@/components/site/map";
 import { AgriculturalNetwork } from "@/components/site/network";
 import { ProjectTimeline } from "@/components/site/timeline";
@@ -90,7 +91,7 @@ function Home() {
         </Reveal>
         <div className="mt-12 grid gap-10 lg:grid-cols-2">
           <Reveal className="overflow-hidden rounded-lg">
-            <img
+            <SafeImage
               src={FIELD_MEDIA.clip3.poster}
               alt="Frame from project field documentation in the Matanzas development area"
               loading="lazy"
@@ -247,7 +248,7 @@ function Home() {
               </ActionLink>
             </div>
           </div>
-          <img
+          <SafeImage
             src={FIELD_MEDIA.clip5.poster}
             alt="Frame from project field documentation showing the land near the development area"
             loading="lazy"
@@ -347,7 +348,7 @@ function Home() {
               params={{ slug: latest.slug }}
               className="group grid gap-8 lg:grid-cols-2 lg:items-center"
             >
-              <img
+              <SafeImage
                 src={latest.poster}
                 alt={t(latest.title)}
                 loading="lazy"

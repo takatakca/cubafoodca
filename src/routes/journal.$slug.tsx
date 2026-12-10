@@ -3,6 +3,8 @@ import { useI18n } from "@/i18n";
 import { JOURNAL_POSTS } from "@/content/journal";
 import { ActionLink } from "@/components/site/primitives";
 import { StatusBadge } from "@/components/site/editorial";
+import { isMediaPublished } from "@/lib/media-availability";
+import { SafeImage, SafeVideo } from "@/components/site/safe-media";
 
 export const Route = createFileRoute("/journal/$slug")({
   // Unknown or unpublished articles must be genuine HTTP 404 responses,
@@ -63,7 +65,7 @@ function Page() {
       {post.video ? (
         <section className="bg-charcoal pb-16 md:pb-24">
           <div className="shell">
-            <video
+            <SafeVideo
               className="aspect-video w-full bg-black object-contain shadow-[var(--shadow-plate)]"
               src={post.video}
               poster={post.poster}
@@ -96,13 +98,13 @@ function Page() {
         </div>
       </article>
 
-      {post.gallery?.length ? (
+      {post.gallery?.some((poster) => isMediaPublished(poster)) ? (
         <section className="bg-card py-16 md:py-24">
           <div className="shell">
             <h2 className="display text-3xl md:text-4xl">{t({ en: "Frames from the visit", es: "Imágenes del recorrido", fr: "Images de la visite" })}</h2>
             <div className="mt-10 grid gap-4 sm:grid-cols-2">
-              {post.gallery.map((poster, i) => (
-                <img key={poster} src={poster} alt={t({ en: "Still frame from the field documentation", es: "Fotograma de la documentación de campo", fr: "Image extraite de la documentation de terrain" }) + " " + (i + 1)} className="aspect-video w-full object-cover" loading="lazy" />
+              {post.gallery.filter((poster) => isMediaPublished(poster)).map((poster, i) => (
+                <SafeImage key={poster} src={poster} alt={t({ en: "Still frame from the field documentation", es: "Fotograma de la documentación de campo", fr: "Image extraite de la documentation de terrain" }) + " " + (i + 1)} className="aspect-video w-full object-cover" loading="lazy" />
               ))}
             </div>
           </div>

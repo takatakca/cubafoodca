@@ -4,6 +4,8 @@ import { useI18n } from "@/i18n";
 import { FIELD_MEDIA, VIDEOS } from "@/content/media";
 import { EditorialHero, SectionIntro, StatusBadge } from "@/components/site/editorial";
 import { ActionLink } from "@/components/site/primitives";
+import { isMediaPublished } from "@/lib/media-availability";
+import { SafeImage, SafeVideo } from "@/components/site/safe-media";
 
 export const Route = createFileRoute("/journal/")({
   head: () => ({
@@ -18,7 +20,7 @@ export const Route = createFileRoute("/journal/")({
 
 function Page() {
   const { t } = useI18n();
-  const footage = VIDEOS.filter((video) => video.src && !video.comingSoon);
+  const footage = VIDEOS.filter((video) => video.src && !video.comingSoon && isMediaPublished(video.src));
   const published = JOURNAL_POSTS.filter((post) => post.status === "PUBLISHED");
   return (
     <main>
@@ -52,7 +54,7 @@ function Page() {
             {footage.map((video, i) => (
               <article key={video.id} className="border-t border-foreground/20 pt-5">
                 <div className="relative overflow-hidden bg-charcoal">
-                  <img src={video.poster} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+                  <SafeImage src={video.poster} alt="" loading="lazy" className="aspect-video w-full object-cover" />
                   <span className="eyebrow absolute bottom-4 left-4 rounded-full bg-charcoal/85 px-3 py-2 text-cream">
                     {t({ en: "Field footage", es: "Grabación de campo", fr: "Vidéo de terrain" })}
                   </span>

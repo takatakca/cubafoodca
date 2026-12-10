@@ -2,6 +2,13 @@
 
 **Updated:** 2026-10-16 · Repository: `takatakca/cubafoodca` · Branch: `main`.
 
+## 2026-12-10 11:30 EST (Claude) — dégradation gracieuse des médias (PR #17)
+
+- Code : `SafeVideo`/`SafeImage` + `src/lib/media-availability.ts` + scan au build ; voir `docs/MEDIA_FALLBACK.md`. Sans les 10 fichiers, plus aucune vidéo/image cassée ni bouton de lecture ; listes filtrées ; mosaïque omise.
+- Vérifié localement : `bun test` 33/33 (11 nouveaux tests, dont garde contre `<video>`/`<img>` bruts, et mutation qui fait échouer 8 tests) ; build sans médias : 29 pages sitemap en 200 sans `<video>` ni `/media/cubafood/` ; contrôle positif avec fichiers factices : lecteurs rendus. Typecheck : seule erreur préexistante (`/watch`, route générée). Lint : 0 erreur.
+- Direct (16:12 UTC) : DNS 209.145.49.63 ; `/healthz` release_sha=null ; 10 médias en 404 ; aucune réponse de Matt (courriel, GitHub, Drive). Rien déployé, DNS et hébergement inchangés, INTAKE_SERVER_ENABLED non activé, rien fusionné.
+- Ne répare pas la panne en ligne : hébergeur/routage, 10 vrais fichiers, PostgreSQL staging + SMTP, approbation légale #14 restent à Matt.
+
 ## 2026-12-10 06:05 EST (Claude) — analyse concurrent + re-vérification
 
 - Concurrent analysé : Cuba Paisa (Montréal), site et menu consultés en direct ; voir `docs/COMPETITOR-CUBA-PAISA-20261210.md`. Réserve : CUBAFOOD.CA est un site éditorial agricole Cuba–Canada, pas un restaurant ; comparaison limitée à la présence web et à l'engagement.

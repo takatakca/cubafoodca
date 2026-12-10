@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/i18n";
 import { PEOPLE_GROUPS } from "@/content/research";
 import { FIELD_MEDIA } from "@/content/media";
+import { SafeImage } from "@/components/site/safe-media";
 import { EditorialHero, SectionIntro, StatusBadge } from "@/components/site/editorial";
 import { ActionLink } from "@/components/site/primitives";
 
@@ -68,7 +69,7 @@ function Page() {
       </section>
 
       <section className="relative isolate overflow-hidden bg-charcoal py-24 text-cream md:py-36">
-        <img src={FIELD_MEDIA.clip2.poster} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-20" />
+        <SafeImage src={FIELD_MEDIA.clip2.poster} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-20" />
         <div className="shell">
           <p className="eyebrow text-secondary">{t({ en: "02 · Cooperation begins with listening", es: "02 · Colaborar empieza por escuchar", fr: "02 · Collaborer commence par écouter" })}</p>
           <h2 className="poster mt-8 max-w-6xl text-balance">{t({ en: "Build with, never over.", es: "Construir con la gente.", fr: "Construire avec, jamais à la place." })}</h2>
