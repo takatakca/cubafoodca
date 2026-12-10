@@ -99,3 +99,6 @@ Historical rows above that describe #14 as OPEN are superseded by this dated aud
 
 Detailed plan/evidence: `docs/OUTBOX_IMPLEMENTATION_AND_STAGING_PLAN_20261210.md`. This plan is non-authorizing; no production changes.
 
+
+
+| P0 | OWNER DECISION — choose one production deployment path | PR #18 handoff cites Coolify vps2/main, repository main-push workflow targets MochaHost, and previous public DNS evidence identifies Contabo. Verify the actual resource, webhook/build source, live origin and rollback path; resolve duplicate main-branch triggers with explicit owner authorization before any merge/deploy. Do not modify DNS or hosting. |
