@@ -1,3 +1,18 @@
+## Continuation — 2026-12-10
+
+| Priority | Status | Next action / acceptance |
+|---|---|---|
+| P0 | DONE — documentation preparation | Added `docs/OWNER_PRIVACY_STAGING_ACCEPTANCE_20261210.md` (commit `7386520ce12b612f3d00d1a57f0f37a89da9fd52`) with FR/EN/ES draft notice placeholders, owner/legal checklist, consent acceptance, staging PostgreSQL/RLS matrix, SMTP/outbox and trusted-edge tests. Not legal approval and not evidence that staging tests ran. |
+| P0 | VERIFIED — documentary branch only | Pre-pack head `92e5716545eada5f9ba57ea38c340eb8756b1b55`: CI [48663023374](https://github.com/takatakca/cubafoodca/actions/runs/48663023374) and sitemap [48663024567](https://github.com/takatakca/cubafoodca/actions/runs/48663024567) both success. New docs commit requires new exact-head checks before marking its CI green. |
+| P0 | BLOCKED — owner/legal | Complete and approve controller identity, privacy contact, purpose/data inventory, retention/deletion, processor/location/transfer, rights process, notice version and cookie/analytics audit. All placeholders in owner pack must be resolved by authorized owner/counsel. |
+| P0 | BLOCKED — authorized staging DB | Provision isolated synthetic-data PostgreSQL, verify TLS hostname/CA, reconcile five real table schemas/types/PKs/RLS/grants, apply review SQL only after authorization, run positive/negative RLS/tenant/atomicity/duplicate/outbox/rollback tests and attach sanitized evidence. |
+| P0 | BLOCKED — trusted edge + SMTP | Identify edge/WAF and secure proof injection/rate limits; provision staging SMTP TLS and approved mailbox; test verify, accepted/rejected, retry, failure, outbox and no-send-on-denial. No credentials/mailbox currently available. |
+| P0 | CODE GAP — candidate PR #17 | Reconcile active intake handler with durable outbox worker; currently handler sends immediate SMTP while worker/outbox path exists separately. Wire only after schema and owner review; test on staging, keep intake disabled. |
+| P0 | BLOCKED — production origin | Owner chooses Contabo or MochaHost, authorizes host/DNS maintenance. Public health still `release_sha:null`; do not change DNS/hosting without decision. |
+| P0 | BLOCKED — TAKATAK contract | Obtain separate authorized CUBAFOOD app identity/tenant/entitlement API contract before signup/sync. |
+| P1 | WAIT — after selected-origin deployment | Verify public exact SHA, all ten media, robots/sitemap/canonical, 29 routes, 404 behavior and browser/mobile/SEO/performance. |
+| P1 | BLOCKED — Drive | No Google Drive connector/tool available in session; reconnect/authorize an accessible Drive source before mirroring continuity notes. |
+
 # CUBAFOOD.CA — task queue
 
 ## Current queue — 2026-12-10 latest audit
