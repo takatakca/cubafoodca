@@ -56,3 +56,10 @@ Only after sections A–C pass: obtain explicit owner/legal sign-off for the con
 ## Non-actions and recordkeeping
 
 No production DB or RLS change, remote SQL, SMTP delivery, real form submission, worker schedule, merge, deploy, DNS/hosting mutation, purchase, payment or completion email was performed. This document is a plan/evidence record, not operational authorization.
+
+
+## Additional release-source conflict discovered — PR #18 (2026-12-10)
+
+- Draft PR #18 now has candidate head `b80bf7f3b2dc5eaff42046cb35c43bdc407da8b6`; exact-head CI [48673113101](https://github.com/takatakca/cubafoodca/actions/runs/48673113101) and sitemap [48673113166](https://github.com/takatakca/cubafoodca/actions/runs/48673113166) are SUCCESS. Its build-release tests (8 pass) and local Nitro HTTP probe verify a full build SHA supplied as `SOURCE_COMMIT`; the CI test served fixture SHA `ae9bc9d01a6fcf726e23d52522340df85895ac59`. This is local verification of candidate code, not a production release.
+- PR #18's latest handoff cites a central deployment register (dated 2026-11-04) naming Coolify vps2 and branch `main`. Separately, repository `.github/workflows/deploy-mochahost.yml` still triggers on pushes to `main` and targets MochaHost. Previous origin evidence identifies public DNS at Contabo `209.145.49.63`, while configured MochaHost target is `209.42.24.124`. These sources do not establish which single system is authoritative; they indicate at least three deployment references and potentially competing main-branch triggers.
+- Before any merge/deploy, owner and hosting administrator must inspect the actual Cuba Food resource and settle repository, branch, build provider, webhook/trigger, destination host, live origin and rollback route. Resolve/serialize duplicate deployment triggers only under explicit owner authorization. No DNS, Coolify, MochaHost, Contabo or GitHub production workflow setting was changed. PR #18 remains draft/unmerged and no owner approval is evidenced in its current review/comments.
