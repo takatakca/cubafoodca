@@ -2,6 +2,13 @@
 
 **Updated:** 2026-10-16 · Repository: `takatakca/cubafoodca` · Branch: `main`.
 
+## 2026-12-09 20:15 EST (Claude) — re-vérification
+
+- Direct : DNS cubafood.ca et www = 209.145.49.63 ; `/healthz` release_sha=null ; 10 médias sur 10 en 404 ; smoke lecture seule PASS (29 pages, 3 formulaires, 404). `main` = 028cdce1 ; PR #18 ouverte, brouillon, non fusionnée ; rien déployé ; INTAKE_SERVER_ENABLED non activé.
+- Aucune réponse de Matt (courriel, GitHub, Drive promohavana). PostgreSQL Coolify : aucun accès, 0 sur 5.
+- Nouveau (autre agent, run 48434744186) : le serveur MochaHost configuré ne répond pas à la sonde HTTPS depuis le runner, n'a aucun processus Node, et son code compilé a encore `VITE_CUBAFOOD_RELEASE_SHA` non résolu. **Correction à ma recommandation du 8 décembre** : remettre le DNS vers MochaHost ne rétablirait pas à lui seul le site ni la preuve SHA ; il faut d'abord démarrer l'application et reconstruire avec la variable. Cause exacte du null sur Contabo : inconnue.
+- Toujours bloqué, côté Matt : acheminement/hébergeur, 10 médias (ou leur emplacement), accès staging PostgreSQL + SMTP, approbation légale #14.
+
 ## 2026-12-09 16:45 EST (Claude) — re-vérification, rien n'a changé depuis 13 h 30
 
 - Direct : DNS cubafood.ca et www = 209.145.49.63 ; `/healthz` release_sha=null ; 10 médias sur 10 en 404 ; smoke PASS (29 pages, 3 formulaires, 404).
