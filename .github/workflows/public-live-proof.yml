@@ -34,3 +34,34 @@ jobs:
           persist-credentials: false
       - name: GET published pages, three form shells, robots, sitemap and an unpublished article
         run: node scripts/smoke-public-site.mjs https://cubafood.ca
+
+  public-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout diagnostic scripts from candidate
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: candidate
+
+      - name: Checkout published main source separately
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          path: main-source
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+
+      - name: Build main without production secrets
+        working-directory: main-source
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Fingerprint public assets against main source
+        run: node candidate/scripts/fingerprint-public-build.mjs https://cubafood.ca main-source/.output/public/assets
