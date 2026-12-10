@@ -1,5 +1,6 @@
 # Work log
 
+- 2026-12-10 | ChatGPT | fix/release-sha-isolated-20261208 → PR #18 | PR #18 draft | Support SOURCE_COMMIT at build time without changing intake. Eight release tests and local Nitro HTTP passed | verify actual Coolify build source, media and deployment triggers before release
 - 2026-10-16 | ChatGPT | main | code/docs pushed; CI/deploy pending | Confirmed e3f7660 same-SHA successful CI/sitemap/MochaHost and rerun Chrome QA; changed browser QA to reject stale SHA rather than mark skipped runs successful; refreshed handoff/status/queue | check new SHA CI/sitemap/deploy/browser QA and continue SEO/canonical checks; #14/#161 remain gated
 
 - 2026-10-14 | ChatGPT | main | browser QA selector corrected, deploy pending | Normalized CDP project-link selection so the evaluated browser expression is valid JavaScript; browser QA remains isolated from production rollback and never submits real participant records | confirm CI, new deploy and browser workflow result; repair based on browser logs

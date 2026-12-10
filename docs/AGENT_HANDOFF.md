@@ -1,5 +1,14 @@
 # CUBAFOOD.CA — Agent handoff
 
+## 10 décembre 2026, 18 h 29 HNE — PR nº 18, version du serveur
+
+Cette branche reste séparée des inscriptions. Le build accepte un SHA complet dans `VITE_CUBAFOOD_RELEASE_SHA` ou `SOURCE_COMMIT`. En cas de conflit ou de valeur invalide, la compilation s’arrête. Sans identifiant, le serveur conserve une version nulle. Un redémarrage ne doit jamais modifier la version inscrite dans le build.
+
+Les huit tests de version ont réussi. Avec le seul `SOURCE_COMMIT` de test, le serveur Nitro local a rendu le SHA fourni au build malgré une valeur différente au démarrage. Le domaine public indiquait encore une version nulle et les dix médias étaient en 404. Aucune publication sur ce domaine.
+
+Le registre central du 4 novembre désigne Coolify vps2 et la branche main. Vérifier sur la ressource Cuba Food le dépôt, la branche, le commit actif, la méthode de build, le déclencheur et le retour arrière. Si le build utilise un Dockerfile, vérifier que le commit source est [disponible pendant la construction](https://coolify.io/docs/applications/builds/dockerfile) dans l’étape qui lance Vite. Préparer les dix originaux validés. Le workflow main vise aussi MochaHost. Résoudre ce double déclenchement avant une fusion autorisée et vérifier ensuite le SHA public, les médias et le parcours public. Conserver les inscriptions actuelles jusqu’à validation séparée.
+
+
 **Updated:** 2026-10-16 · Repository: `takatakca/cubafoodca` · Branch: `main`.
 
 ## Last verified production release
