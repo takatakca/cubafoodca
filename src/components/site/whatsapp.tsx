@@ -105,6 +105,12 @@ export function WhatsAppFloat() {
           <Link to="/contact" onClick={() => setOpen(false)} className="min-h-11 rounded border border-input p-2">
             {t({ en: "Contact options", es: "Opciones de contacto", fr: "Options de contact" })}
           </Link>
+          <Link to="/journal" onClick={() => setOpen(false)} className="min-h-11 rounded border border-input p-2">
+            {t({ en: "Field journal", es: "Diario de campo", fr: "Carnet de terrain" })}
+          </Link>
+          <Link to="/transparency" onClick={() => setOpen(false)} className="min-h-11 rounded border border-input p-2">
+            {t({ en: "Project status and evidence", es: "Estado y evidencias del proyecto", fr: "État et preuves du projet" })}
+          </Link>
           {href && <a href={href} target="_blank" rel="noreferrer" className="min-h-11 rounded border border-input p-2">{t(UI.whatsapp)}</a>}
         </div>
       </section>
