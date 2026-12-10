@@ -104,7 +104,7 @@ function Page() {
             <h2 className="display text-3xl md:text-4xl">{t({ en: "Frames from the visit", es: "Imágenes del recorrido", fr: "Images de la visite" })}</h2>
             <div className="mt-10 grid gap-4 sm:grid-cols-2">
               {post.gallery.filter((poster) => isMediaPublished(poster)).map((poster, i) => (
-                <SafeImage key={poster} src={poster} alt={t({ en: "Still frame from the field documentation", es: "Fotograma de la documentación de campo", fr: "Image extraite de la documentation de terrain" }) + " " + (i + 1)} className="aspect-video w-full object-cover" loading="lazy" />
+                <SafeImage key={poster} src={poster} alt={t({ en: "Still frame from the field documentation", es: "Fotograma de la documentación de campo", fr: "Image extraite de la documentation de terrain" }) + " " + (i + 1)} className="aspect-video w-full object-cover" loading="lazy" decoding="async" />
               ))}
             </div>
           </div>
