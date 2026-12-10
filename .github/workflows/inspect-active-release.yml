@@ -77,15 +77,18 @@ jobs:
               if [[ "$sha" =~ ^[a-f0-9]{40}$ ]]; then printf 'Active marker SHA: %s\n' "$sha"; else echo "Invalid release marker"; fi
             fi
           done
-          test ! -f "$active/server/index.mjs" || echo "Active Nitro entry present"
-          test ! -f "$root/.htaccess" || echo "Application htaccess present"
-          if [[ "$sha" =~ ^[a-f0-9]{40}$ ]] && grep -Fq "$sha" "$active/server/index.mjs" 2>/dev/null; then echo "Marker embedded in entry: yes"; else echo "Marker embedded in entry: not found"; fi
+          test -f "$active/server/index.mjs" && echo "Active Nitro entry present" || echo "Active Nitro entry missing"
+          if test -f "$root/app.js"; then echo "cPanel startup file present"; else echo "cPanel startup file missing"; fi
+          if test -f "$root/current/server/index.mjs"; then echo "Current symlink resolves to a Nitro entry"; else echo "Current symlink target lacks a Nitro entry"; fi
+          passenger_configs=0
           for config in "$root/.htaccess" "$active/.htaccess" "$root/public/.htaccess"; do
             if test -f "$config"; then
-              echo "Passenger configuration file present"
+              passenger_configs=$((passenger_configs + 1))
               awk '$1=="PassengerAppRoot" || $1=="PassengerStartupFile" || $1=="PassengerAppType" {print $1 " configured"}' "$config"
             fi
           done
+          if [ "$passenger_configs" -eq 0 ]; then echo "No filesystem Passenger directives found in app-root/release/public .htaccess"; else echo "Passenger config files found: $passenger_configs"; fi
+          if [[ "$sha" =~ ^[a-f0-9]{40}$ ]] && grep -Fq "$sha" "$active/server/index.mjs" 2>/dev/null; then echo "Marker embedded in entry: yes"; else echo "Marker embedded in entry: not found"; fi
           if command -v passenger-status >/dev/null 2>&1; then
             if passenger-status --show=xml 2>/dev/null | grep -Fq "$active"; then echo "Passenger status references active release"; else echo "Passenger active release not confirmed"; fi
           fi
