@@ -150,7 +150,7 @@ jobs:
           # manifest before the build continues.
           mkdir -p public/media/cubafood
           MANIFEST="$GITHUB_WORKSPACE/deploy/cubafood-media.sha256"
-          test "$(wc -l < "$MANIFEST")" -eq 10
+          node scripts/verify-field-media.mjs --manifest
 
           verify_media() {
             (cd public/media/cubafood && sha256sum --check --quiet --strict "$MANIFEST")
@@ -665,28 +665,8 @@ jobs:
           set -euo pipefail
           node scripts/smoke-public-site.mjs "$CUBAFOOD_PRODUCTION_URL"
 
-      - name: Verify production media
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          MEDIA_URL="$CUBAFOOD_PRODUCTION_URL/media/cubafood/field-1-poster.jpg"
-
-          echo "Checking production media..."
-
-          curl \
-            --fail \
-            --silent \
-            --show-error \
-            --location \
-            --retry 5 \
-            --retry-delay 3 \
-            --connect-timeout 15 \
-            --max-time 30 \
-            -o /dev/null \
-            "$MEDIA_URL"
-
-          echo "Production media passed."
+      - name: Verify all ten public field media against the pinned manifest
+        run: node scripts/verify-field-media.mjs --public
 
       - name: Roll back failed activation
         if: ${{ failure() && env.ACTIVATION_ATTEMPTED == 'true' }}

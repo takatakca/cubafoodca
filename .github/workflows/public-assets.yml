@@ -1,0 +1,29 @@
+name: Public asset evidence
+on:
+  push:
+    branches: [claude/sweet-brown-u1intp]
+    paths: ['scripts/fingerprint-public-build.mjs', 'scripts/verify-field-media.mjs', '.github/workflows/public-assets.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node scripts/verify-field-media.mjs --public
+  compare-client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Compare public client files only
+        run: node scripts/fingerprint-public-build.mjs https://cubafood.ca

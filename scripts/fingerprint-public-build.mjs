@@ -2,12 +2,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Read-only diagnostic: which source build does a public CUBAFOOD origin serve?
-// Compares the hashed client assets referenced by the public home page with a
-// local `bun run build` (.output/public/assets). Vite content hashes are
-// deterministic, so an identical CSS hash means identical source styles, and a
-// chunk that differs only by embedded build variables reveals which VITE_*
-// names were set when the public build ran. Values are never printed.
+// Compare the client assets referenced by the home page with a local build.
+// Names alone do not prove byte equality. Normalized matches are diagnostic
+// only: identifying the server release still requires an exact /healthz SHA.
+// Never log bundle content or the values of build variables.
 
 const ASSET_RE = /\/assets\/([A-Za-z0-9._-]+)-([A-Za-z0-9_-]{8})\.(js|css)/g;
 const CHUNK_REF_RE = /-[A-Za-z0-9_-]{8}\.(js|css)/g;
@@ -44,20 +42,29 @@ export function inlinedEnvNames(source) {
 
 /**
  * Classify each public asset against a local build directory listing.
- * - identical: same name and content hash.
+ * - identical: same name and exactly the same bytes.
  * - same-source: same logical chunk, content equal once chunk hashes are normalized.
  * - env-differs: same logical chunk, differs only in inlined VITE_* names.
  * - different / missing-locally: anything else.
  */
 export function compareAssets(publicAssets, localFiles, readPublic, readLocal) {
+  if (!publicAssets.length) throw new Error("No hashed JS or CSS assets found in the public page.");
+  const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
   return publicAssets.map((asset) => {
-    if (localFiles.includes(asset.file)) return { ...asset, status: "identical" };
+    if (localFiles.includes(asset.file)) {
+      // Never normalize away a changed payload served under the same hashed name.
+      const bytes = Buffer.from(readPublic(asset.file));
+      const equal = bytes.length > 0 && bytes.equals(Buffer.from(readLocal(asset.file)));
+      return { ...asset, status: equal ? "identical" : "different" };
+    }
     const candidates = localFiles.filter((f) => f.startsWith(`${asset.name}-`) && f.endsWith(`.${asset.ext}`)
       && f.length === asset.file.length);
     if (candidates.length === 0) return { ...asset, status: "missing-locally" };
-    const remote = normalizeChunkRefs(readPublic(asset.file));
+    const bytes = Buffer.from(readPublic(asset.file));
+    if (!bytes.length) return { ...asset, status: "different" };
+    const remote = normalizeChunkRefs(decoder.decode(bytes));
     for (const candidate of candidates) {
-      const local = normalizeChunkRefs(readLocal(candidate));
+      const local = normalizeChunkRefs(decoder.decode(Buffer.from(readLocal(candidate))));
       if (remote === local) return { ...asset, status: "same-source", local: candidate };
       if (stripInlinedEnv(remote) === stripInlinedEnv(local)) {
         return {
@@ -73,25 +80,38 @@ export function compareAssets(publicAssets, localFiles, readPublic, readLocal) {
   });
 }
 
-async function fetchText(url) {
-  const response = await fetch(url, { redirect: "follow" });
-  if (!response.ok) throw new Error(`${url} -> HTTP ${response.status}`);
-  return response.text();
+const TYPES = {
+  html: ["text/html"],
+  js: ["text/javascript", "application/javascript", "text/ecmascript", "application/ecmascript"],
+  css: ["text/css"],
+};
+
+export async function fetchBytes(url, kind, fetchImpl = fetch) {
+  const response = await fetchImpl(url, { redirect: "error", signal: AbortSignal.timeout(30000) });
+  if (response.redirected || (response.url && response.url !== new URL(url).href)) {
+    throw new Error(`Unexpected redirect for ${kind}`);
+  }
+  if (response.status !== 200) throw new Error(`Expected HTTP 200 for ${kind}, got ${response.status}`);
+  const mime = (response.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  if (!TYPES[kind].includes(mime)) throw new Error(`Unexpected Content-Type for ${kind}`);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (!bytes.length) throw new Error(`Empty response for ${kind}`);
+  return bytes;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [, , baseUrl = "https://cubafood.ca", outputDir = ".output/public/assets"] = process.argv;
   const base = baseUrl.replace(/\/+$/, "");
-  const html = await fetchText(`${base}/`);
+  const html = (await fetchBytes(`${base}/`, "html")).toString("utf8");
   const publicAssets = assetReferences(html);
   const localFiles = readdirSync(outputDir);
   const cache = new Map();
-  for (const asset of publicAssets) cache.set(asset.file, await fetchText(`${base}/assets/${asset.file}`));
+  for (const asset of publicAssets) cache.set(asset.file, await fetchBytes(`${base}/assets/${asset.file}`, asset.ext));
   const results = compareAssets(
     publicAssets,
     localFiles,
     (file) => cache.get(file),
-    (file) => readFileSync(join(outputDir, file), "utf8"),
+    (file) => readFileSync(join(outputDir, file)),
   );
   let matched = 0;
   for (const r of results) {
@@ -104,6 +124,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     }
     console.log(line);
   }
-  console.log(`\n${matched}/${results.length} public assets match the local build source.`);
+  console.log(`\n${matched}/${results.length} client assets match exactly or after normalization. Server release not assessed.`);
   if (matched !== results.length) process.exitCode = 1;
 }

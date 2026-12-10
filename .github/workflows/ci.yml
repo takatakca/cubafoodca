@@ -45,10 +45,10 @@ jobs:
       - name: Verify public build fingerprint rules (offline)
         run: node --test scripts/fingerprint-public-build.test.mjs
 
-      - name: Verify pinned media manifest format
+      - name: Verify field media completeness and integrity rules offline
         run: |
-          test "$(wc -l < deploy/cubafood-media.sha256)" -eq 10
-          grep -Evq '^[a-f0-9]{64}  field-[1-5](-poster\.jpg|\.mp4)$' deploy/cubafood-media.sha256 && exit 1 || true
+          node scripts/verify-field-media.mjs --manifest
+          node --test scripts/verify-field-media.test.mjs
 
       - name: Verify language preferences under blocked storage
         run: bun test scripts/i18n-preferences.test.mjs
