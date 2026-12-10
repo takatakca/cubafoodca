@@ -1,12 +1,44 @@
-name: Public asset evidence
+name: Public production evidence
+
 on:
   push:
-    branches: [claude/sweet-brown-u1intp]
-    paths: ['scripts/fingerprint-public-build.mjs', 'scripts/verify-field-media.mjs', '.github/workflows/public-assets.yml']
+    branches: [main, claude/sweet-brown-u1intp]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
+  public-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require public health to identify the current main SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
+          [[ "$expected" =~ ^[a-f0-9]{40}$ ]]
+          echo "Expected public main: $expected"
+          code="$(curl --silent --show-error --max-time 30 --output health.json --write-out '%{http_code}' https://cubafood.ca/healthz)"
+          echo "HTTP $code"
+          test "$code" = 200
+          jq '{ok,service,release_sha}' health.json
+          node scripts/verify-release-health.mjs health.json "$expected"
+
+  public-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: GET sitemap pages, exact canonicals, forms and real 404
+        run: node scripts/smoke-public-site.mjs https://cubafood.ca
+
   public-media:
     runs-on: ubuntu-latest
     timeout-minutes: 18
@@ -14,16 +46,36 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: node scripts/verify-field-media.mjs --public
-  compare-client:
+      - name: Require all ten authentic media files by MIME and SHA-256
+        run: node scripts/verify-field-media.mjs --public
+
+  public-source:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout diagnostic scripts from this hotfix
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - run: bun run build
-      - name: Compare public client files only
-        run: node scripts/fingerprint-public-build.mjs https://cubafood.ca
+          path: candidate
+
+      - name: Checkout published main source separately
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          path: main-source
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+
+      - name: Build current main without production secrets
+        working-directory: main-source
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Fingerprint public client against current main source
+        run: node candidate/scripts/fingerprint-public-build.mjs https://cubafood.ca main-source/.output/public/assets
