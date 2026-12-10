@@ -105,3 +105,10 @@
 - Fresh public proof [48669462024](https://github.com/takatakca/cubafoodca/actions/runs/48669462024) compares public health to published main `028cdce1a4874e24e93baca764ba188f346e3435`: HTTP 200 and `ok:true`, but `release_sha:null`, so exact-release proof failed. Public smoke read 29 pages / 3 form shells and the unpublished article 404, but canonical validation failed on 28 pages. Failed jobs were rerun (attempt 2) and still failed at 23:30Z: `release_sha:null` and canonical URL checks failed on 28 routes. No further retry is useful until the origin/build configuration or served HTML changes.
 - PR #16/docs branch remains draft; no merge. No production DB/RLS, SMTP send, form submission, worker schedule, merge, deploy, DNS/hosting change, purchase or payment. Google Drive was searched for but its connector is disabled by admin, so no Drive notes could be read or updated. No completion email.
 
+
+
+## Additional owner gate — deployment source conflict (2026-12-10)
+
+- Draft PR #18 head `b80bf7f3b2dc5eaff42046cb35c43bdc407da8b6` has CI [48673113101](https://github.com/takatakca/cubafoodca/actions/runs/48673113101) and sitemap [48673113166](https://github.com/takatakca/cubafoodca/actions/runs/48673113166) SUCCESS. Its build identity candidate supports `SOURCE_COMMIT`; local Nitro HTTP verified test SHA `ae9bc9d01a6fcf726e23d52522340df85895ac59`. This is not live proof.
+- PR #18 handoff cites central register → Coolify vps2 / `main`; repo main-push workflow → MochaHost; prior public DNS → Contabo `209.145.49.63`, configured MochaHost → `209.42.24.124`. Owner/hosting admin must verify the actual resource and resolve the three-way deployment-path conflict before any release. PR #18 is draft/unmerged; no owner authorization appears in latest PR comments/reviews.
+- No production deployment, DNS, Coolify/MochaHost/Contabo setting, GitHub deployment trigger, merge, DB, SMTP or payment changed. See the outbox activation plan for full detail.
