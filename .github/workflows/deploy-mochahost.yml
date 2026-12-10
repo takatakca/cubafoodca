@@ -90,6 +90,54 @@ jobs:
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
 
+      - name: Configure resilient SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.CUBAFOOD_PRODUCTION_SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ secrets.CUBAFOOD_PRODUCTION_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -n "$SSH_PRIVATE_KEY" || {
+            echo "::error::Missing SSH private key"
+            exit 1
+          }
+
+          test -n "$KNOWN_HOSTS" || {
+            echo "::error::Missing SSH known_hosts"
+            exit 1
+          }
+
+          install -m 700 -d ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+          cat > ~/.ssh/config <<'EOF'
+          Host *
+            BatchMode yes
+            StrictHostKeyChecking yes
+            UserKnownHostsFile ~/.ssh/known_hosts
+            IdentitiesOnly yes
+            IdentityFile ~/.ssh/id_ed25519
+            PreferredAuthentications publickey
+            PasswordAuthentication no
+            PubkeyAuthentication yes
+            ConnectTimeout 30
+            ConnectionAttempts 3
+            ServerAliveInterval 10
+            ServerAliveCountMax 12
+            TCPKeepAlive yes
+            Compression no
+          EOF
+
+          chmod 600 ~/.ssh/config
+
+          echo "SSH client configured."
+
       - name: Seed CUBAFOOD media before Nitro build
         shell: bash
         run: |
@@ -203,54 +251,6 @@ jobs:
           echo "Release artifact verified."
           ls -lh .output/server/index.mjs
           du -sh .output
-
-      - name: Configure resilient SSH
-        env:
-          SSH_PRIVATE_KEY: ${{ secrets.CUBAFOOD_PRODUCTION_SSH_PRIVATE_KEY }}
-          KNOWN_HOSTS: ${{ secrets.CUBAFOOD_PRODUCTION_KNOWN_HOSTS }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          test -n "$SSH_PRIVATE_KEY" || {
-            echo "::error::Missing SSH private key"
-            exit 1
-          }
-
-          test -n "$KNOWN_HOSTS" || {
-            echo "::error::Missing SSH known_hosts"
-            exit 1
-          }
-
-          install -m 700 -d ~/.ssh
-
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
-
-          cat > ~/.ssh/config <<'EOF'
-          Host *
-            BatchMode yes
-            StrictHostKeyChecking yes
-            UserKnownHostsFile ~/.ssh/known_hosts
-            IdentitiesOnly yes
-            IdentityFile ~/.ssh/id_ed25519
-            PreferredAuthentications publickey
-            PasswordAuthentication no
-            PubkeyAuthentication yes
-            ConnectTimeout 30
-            ConnectionAttempts 3
-            ServerAliveInterval 10
-            ServerAliveCountMax 12
-            TCPKeepAlive yes
-            Compression no
-          EOF
-
-          chmod 600 ~/.ssh/config
-
-          echo "SSH client configured."
 
       - name: Verify SSH access
         shell: bash
