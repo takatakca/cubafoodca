@@ -1,3 +1,14 @@
+## Continuation status — 2026-12-10
+
+**Documentary branch checks are green; production is NOT finalized / LIVE-verified.**
+
+- Documentation branch pre-pack HEAD `92e5716545eada5f9ba57ea38c340eb8756b1b55`: CI [48663023374](https://github.com/takatakca/cubafoodca/actions/runs/48663023374) SUCCESS (job 149568700532, all steps) and sitemap [48663024567](https://github.com/takatakca/cubafoodca/actions/runs/48663024567) SUCCESS (job 149568705841).
+- New owner/legal + staging acceptance pack created: `docs/OWNER_PRIVACY_STAGING_ACCEPTANCE_20261210.md`, commit `7386520ce12b612f3d00d1a57f0f37a89da9fd52`. Draft legal copy has unresolved placeholders; not approved or publishable. Test matrices are plans, not executed staging evidence.
+- PR #17 head `b84b8f49243044ffdb23b61fa42ff0056064ca84` remains draft. Code has purpose-separated consent, fail-closed trusted-edge proof and disabled-by-default intake. Durable outbox worker is not yet wired into the active handler, which currently sends immediate SMTP. No real staging PostgreSQL/RLS or SMTP mailbox evidence exists.
+- Public release proof [48654513279](https://github.com/takatakca/cubafoodca/actions/runs/48654513279) remains a failure: HTTP 200, `release_sha:null`. No exact public release SHA.
+- Owner must choose Contabo vs MochaHost public origin and authorize any maintenance/cutover. Legal/controller/retention/vendor decisions, trusted-edge configuration, isolated staging DB, SMTP test mailbox and CUBAFOOD-specific TAKATAK contract remain unresolved.
+- No Drive connector available; no Drive update. No SQL applied, no DNS/hosting change, no merge/deploy, no production form submission, no email/payment.
+
 # CUBAFOOD.CA — project status
 
 ## Current verification snapshot — 2026-12-10
