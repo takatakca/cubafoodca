@@ -1,5 +1,16 @@
 # CUBAFOOD.CA — Agent handoff
 
+## 2026-12-10 17:30 EST (Claude, branche `claude/sweet-brown-u1intp`) — origine publique identifiée, médias retrouvés
+
+Détails et commandes : `docs/LIVE_ORIGIN_EVIDENCE_20261210.md`.
+
+- **Prouvé :** `cubafood.ca` (Contabo 209.145.49.63) sert le code source de `main` (`028cdce1`, `src/` inchangé depuis `398cb40f`) : 7/7 fichiers publics correspondent à un build local. Le build public avait seulement `VITE_SUPABASE_PROJECT_ID`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_URL` ; il n'avait **pas** `VITE_CUBAFOOD_RELEASE_SHA` (d'où `release_sha:null`), ni WhatsApp/courriel. Contrôle positif fait.
+- **Prouvé :** les 10 médias sont intacts sur MochaHost (version active + 5 précédentes, tailles exactes) ; copie SSH en lecture seule vérifiée par SHA-256 (runs 48657318062, 48657703659). Manifeste : `deploy/cubafood-media.sha256`.
+- **Corrigé (non fusionné) :** `deploy-mochahost.yml` dépendait des médias du site public (404) ; repli SSH vers la version active MochaHost + vérification SHA-256 avant et après le build. Ajout de `scripts/fingerprint-public-build.mjs` (+ 4 tests, branchés en CI).
+- Vérifié localement sur la branche : install figée, build, typecheck, lint (0 erreur), 15 tests Node, 5 tests Bun, sitemap 29 URL.
+- Non fait : aucune fusion, aucun déploiement, aucun DNS, aucune base, aucun SMTP, aucun courriel « TERMINÉ » (production non certifiée).
+- **Suivant (propriétaire) :** choisir l'origine. Contabo : ajouter `VITE_CUBAFOOD_RELEASE_SHA` au build + y placer les 10 médias du manifeste. MochaHost : relancer Node/Passenger + TLS, puis DNS et déploiement. Puis exiger `/healthz.release_sha` = SHA construit. #14, staging PG/SMTP et #161 restent séparés.
+
 **Updated:** 2026-10-16 · Repository: `takatakca/cubafoodca` · Branch: `main`.
 
 ## Last verified production release

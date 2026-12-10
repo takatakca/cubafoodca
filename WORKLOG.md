@@ -1,6 +1,6 @@
 # Work log
 
-- 2026-12-10 | Claude | claude/sweet-brown-u1intp | active | Fingerprint of the build served by cubafood.ca vs local main build; read-only MochaHost media inventory | record findings in handoff; owner decisions still required
+- 2026-12-10 | Claude | claude/sweet-brown-u1intp | blocked: owner picks public origin | Proved cubafood.ca serves main source built without VITE_CUBAFOOD_RELEASE_SHA; 10 media intact on MochaHost (SHA-256 manifest); deploy media step no longer depends on public site; fingerprint script + tests | owner: set release SHA + media on Contabo, or restart MochaHost Node/TLS then DNS; see docs/LIVE_ORIGIN_EVIDENCE_20261210.md
 
 - 2026-10-16 | ChatGPT | main | code/docs pushed; CI/deploy pending | Confirmed e3f7660 same-SHA successful CI/sitemap/MochaHost and rerun Chrome QA; changed browser QA to reject stale SHA rather than mark skipped runs successful; refreshed handoff/status/queue | check new SHA CI/sitemap/deploy/browser QA and continue SEO/canonical checks; #14/#161 remain gated
 
