@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useI18n, type T } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { isMediaPublished } from "@/lib/media-availability";
-import { MediaUnavailable, SafeVideo } from "@/components/site/safe-media";
+import { MediaUnavailable, SafeImage, SafeVideo } from "@/components/site/safe-media";
 
 /** Autoplaying, muted background footage. Real project documentation only. */
 export function BackgroundVideo({
@@ -60,7 +60,7 @@ export function VideoPlayer({
         onError={() => setFailed(true)}
         controls={started}
         playsInline
-        preload="metadata"
+        preload="none"
         className="aspect-video h-full w-full bg-charcoal object-cover"
         title={title}
       />
@@ -102,7 +102,13 @@ export function BeforeAfter({
     <figure className="relative overflow-hidden rounded-lg border border-border bg-muted">
       <div className="aspect-4/3 w-full">
         {src ? (
-          <img src={src} alt={`${t(title)} — ${label}`} loading="lazy" className="h-full w-full object-cover" />
+          <SafeImage
+            src={src}
+            alt={`${t(title)} — ${label}`}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
         ) : (
           <div className="flex h-full w-full items-center justify-center p-6 text-center">
             <p className="text-xs opacity-55">
