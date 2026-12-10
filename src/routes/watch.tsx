@@ -1,3 +1,4 @@
+import { FieldVisit } from "@/components/site/field-visit";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/i18n";
@@ -25,12 +26,14 @@ function Page() {
   const [activeId, setActiveId] = useState(films[0]?.id ?? "");
   const active = films.find((film) => film.id === activeId) ?? films[0];
 
+  if (!active) return <FieldVisit />;
+
   return (
     <main>
       <EditorialHero
         eyebrow={{ en: "CCC · Screening room", es: "CCC · Sala de proyección", fr: "CCC · Salle de projection" }}
         title={{ en: "Watch the land speak.", es: "Deja que la tierra cuente su historia.", fr: "Laissez le terrain raconter son histoire." }}
-        subtitle={films.length ? { en: "Available field recordings.", es: "Grabaciones de campo disponibles.", fr: "Séquences de terrain disponibles." } : { en: "Field recordings are being prepared.", es: "Las grabaciones de campo están en preparación.", fr: "Les séquences de terrain sont en préparation." }}
+        subtitle={{ en: "Available field recordings.", es: "Grabaciones de campo disponibles.", fr: "Séquences de terrain disponibles." }}
         body={{
           en: "A film-first experience of documented project footage, not simulated agricultural operations. Choose a sequence below and press play.",
           es: "Una experiencia visual basada en imágenes reales del proyecto, no en operaciones agrícolas simuladas. Elige una secuencia y pulsa reproducir.",

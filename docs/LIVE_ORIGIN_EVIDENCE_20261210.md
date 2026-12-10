@@ -31,12 +31,18 @@ Absentes : `VITE_CUBAFOOD_RELEASE_SHA`, `VITE_PROJECT_WHATSAPP`,
 `VITE_PROJECT_EMAIL`. Contrôle positif : un build local avec
 `VITE_CUBAFOOD_RELEASE_SHA` fait apparaître ce nom dans le même objet.
 
-**Conclusion prouvée :** le serveur public compile le code source de `main`
-(même contenu que `028cdce1`) avec les trois variables Supabase publiques
-seulement. Le `release_sha: null` vient de la configuration de ce build, pas
-d'un code différent ni d'un défaut de `healthz`. La plateforme exacte sur
-Contabo (Coolify probable) et son déclencheur (branche suivie, déploiement
-automatique ou manuel) restent **non vérifiés**.
+**Portée de la preuve du 10 décembre.** Les fichiers du navigateur concordent
+avec le code client de `028cdce1`. Les noms des variables visibles dans les
+fichiers du navigateur ne permettent pas de déduire le code du serveur, le
+processus actif, ni la cause unique de `release_sha: null`. Le déploiement
+exact sur Contabo et son déclencheur restent à identifier.
+
+Le [contrôle public du 10 décembre](https://github.com/takatakca/cubafoodca/actions/runs/48664941873)
+sur la révision `4b1db3c2` a comparé les octets même à nom identique et
+refusé toute redirection, réponse vide ou de type inattendu. Trois fichiers
+sont identiques, trois concordent après normalisation des références, un
+après normalisation des variables. Les dix fichiers du manifeste ont chacun
+renvoyé HTTP 404. Conserver les originaux déjà retrouvés sur MochaHost.
 
 Pour reproduire :
 
@@ -66,10 +72,10 @@ Les médias manquent donc **uniquement sur l'origine publique Contabo** (404).
 
 ## 3. Défaut corrigé dans le déploiement MochaHost
 
-Avant consolidation dans la PR #17, le workflow de déploiement téléchargeait les médias depuis
+Le workflow de déploiement téléchargeait les médias depuis
 `https://cubafood.ca/media/cubafood/…` (puis l'ancien chemin Lovable, aussi en
 404). Depuis que le domaine pointe vers Contabo, **tout déploiement depuis `main`
-aurait échoué à cette étape**. Correctif consolidé dans la PR #17 :
+aurait échoué à cette étape**. Correctif (branche `claude/sweet-brown-u1intp`) :
 site public d'abord ; sinon copie en lecture seule depuis la version active
 MochaHost par SSH ; dans tous les cas chaque fichier doit correspondre au
 manifeste SHA-256, et l'artefact final est revérifié. Testé localement avec
@@ -91,9 +97,12 @@ Choisir l'origine qui doit servir `cubafood.ca` :
 Indépendamment : consentement/Loi 25 et anti-abus (#14), staging PostgreSQL et
 SMTP pour la PR #17, contrat TAKATAK #161.
 
+
 ## 5. Consolidation PR #17 — 2026-12-10
 
 - Manifeste `deploy/cubafood-media.sha256` copié dans la PR #17 après vérification des runs read-only `48657318062` et `48657703659`.
 - `deploy-mochahost.yml` de la PR #17 utilise maintenant le manifest SHA-256 et un repli SCP **lecture seule** depuis la release active MochaHost si le public est incomplet/altéré.
 - `scripts/fingerprint-public-build.mjs` + tests unitaires consolidés dans la PR #17; la CI exécute le test offline et ne dépend d'aucun secret.
 - Aucun DNS, serveur, déploiement, secret, achat ou paiement modifié par cette consolidation.
+
+Les vérifications de #19 révision 4b1db3c2 sont reprises ici, y compris la comparaison des octets, le contrôle des dix URL publiques par empreinte et les vérifications de l’archive de secours. Ne pas réappliquer les mêmes fichiers lors de la mise en production.

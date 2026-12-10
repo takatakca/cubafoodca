@@ -1,5 +1,12 @@
 # CUBAFOOD.CA — Agent handoff
 
+## 2026-12-10 17 h 50 HNE — Participation, navigation et preuves publiques
+
+- PR #17 en préparation. La [première révision](https://github.com/takatakca/cubafoodca/commit/476c100cadfb6590951fdbc4e348be73a4949035) préserve le texte des compétences indépendamment des rôles. Deux tests unitaires locaux réussis, sans soumission. Titres Cuba et navigation trilingues, menu clavier et focus, pas de connexion affichée sans adaptateur. Contrôles HTTP du rendu canonique et de l’identité du serveur publiés. Vérifier les Actions sur la dernière révision, les anciennes exécutions ont été annulées à la suite de mises à jour concurrentes.
+- Pages vidéo et journal adaptées à la présence réelle des fichiers. Les pages sans film orientent vers la visite documentée, la carte et le suivi du projet. Les offres de soutien énergétique distinguent évaluation, matériel, installation et formation. Référence directe pour ce parcours, [SOLidarity with Cuban Farmers](https://www.theurbanfarmer.ca/solidarity), consultée le 10 décembre. Aucun montant, partenaire ou résultat de cette initiative attribué à Cuba Food.
+- [Contrôle en lecture seule](https://github.com/takatakca/cubafoodca/actions/runs/48664941873) sur #19. Dix HTTP 404 sur dix fichiers. Trois fichiers clients identiques, quatre comparables après normalisation. Les améliorations du contrôle des fichiers de #19 sont intégrées à #17. Ne pas les appliquer deux fois.
+- Le navigateur confirme `release_sha: null` sur https://cubafood.ca/healthz. Le déploiement automatique sur main cible MochaHost, tandis que le domaine est dirigé vers Contabo. Identifier la ressource active et la version suivie avec accès autorisé, confirmer l’hôte, y préparer les dix originaux et le SHA de construction, puis vérifier les 29 pages, les médias et le SHA servi. Les validations de préproduction, de confidentialité et d’identité restent distinctes. Aucun déploiement ni avis de fin.
+
 ## 2026-12-10 16:42 EST (ChatGPT) — finalisation autonome + blocage LIVE prouvé
 
 - PR #17 candidate before this handoff: `3fc3eab6b8100ac574c59a8c5b01754ce471aff8`, draft/mergeable, base/main `028cdce1a4874e24e93baca764ba188f346e3435`.

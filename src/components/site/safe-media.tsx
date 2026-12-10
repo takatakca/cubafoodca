@@ -13,9 +13,9 @@ export function MediaUnavailable({ className }: { className?: string | undefined
     >
       <p className="eyebrow max-w-xs opacity-70">
         {t({
-          en: "Field footage will appear here once the project team publishes the files.",
-          es: "Las imágenes de campo aparecerán aquí cuando el equipo del proyecto publique los archivos.",
-          fr: "Les images de terrain apparaîtront ici dès que l'équipe du projet aura publié les fichiers.",
+          en: "This field recording could not be loaded.",
+          es: "No se pudo cargar este archivo de la visita.",
+          fr: "Impossible de charger ce document de terrain.",
         })}
       </p>
     </div>

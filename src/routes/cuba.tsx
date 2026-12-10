@@ -106,7 +106,7 @@ function Page() {
   ];
 
   return (
-    <>
+    <main>
       <EditorialHero
         eyebrow={{ en: "CCC — Canada–Cuba cooperation", es: "CCC — Cooperación Canadá–Cuba", fr: "CCC — Coopération Canada–Cuba" }}
         title={{
@@ -217,6 +217,6 @@ function Page() {
           />
         </div>
       </section>
-    </>
+    </main>
   );
 }

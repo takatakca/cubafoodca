@@ -62,7 +62,7 @@ function Page() {
         </div>
       </header>
 
-      {post.video ? (
+      {post.video && isMediaPublished(post.video) ? (
         <section className="bg-charcoal pb-16 md:pb-24">
           <div className="shell">
             <SafeVideo

@@ -5,7 +5,7 @@ import { FIELD_MEDIA, VIDEOS } from "@/content/media";
 import { EditorialHero, SectionIntro, StatusBadge } from "@/components/site/editorial";
 import { ActionLink } from "@/components/site/primitives";
 import { isMediaPublished } from "@/lib/media-availability";
-import { SafeImage, SafeVideo } from "@/components/site/safe-media";
+import { SafeImage } from "@/components/site/safe-media";
 
 export const Route = createFileRoute("/journal/")({
   head: () => ({
@@ -36,10 +36,10 @@ function Page() {
         statuses={["CURRENT", "AWAITING_APPROVAL"]}
         media={{ video: FIELD_MEDIA.clip2.src, poster: FIELD_MEDIA.clip2.poster }}
       >
-        <ActionLink to="/videos" variant="cream">{t({ en: "Explore the footage", es: "Explorar las grabaciones", fr: "Voir les images de terrain" })}</ActionLink>
+        {footage.length > 0 && <ActionLink to="/videos" variant="cream">{t({ en: "Explore the footage", es: "Explorar las grabaciones", fr: "Voir les images de terrain" })}</ActionLink>}
       </EditorialHero>
 
-      <section className="bg-background py-20 md:py-28">
+      {footage.length > 0 && <section className="bg-background py-20 md:py-28">
         <div className="shell">
           <SectionIntro
             eyebrow={{ en: "01 · Documented images", es: "01 · Imágenes documentadas", fr: "01 · Images documentées" }}
@@ -67,13 +67,13 @@ function Page() {
           </div>
           <div className="mt-12"><ActionLink to="/videos">{t({ en: "Watch the full archive", es: "Ver el archivo completo", fr: "Regarder toutes les vidéos" })}</ActionLink></div>
         </div>
-      </section>
+      </section>}
 
       <section className="bg-soil py-24 text-soil-foreground md:py-32">
         <div className="shell">
           <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-24">
             <div>
-              <p className="eyebrow text-clay">{t({ en: "02 · Published field entries", es: "02 · Crónicas de campo publicadas", fr: "02 · Articles de terrain publiés" })}</p>
+              <p className="eyebrow text-clay">{t({ en: "Published field entries", es: "Crónicas de campo publicadas", fr: "Articles de terrain publiés" })}</p>
               <h2 className="poster mt-8 text-balance">{t({ en: "The story starts on the ground.", es: "La historia comienza en el terreno.", fr: "Le récit commence sur le terrain." })}</h2>
               <p className="mt-8 max-w-xl text-lg leading-relaxed opacity-80">{t({
                 en: "These are existing published documentary records, not a claim of completed field preparation or agricultural production. Additional entries will require verified dates and sources.",

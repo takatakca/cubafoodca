@@ -203,10 +203,10 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <Header />
-        <main id="main">
+        <div id="main" tabIndex={-1}>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
-        </main>
+        </div>
         <Footer />
         <WhatsAppFloat />
       </I18nProvider>

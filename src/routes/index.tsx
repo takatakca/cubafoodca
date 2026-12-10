@@ -9,6 +9,7 @@ import { CUBA_ROLES, CANADA_CATEGORIES } from "@/content/roles";
 import { TRANSPARENCY_MODULES } from "@/content/transparency";
 import { Section, Eyebrow, Headline, Lede, ActionLink, StatusTag, EmptyState } from "@/components/site/primitives";
 import { BackgroundVideo, VideoPlayer } from "@/components/site/media";
+import { isMediaPublished } from "@/lib/media-availability";
 import { SafeImage } from "@/components/site/safe-media";
 import { LocationMap } from "@/components/site/map";
 import { AgriculturalNetwork } from "@/components/site/network";
@@ -39,11 +40,11 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const { t } = useI18n();
-  const featured = VIDEOS[0]!;
+  const featured = VIDEOS.find((item) => !item.comingSoon && isMediaPublished(item.src));
   const latest = JOURNAL_POSTS[0];
 
   return (
-    <>
+    <main>
       {/* CHAPTER 01 — HERO */}
       <section className="relative min-h-[92svh] overflow-hidden bg-charcoal text-cream">
         <div className="absolute inset-0">
@@ -87,11 +88,11 @@ function Home() {
             {t({ en: "A corridor over 24 km long.", es: "Un corredor de más de 24 km.", fr: "Un corridor de plus de 24 km." })}
           </p>
         </Reveal>
-        <div className="mt-12 grid gap-10 lg:grid-cols-2">
-          <Reveal className="overflow-hidden rounded-lg">
+        <div className={isMediaPublished(FIELD_MEDIA.clip3.poster) ? "mt-12 grid gap-10 lg:grid-cols-2" : "mt-12 max-w-3xl"}>
+          {isMediaPublished(FIELD_MEDIA.clip3.poster) && <Reveal className="overflow-hidden rounded-lg">
             <SafeImage
               src={FIELD_MEDIA.clip3.poster}
-              alt="Frame from project field documentation in the Matanzas development area"
+              alt={t({ en: "Field visit in Matanzas", fr: "Visite de terrain à Matanzas", es: "Visita de campo en Matanzas" })}
               loading="lazy"
               className="aspect-16/10 w-full object-cover"
             />
@@ -102,7 +103,7 @@ function Home() {
                 fr: "Documentation du projet — zone de développement de Matanzas.",
               })}
             </p>
-          </Reveal>
+          </Reveal>}
           <Reveal delay={100}>
             <p className="text-xl leading-relaxed md:text-2xl">
               {t({
@@ -223,7 +224,7 @@ function Home() {
 
       {/* CHAPTER 07 — FARMERS */}
       <Section tone="green">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+        <div className={isMediaPublished(FIELD_MEDIA.clip5.poster) ? "grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center" : "max-w-3xl"}>
           <div>
             <Eyebrow>{t({ en: "Chapter 07 — Farmers", es: "Capítulo 07 — Agricultores", fr: "Chapitre 07 — Agriculteurs" })}</Eyebrow>
             <p className="poster mt-6">
@@ -246,12 +247,12 @@ function Home() {
               </ActionLink>
             </div>
           </div>
-          <SafeImage
+          {isMediaPublished(FIELD_MEDIA.clip5.poster) && <SafeImage
             src={FIELD_MEDIA.clip5.poster}
-            alt="Frame from project field documentation showing the land near the development area"
+            alt={t({ en: "Land around the project area", fr: "Terres autour de la zone du projet", es: "Terrenos alrededor de la zona del proyecto" })}
             loading="lazy"
             className="aspect-4/3 w-full rounded-lg object-cover"
-          />
+          />}
         </div>
       </Section>
 
@@ -344,14 +345,14 @@ function Home() {
             <Link
               to="/journal/$slug"
               params={{ slug: latest.slug }}
-              className="group grid gap-8 lg:grid-cols-2 lg:items-center"
+              className={isMediaPublished(latest.poster) ? "group grid gap-8 lg:grid-cols-2 lg:items-center" : "group block"}
             >
-              <SafeImage
+              {isMediaPublished(latest.poster) && <SafeImage
                 src={latest.poster}
                 alt={t(latest.title)}
                 loading="lazy"
                 className="aspect-16/10 w-full rounded-lg object-cover"
-              />
+              />}
               <div>
                 <p className="eyebrow opacity-55">
                   {latest.date} · {t(latest.location)}
@@ -367,13 +368,13 @@ function Home() {
       </Section>
 
       {/* CHAPTER 12 — VIDEO */}
-      <Section tone="dark">
+      {featured?.src && <Section tone="dark">
         <Eyebrow>{t({ en: "Chapter 12 — Video", es: "Capítulo 12 — Video", fr: "Chapitre 12 — Vidéo" })}</Eyebrow>
         <Headline>
           {t({ en: "Watch the project grow.", es: "Mira crecer el proyecto.", fr: "Regardez le projet grandir." })}
         </Headline>
         <div className="mt-10 grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:items-center">
-          <VideoPlayer src={featured.src!} poster={featured.poster!} title={t(featured.title)} />
+          <VideoPlayer src={featured.src} poster={featured.poster ?? ""} title={t(featured.title)} />
           <div>
             <p className="eyebrow text-secondary">{t({ en: "Featured documentation", es: "Documentación destacada", fr: "Documentation en vedette" })}</p>
             <p className="display mt-4 text-2xl">{t(featured.title)}</p>
@@ -385,7 +386,7 @@ function Home() {
             </div>
           </div>
         </div>
-      </Section>
+      </Section>}
 
       {/* CHAPTER 13 — FOOD FOR FAMILIES */}
       <Section tone="card">
@@ -486,7 +487,7 @@ function Home() {
           <BackgroundVideo
             src={FIELD_MEDIA.clip1.src}
             poster={FIELD_MEDIA.clip1.poster}
-            label="Project field documentation"
+            label={t({ en: "Field visit", fr: "Visite de terrain", es: "Visita de campo" })}
             className="opacity-35"
           />
           <div className="absolute inset-0 field-fade" />
@@ -527,6 +528,6 @@ function Home() {
           </div>
         </div>
       </section>
-    </>
+    </main>
   );
 }
