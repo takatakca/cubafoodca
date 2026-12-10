@@ -2,6 +2,13 @@
 
 **Updated:** 2026-10-16 · Repository: `takatakca/cubafoodca` · Branch: `main`.
 
+## 2026-12-10 02:20 EST (Claude) — re-vérification
+
+- Direct (07:18 UTC) : DNS cubafood.ca et www = 209.145.49.63 ; `/healthz` release_sha=null ; 10 médias sur 10 en 404 ; smoke lecture seule PASS (29 pages, 3 formulaires, 404). `main` = 028cdce1 ; PR #18 brouillon, non fusionnée (71dd0ed5) ; rien déployé ; INTAKE_SERVER_ENABLED non activé.
+- PR #17 tête 22526ea2 : validate, verify, sitemap, CI en succès ; « Public LIVE proof » en échec (attendu tant que le site en ligne n'est pas réparé).
+- Aucune réponse de Matt (courriel, GitHub, Drive promohavana). PostgreSQL Coolify : aucun accès, 0 sur 5.
+- Rien n'a changé. Reste bloqué côté Matt : hébergeur/routage et autorisation de maintenance, les 10 médias, accès PostgreSQL staging + SMTP, approbation légale (ticket #14).
+
 ## 2026-12-09 20:15 EST (Claude) — re-vérification
 
 - Direct : DNS cubafood.ca et www = 209.145.49.63 ; `/healthz` release_sha=null ; 10 médias sur 10 en 404 ; smoke lecture seule PASS (29 pages, 3 formulaires, 404). `main` = 028cdce1 ; PR #18 ouverte, brouillon, non fusionnée ; rien déployé ; INTAKE_SERVER_ENABLED non activé.
