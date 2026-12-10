@@ -1,5 +1,28 @@
 # CUBAFOOD.CA — dossier de décision d'hébergeur (2026-12-08)
 
+## Mise à jour vérifiée — 2026-12-10 18:4x EST
+
+**La recommandation du 8 décembre de basculer immédiatement vers MochaHost est retirée.** Les preuves plus fraîches montrent que le domaine public fonctionne actuellement sur Contabo tandis que l'origine MochaHost configurée n'est pas prête à reprendre le trafic.
+
+État actuel prouvé :
+- `cubafood.ca` et `www` résolvent vers `209.145.49.63` (Contabo).
+- Le site public répond HTTP 200 et son bundle correspond au code source de `main` `028cdce1a4874e24e93baca764ba188f346e3435`; le build public a été produit sans identité de release, donc `/healthz.release_sha=null`.
+- Le smoke public frais vérifie les 29 pages + 3 formulaires en lecture seule et le vrai 404, mais **28/29 pages n'ont pas encore les canonicals du candidat**.
+- Les 10 médias authentiques sont intacts sur MochaHost et leurs SHA-256 ont été vérifiés; ils ne sont pas servis par l'origine publique actuelle.
+- L'origine GitHub/MochaHost configurée résout vers `209.42.24.124`; le probe HTTPS direct avec `cubafood.ca` échoue la validation TLS, aucun processus Node de la release active n'a été observé et `passenger-status` est indisponible.
+- La PR #17 contient un chemin de déploiement MochaHost renforcé et un fallback d'identité de release depuis le SHA Git exact du checkout, mais elle ne doit pas être publiée tant que les gates intake #14/staging ne sont pas approuvés et démontrés.
+
+**Décision la moins risquée aujourd'hui : conserver Contabo comme origine publique tant qu'il sert correctement le site, et réparer explicitement son mécanisme de build/deploy plutôt que changer le DNS vers un MochaHost actuellement non opérationnel.**
+
+Action propriétaire minimale pour avancer sur le LIVE :
+1. identifier/ouvrir l'application Contabo/Coolify (ou autre service exact) qui construit actuellement `cubafood.ca` depuis `main`;
+2. confirmer quelle branche/SHA il suit et permettre un déploiement contrôlé d'un commit approuvé;
+3. rendre les 10 médias du manifeste `deploy/cubafood-media.sha256` accessibles au build/volume servi;
+4. après déploiement, exiger `/healthz.release_sha` égal au SHA construit, les 29 canonicals corrects, les 10 médias en 200 et le smoke public vert.
+
+Ne pas changer le DNS vers MochaHost avant que son TLS et son application Node/Passenger soient de nouveau vérifiables.
+
+
 ## La question
 Matt : (A) remettre le DNS vers MochaHost, ou (B) garder le nouveau serveur ?
 
