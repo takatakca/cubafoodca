@@ -26,6 +26,7 @@ await withChrome(async ({ send, evaluate }) => {
   await key("Enter", "Enter", 13);
   await wait(button + '.getAttribute("aria-expanded") === "true"');
   assert.ok(await evaluate(`(() => { const b = ${button}; const p = document.getElementById(b.getAttribute("aria-controls")); const r = p.getBoundingClientRect(); return !p.hidden && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; })()`));
+  assert.ok(await evaluate(`(() => { const b = ${button}; const p = document.getElementById(b.getAttribute("aria-controls")); const hrefs = [...p.querySelectorAll("a")].map(a => new URL(a.href).pathname); return hrefs.includes("/participate") && hrefs.includes("/contact") && hrefs.includes("/journal") && hrefs.includes("/transparency"); })()`));
   await key("Tab", "Tab", 9);
   await wait(`document.getElementById((${button}).getAttribute("aria-controls")).contains(document.activeElement)`);
   await key("Escape", "Escape", 27);
