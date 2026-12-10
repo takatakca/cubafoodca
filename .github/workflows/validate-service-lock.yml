@@ -21,15 +21,17 @@ jobs:
           if-no-files-found: error
       - run: bun install --frozen-lockfile
       - run: bun test tests/service-config.test.ts tests/intake-schema.test.ts
-      - run: bun run build
+      - name: Build with only the source builder commit
+        run: bun run build
         env:
-          VITE_CUBAFOOD_RELEASE_SHA: ${{ github.sha }}
+          SOURCE_COMMIT: ${{ github.sha }}
       - name: Verify built release identity over local HTTP
         env:
           EXPECTED_SHA: ${{ github.sha }}
         run: |
           set -eu
-          PORT=4179 HOST=127.0.0.1 node .output/server/index.mjs > /tmp/cubafood-release.log 2>&1 &
+          # Startup values must never override the compiled release.
+          SOURCE_COMMIT=runtime VITE_CUBAFOOD_RELEASE_SHA=runtime PORT=4179 HOST=127.0.0.1 node .output/server/index.mjs > /tmp/cubafood-release.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 30); do

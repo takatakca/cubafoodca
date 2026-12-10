@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node
 import { join } from "node:path";
 import { Pool } from "pg";
 import { storeIntake } from "../src/lib/services.server";
-import { processConfirmation, smtpFailure } from "../src/lib/confirmation-worker.server";
+import { confirmationSender, processConfirmation } from "../src/lib/confirmation-worker.server";
 import type { IntakeTable } from "../src/lib/intake-schema.server";
 
 const dir = mkdtempSync("/tmp/cubafood-intake-");
@@ -134,15 +134,20 @@ try {
   assert.equal(ids.size, 2);
   for (let i = 0; i < 2; i++) assert.equal(await processConfirmation(worker, accept), "accepted");
   const attempts: string[] = [];
+  const from = "test@example.invalid";
+  const temporary = confirmationSender(from, async (mail) => {
+    attempts.push(mail.messageId);
+    throw Object.assign(new Error("Simulated deferral"), {
+      responseCode: 451, response: "451 Try again", command: "DATA",
+    });
+  });
   for (let i = 0; i < 5; i++) {
     await admin.query("UPDATE cubafood_private.confirmation_outbox SET available_at=now() WHERE state='pending'");
-    const result = await processConfirmation(worker, async (_to, id) => {
-      attempts.push(id);
-      return smtpFailure({ responseCode: 451, command: "DATA" });
-    });
+    const result = await processConfirmation(worker, temporary);
     assert.equal(result, "failed");
     assert.equal(await processConfirmation(worker, accept), "idle");
   }
+  assert.equal(attempts.length, 5);
   assert.equal(new Set(attempts).size, 1);
   const final = (await admin.query(`SELECT state, attempts, recipient FROM
     cubafood_private.confirmation_outbox`)).rows;
@@ -150,15 +155,6 @@ try {
   assert.equal(final.filter(r => r.state === "dead" && r.attempts === 5).length, 1);
   assert.ok(final.every(r => r.recipient === null));
   console.log("PASS independent leases, bounded retry, stable receipt id and recipient removal. No mail sent.");
-  for (const error of [new Error("reset"), { code: "ETIMEDOUT" }, null,
-    { command: "DATA", responseCode: 250 }, { command: "QUIT", responseCode: 500 },
-    { command: "DATA", responseCode: 451, accepted: ["test@example.invalid"] }]) {
-    assert.equal(smtpFailure(error), "uncertain");
-  }
-  for (const command of ["MAIL FROM", "RCPT TO", "DATA"]) {
-    assert.equal(smtpFailure({ command, responseCode: 450 }), "refused");
-    assert.equal(smtpFailure({ command, responseCode: 550 }), "refused");
-  }
 
   const enqueue = async () => {
     await storeIntake(app, "participants", { ...fixtures.participants, email: "queue@example.invalid" }, request);
@@ -173,6 +169,23 @@ try {
       lease_token: null, lease_until: null, accepted_at: null });
     assert.equal(await processConfirmation(worker, accept), "idle");
   };
+
+  const permanent = await enqueue();
+  const reject = confirmationSender(from, async (mail) => {
+    throw Object.assign(new Error("Simulated refusal"), {
+      responseCode: 550, response: "550 No such address", command: "RCPT TO", rejected: [mail.to],
+    });
+  });
+  assert.equal(await processConfirmation(worker, reject), "failed");
+  const refused = await admin.query(`SELECT state, recipient, attempts FROM cubafood_private.confirmation_outbox
+    WHERE event_id=$1`, [permanent]);
+  assert.deepEqual(refused.rows[0], { state: "dead", recipient: null, attempts: 1 });
+  assert.equal(await processConfirmation(worker, accept), "idle");
+  const ambiguous = await enqueue();
+  const incomplete = confirmationSender(from, async (mail) => ({ accepted: [], rejected: [mail.to] }));
+  assert.equal(await processConfirmation(worker, incomplete), "uncertain");
+  await verifyHold(ambiguous);
+  console.log("PASS five attempts on 451, one on 550, ambiguous rejection held. No mail sent.");
 
   // No callback was invoked while this expired lease was held.
   const expired = await enqueue();

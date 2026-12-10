@@ -8,7 +8,7 @@ const xml = (items) =>
   '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
   items.map((item) => `<url><loc>${home}${item}</loc></url>`).join("") + "</urlset>";
 const fixtureXml = xml(paths);
-const page = (pathname = "/") => '<!doctype html><html lang="fr"><head><title>CUBAFOOD.CA</title><link rel="canonical" href="' + home + pathname + '"></head><body><form><input required></form><a href="/cuba">Cuba</a><a href="/canada">Canada</a></body></html>';
+const page = (pathname = "/") => '<!doctype html><html lang="fr"><head><title>CUBAFOOD.CA</title><link rel="canonical" href="' + home + pathname + '"></head><body><main><form><input required></form><a href="/cuba">Cuba</a><a href="/canada">Canada</a></main></body></html>';
 const fakeFetch = (overrides = {}) => async (url) => {
   const pathname = new URL(url).pathname;
   if (pathname in overrides) return overrides[pathname];
@@ -22,6 +22,7 @@ const opts = { baseUrl: home, expectedSitemapXml: fixtureXml, minPages: 5 };
 test("audits published routes/forms without ever sending POST", async () => {
   const result = await checkPublishedSite({ ...opts, fetchImpl: fakeFetch() });
   assert.equal(result.verifiedPages, 5);
+  assert.equal(result.internalLinks, 10);
   assert.equal(result.unpublishedStatus, 404);
   assert.equal(result.forms.length, 3);
 });
@@ -80,4 +81,19 @@ test("audit the other pages and 404 before reporting missing or mismatched canon
     return request(url);
   } }), /2 pages: \/canada, \/farmers/);
   assert.ok(seen.includes("/journal/cubafood-nonexistent-article-smoke-check"));
+});
+
+test("rejects a canonical outside the head, duplicate main and broken internal links together", async () => {
+  const broken = page("/cuba").replace("</head><body>", "").replace("<head>", "<head></head><body>")
+    .replace("</main>", '</main><main><a href="/gone">Gone</a><a href="#">Missing</a></main>');
+  await assert.rejects(checkPublishedSite({ ...opts, fetchImpl: fakeFetch({
+    "/cuba": new Response(broken, { headers: { "content-type": "text/html" } }),
+  }) }), /canonical on 1 pages: \/cuba.*main landmark on 1 pages: \/cuba.*2 invalid or unlisted links on \/cuba/);
+});
+test("resolve links relative to each route and ignore query strings and fragments", async () => {
+  const html = page("/cuba").replace('href="/canada"', 'href="canada/?utm_source=qa#section"');
+  const result = await checkPublishedSite({ ...opts, fetchImpl: fakeFetch({
+    "/cuba": new Response(html, { headers: { "content-type": "text/html" } }),
+  }) });
+  assert.equal(result.internalLinks, 10);
 });

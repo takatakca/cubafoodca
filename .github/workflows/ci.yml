@@ -30,6 +30,13 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Verify release SHA fallback from exact checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          env -u VITE_CUBAFOOD_RELEASE_SHA -u SOURCE_COMMIT bun scripts/verify-release-sha-fallback.ts
+          bun test tests/release-sha-build.test.ts
+
       # Build first so functional/build failures are visible even if existing style-only lint findings remain.
       # The TanStack file-route plugin regenerates routeTree.gen.ts during build.
       # Build before TypeScript validation whenever routes are added or removed.
@@ -51,6 +58,9 @@ jobs:
           node scripts/help-browser-qa.mjs
           node scripts/privacy-browser-qa.mjs
 
+      - name: Test confirmation outcomes with a simulated transport
+        run: bun test tests/confirmation-worker.test.ts
+
       - name: Test intake transaction and retry worker on disposable PostgreSQL without SMTP
         shell: bash
         run: |
@@ -63,13 +73,6 @@ jobs:
 
       - name: Verify exact-release health contract (offline)
         run: node --test scripts/verify-release-health.test.mjs
-
-      - name: Verify release SHA fallback from exact checkout
-        shell: bash
-        run: |
-          set -euo pipefail
-          env -u VITE_CUBAFOOD_RELEASE_SHA bun scripts/verify-release-sha-fallback.ts
-          bun test tests/release-sha-build.test.ts
 
       - name: Verify public-build fingerprint logic (offline)
         run: node --test scripts/fingerprint-public-build.test.mjs
@@ -99,6 +102,9 @@ jobs:
 
       - name: Lint
         run: bun run lint
+
+      - name: Verify automatic rollback on temporary releases
+        run: bash scripts/test-automatic-rollback.sh
 
       - name: Verify manual cPanel recovery without production access
         shell: bash

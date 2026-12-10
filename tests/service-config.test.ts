@@ -39,3 +39,24 @@ test("web intake requires a TLS database but no SMTP credentials", () => {
   expect(() => readIntakeDatabaseUrl({})).toThrow();
   expect(() => readIntakeDatabaseUrl({ DATABASE_URL: "postgresql://localhost/test?sslmode=disable" })).toThrow();
 });
+
+test("both database clients reject ambiguous TLS settings without echoing credentials", () => {
+  for (const query of [
+    "sslmode=verify-full&sslmode=disable",
+    "sslmode=disable&sslmode=verify-full",
+    "sslmode=verify-full&%73slmode=no-verify",
+    "sslmode=verify-full&sslmode=verify-full",
+    "sslmode=verify-full&ssl=0",
+    "sslmode=verify-full&application_name=invalid%",
+    "sslmode=verify-full&application_name=raw space",
+  ]) {
+    const DATABASE_URL = "postgresql://fixture:private@localhost/test?" + query;
+    for (const read of [readIntakeDatabaseUrl, readServiceConfig]) {
+      expect(() => read({ ...env, DATABASE_URL })).toThrow(/^Invalid server service configuration$/);
+    }
+  }
+  for (const read of [readIntakeDatabaseUrl, readServiceConfig]) {
+    expect(() => read({ ...env, DATABASE_URL: "invalid-fixture" })).toThrow(/^Invalid server service configuration$/);
+    expect(() => read({ ...env, DATABASE_URL: env.DATABASE_URL + "&application_name=closed%20test" })).not.toThrow();
+  }
+});

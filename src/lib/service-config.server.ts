@@ -2,10 +2,14 @@ import { z } from "zod";
 
 // Server-side configuration contract. No credentials are exposed to the browser.
 // Transport and database probes must be wired separately before deployment.
-const databaseUrl = z.string().url().refine((value) => {
+const databaseUrl = z.string().refine((value) => {
+  // pg takes the last query value, while URLSearchParams.get takes the first.
+  // Avoid ambiguity and pg's fallback parsing of unescaped or malformed input.
+  if (!URL.canParse(value) || /\s|%(?![a-f0-9]{2})/i.test(value)) return false;
   const url = new URL(value);
+  const modes = url.searchParams.getAll("sslmode");
   return (url.protocol === "postgres:" || url.protocol === "postgresql:") &&
-    url.searchParams.get("sslmode") === "verify-full";
+    modes.length === 1 && modes[0] === "verify-full" && !url.searchParams.has("ssl");
 });
 
 export function readIntakeDatabaseUrl(env: NodeJS.ProcessEnv = process.env) {

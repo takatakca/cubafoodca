@@ -20,11 +20,26 @@ jobs:
           expected="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
           [[ "$expected" =~ ^[a-f0-9]{40}$ ]]
           echo "Expected public main: $expected"
-          code="$(curl --silent --show-error --max-time 30 --output health.json --write-out '%{http_code}' https://cubafood.ca/healthz)"
-          echo "HTTP $code"
-          test "$code" = 200
-          jq '{ok,service,release_sha}' health.json
-          node scripts/verify-release-health.mjs health.json "$expected"
+          failed=0
+          for host in cubafood.ca www.cubafood.ca; do
+            echo "Checking $host"
+            code="$(curl --silent --show-error --max-time 30 --output health.json --write-out '%{http_code}' "https://$host/healthz")" || code=000
+            echo "HTTP $code"
+            if [[ "$code" != "200" ]] || ! node scripts/verify-release-health.mjs health.json "$expected"; then
+              failed=1
+              if [[ "$code" = "200" ]]; then jq '{ok,service,release_sha}' health.json || true; fi
+            fi
+          done
+          exit "$failed"
+  public-media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the ten field originals independently of page and release status
+        run: node scripts/verify-field-media.mjs --public
   public-pages:
     runs-on: ubuntu-latest
     timeout-minutes: 10
