@@ -8,11 +8,29 @@ permissions:
 jobs:
   public-health:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
-      - name: Fetch public health and record served release
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compare health with published main, never with the draft PR
+        shell: bash
         run: |
-          set -eu
-          curl --fail --silent --show-error --max-time 30 --output health.json --write-out 'HTTP %{http_code}\n' https://cubafood.ca/healthz
+          set -euo pipefail
+          expected="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
+          [[ "$expected" =~ ^[a-f0-9]{40}$ ]]
+          echo "Expected public main: $expected"
+          code="$(curl --silent --show-error --max-time 30 --output health.json --write-out '%{http_code}' https://cubafood.ca/healthz)"
+          echo "HTTP $code"
+          test "$code" = 200
           jq '{ok,service,release_sha}' health.json
-          jq -e '.ok == true and .service == "cubafood-web" and ((.release_sha // "") | test("^[a-f0-9]{40}$"))' health.json
-          echo "Public health only; this does not certify SMTP, database or candidate deployment."
+          node scripts/verify-release-health.mjs health.json "$expected"
+  public-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: GET published pages, three form shells, robots, sitemap and an unpublished article
+        run: node scripts/smoke-public-site.mjs https://cubafood.ca

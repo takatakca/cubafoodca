@@ -47,8 +47,12 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true; cat /tmp/cubafood-ci-server.log' EXIT
           curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 5 http://127.0.0.1:18765/healthz -o /tmp/cubafood-ci-health.json
           node scripts/verify-release-health.mjs /tmp/cubafood-ci-health.json "$GITHUB_SHA"
+          node scripts/canonical-ssr-qa.mjs
           node scripts/help-browser-qa.mjs
           node scripts/privacy-browser-qa.mjs
+
+      - name: Verify participant field mapping without submitting
+        run: bun test scripts/participant-submission.test.mjs
 
       - name: Verify exact-release health contract (offline)
         run: node --test scripts/verify-release-health.test.mjs

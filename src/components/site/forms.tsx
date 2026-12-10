@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useI18n, type T } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { participantSubmission } from "@/lib/participant-submission";
 import type { ParticipantRecord } from "@/content/types";
 import { WhatsAppButton } from "./whatsapp";
 import { ConsentFields, readConsentChoice } from "./consent-fields";
@@ -214,9 +215,11 @@ export function MultiStepForm({
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const { pending, error, done, run } = useSubmitter(submitParticipant);
 
-  // Announce and focus each new step to keyboard and screen-reader users.
+  // Preserve initial page focus. Also announce the first step when going back.
+  const previousStep = useRef(step);
   useEffect(() => {
-    if (step > 0) stepHeadingRef.current?.focus();
+    if (previousStep.current !== step) stepHeadingRef.current?.focus();
+    previousStep.current = step;
   }, [step]);
 
   const set = (patch: Partial<ParticipantRecord>) => setData((d) => ({ ...d, ...patch }));
@@ -224,29 +227,7 @@ export function MultiStepForm({
     setSelections((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
   const record = useMemo(
-    () => ({
-      first_name: data.first_name?.trim() ?? "",
-      last_name: data.last_name ?? "",
-      country,
-      province: data.province,
-      municipality: data.municipality,
-      city: data.city,
-      phone: data.phone,
-      whatsapp: data.whatsapp,
-      email: data.email,
-      preferred_language: lang,
-      participant_type: selections[0] ?? data.participant_type ?? participantTypeFallback,
-      profession: data.profession,
-      skills: selections.join(", "),
-      agricultural_experience: data.experience,
-      organization: data.organization,
-      availability: data.availability,
-      equipment_offered: data.equipment_offered,
-      support_requested: data.support_requested,
-      contribution_types: selections,
-      message: data.message,
-      source_page: sourcePage,
-    }),
+    () => participantSubmission(data, selections, country, lang, participantTypeFallback, sourcePage),
     [data, selections, country, lang, participantTypeFallback, sourcePage],
   );
 
