@@ -1,5 +1,11 @@
 # CUBAFOOD.CA — Agent handoff
 
+## 2026-12-10 17 h 55 HNE — Résultats des tests et visite du site public
+
+Les deux expressions régulières du contrôle des balises canoniques avaient un échappement en trop. Le contrôle corrigé poursuit les 29 lectures avant de signaler les écarts. Les 27 tests Node et 31 tests Bun sont passés localement. Le plan du site est à jour. La compilation Nitro locale a été interrompue par SIGKILL. Lire le résultat de la CI de la dernière révision avant toute promotion.
+
+Contrôle public par GET, sans soumission. Les 29 pages, robots.txt, le sitemap, les trois formulaires affichés et le véritable 404 du journal ont répondu comme prévu. Les 1 258 liens internes relevés dans le HTML couvrent les 29 destinations du plan du site. Sur 28 pages, il manque une balise canonique correcte et deux éléments main sont présents. Le serveur sert toujours une version non identifiée. Les dix fichiers de terrain renvoient 404. Refaire ces contrôles après remise en ligne des originaux et déploiement sur l’hôte confirmé.
+
 ## 2026-12-10 17 h 50 HNE — Participation, navigation et preuves publiques
 
 - PR #17 en préparation. La [première révision](https://github.com/takatakca/cubafoodca/commit/476c100cadfb6590951fdbc4e348be73a4949035) préserve le texte des compétences indépendamment des rôles. Deux tests unitaires locaux réussis, sans soumission. Titres Cuba et navigation trilingues, menu clavier et focus, pas de connexion affichée sans adaptateur. Contrôles HTTP du rendu canonique et de l’identité du serveur publiés. Vérifier les Actions sur la dernière révision, les anciennes exécutions ont été annulées à la suite de mises à jour concurrentes.

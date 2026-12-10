@@ -27,9 +27,9 @@ function attributeValue(tag, name) {
 }
 
 export function canonicalHref(html, origin) {
-  const canonicalTags = [...html.matchAll(/<link\\b[^>]*>/gi)]
+  const canonicalTags = [...html.matchAll(/<link\b[^>]*>/gi)]
     .map(([tag]) => tag)
-    .filter((tag) => (attributeValue(tag, "rel") ?? "").split(/\\s+/).some((value) => value.toLowerCase() === "canonical"));
+    .filter((tag) => (attributeValue(tag, "rel") ?? "").split(/\s+/).some((value) => value.toLowerCase() === "canonical"));
   assert.equal(canonicalTags.length, 1, "Expected exactly one canonical link");
   const raw = attributeValue(canonicalTags[0], "href");
   assert.ok(raw, "Canonical link is missing href");
@@ -78,6 +78,7 @@ export async function checkPublishedSite({
 
   const formSet = new Set(formRoutes);
   const pages = [];
+  const canonicalFailures = [];
   // Limit parallelism on the shared hosting account; no POST/INSERT is issued.
   for (let i = 0; i < servedUrls.length; i += 3) {
     const group = servedUrls.slice(i, i + 3);
@@ -89,7 +90,12 @@ export async function checkPublishedSite({
       const html = await res.text();
       assert.match(html, /<html\b/i, `Missing document shell at ${path}`);
       assert.match(html, /<title\b/i, `Missing page title at ${path}`);
-      assert.equal(canonicalHref(html, origin), url, `Canonical mismatch at ${path}`);
+      try {
+        assert.equal(canonicalHref(html, origin), url);
+      } catch {
+        // Still check the remaining routes, form shells and the genuine 404.
+        canonicalFailures.push(path);
+      }
       if (formSet.has(path)) {
         assert.match(html, /<form(?:\s|>)/i, `Missing SSR form at ${path}`);
         assert.match(html, /\brequired(?:=|\s|>)/i, `No required field at ${path}`);
@@ -107,6 +113,9 @@ export async function checkPublishedSite({
 
   const unpublished = await request(unpublishedPath);
   assert.equal(unpublished.status, 404, "Unknown journal entry must return actual HTTP 404");
+  if (canonicalFailures.length) {
+    throw new Error(`GET ${pages.length} pages and ${formSet.size} forms OK, unknown journal 404 OK. Missing or incorrect canonical on ${canonicalFailures.length} pages: ${canonicalFailures.sort().join(", ")}`);
+  }
   return { verifiedPages: pages.length, forms: [...formSet], unpublishedStatus: unpublished.status };
 }
 

@@ -64,3 +64,20 @@ test("canonical helper rejects missing, duplicate and foreign canonicals", () =>
   assert.throws(() => canonicalHref('<link rel="canonical" href="/"><link rel="canonical" href="/">', home), /exactly one canonical/i);
   assert.throws(() => canonicalHref('<link rel="canonical" href="https://outside.example/cuba">', home), /CUBAFOOD\.CA/i);
 });
+
+test("recognizes a canonical token in a multi-value rel attribute", () => {
+  assert.equal(canonicalHref('<link rel="alternate CANONICAL" href="/land">', home), home + "/land");
+});
+test("audit the other pages and 404 before reporting missing or mismatched canonicals", async () => {
+  const seen = [];
+  const request = fakeFetch({
+    "/canada": new Response(page("/"), { headers: { "content-type": "text/html" } }),
+    "/farmers": new Response(page("/farmers").replace('rel="canonical"', 'rel="alternate"'), { headers: { "content-type": "text/html" } }),
+  });
+  await assert.rejects(checkPublishedSite({ ...opts, fetchImpl: (url, init) => {
+    assert.equal(init.method, "GET");
+    seen.push(new URL(url).pathname);
+    return request(url);
+  } }), /2 pages: \/canada, \/farmers/);
+  assert.ok(seen.includes("/journal/cubafood-nonexistent-article-smoke-check"));
+});
