@@ -137,9 +137,9 @@ function ErrorNote({ message }: { message: string | null }) {
   return (
     <p role="alert" className="mt-4 rounded-md border border-cuba-red/40 bg-cuba-red/5 px-4 py-3 text-sm">
       {t({
-        en: "We could not save your information. Your answers are still here — please try again.",
-        es: "No pudimos guardar tu información. Tus respuestas siguen aquí — inténtalo de nuevo.",
-        fr: "Nous n'avons pas pu enregistrer vos informations. Vos réponses sont conservées — réessayez.",
+        en: "We could not confirm receipt. Your answers are still here. Please try again.",
+        es: "No pudimos confirmar la recepción. Tus respuestas siguen aquí. Vuelve a intentarlo.",
+        fr: "Nous n’avons pas pu confirmer la réception. Vos réponses sont toujours affichées. Veuillez réessayer.",
       })}
     </p>
   );
@@ -157,11 +157,13 @@ function SubmitButton({ pending, label }: { pending: boolean; label: string }) {
   );
 }
 
-function useSubmitter<TRow>(save: (row: TRow, consent: IntakeConsent) => Promise<void>) {
+function useSubmitter<TRow>(save: (row: TRow, consent: IntakeConsent, attempt: string) => Promise<void>) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const inFlight = useRef(false);
+  // A retry after a lost response reuses this form's nonce. No answers in browser storage.
+  const attempt = useRef<string | null>(null);
 
   const run = async (row: TRow, consent: IntakeConsent) => {
     // State updates can batch: guard rapid Enter/click duplicate inserts.
@@ -170,7 +172,8 @@ function useSubmitter<TRow>(save: (row: TRow, consent: IntakeConsent) => Promise
     setPending(true);
     setError(null);
     try {
-      await save(row, consent);
+      attempt.current ??= crypto.randomUUID();
+      await save(row, consent, attempt.current);
       setDone(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "error");

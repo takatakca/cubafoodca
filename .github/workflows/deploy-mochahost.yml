@@ -194,7 +194,9 @@ jobs:
 
       # Build regenerates the TanStack route tree before TypeScript checks.
       - name: Build Node.js Nitro release
-        run: bun run build
+        env:
+          CUBAFOOD_MEDIA_DIR: public/media/cubafood
+        run: bash scripts/build-field-release.sh
 
       - name: Verify built release identity before any SSH or activation
         shell: bash

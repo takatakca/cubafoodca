@@ -80,7 +80,7 @@ jobs:
       - name: Verify field media completeness and integrity rules offline
         run: |
           node scripts/verify-field-media.mjs --manifest
-          node --test scripts/verify-field-media.test.mjs
+          node --test scripts/verify-field-media.test.mjs scripts/prepare-field-media.test.mjs
 
       - name: Verify public read-only smoke rules (offline)
         run: node --test scripts/smoke-public-site.test.mjs

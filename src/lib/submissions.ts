@@ -101,22 +101,22 @@ function clean<T extends Record<string, unknown>>(row: T): Defined<T> {
   return out as Defined<T>;
 }
 
-export async function submitParticipant(row: ParticipantSubmission, consent: IntakeConsent) {
-  await submitIntake({ data: { table: "participants", row: clean(row), consent } });
+export async function submitParticipant(row: ParticipantSubmission, consent: IntakeConsent, attempt: string) {
+  await submitIntake({ data: { table: "participants", row: clean(row), consent, attempt } });
 }
 
-export async function submitPartnerInquiry(row: PartnerSubmission, consent: IntakeConsent) {
-  await submitIntake({ data: { table: "partner_inquiries", row: clean(row), consent } });
+export async function submitPartnerInquiry(row: PartnerSubmission, consent: IntakeConsent, attempt: string) {
+  await submitIntake({ data: { table: "partner_inquiries", row: clean(row), consent, attempt } });
 }
 
-export async function submitFarmerRegistration(row: FarmerSubmission, consent: IntakeConsent) {
-  await submitIntake({ data: { table: "farmer_registrations", row: clean(row), consent } });
+export async function submitFarmerRegistration(row: FarmerSubmission, consent: IntakeConsent, attempt: string) {
+  await submitIntake({ data: { table: "farmer_registrations", row: clean(row), consent, attempt } });
 }
 
-export async function submitVolunteerInterest(row: VolunteerSubmission, consent: IntakeConsent) {
-  await submitIntake({ data: { table: "volunteer_interest", row: clean(row), consent } });
+export async function submitVolunteerInterest(row: VolunteerSubmission, consent: IntakeConsent, attempt: string) {
+  await submitIntake({ data: { table: "volunteer_interest", row: clean(row), consent, attempt } });
 }
 
-export async function subscribeToNewsletter(row: NewsletterSubmission, consent: IntakeConsent) {
-  await submitIntake({ data: { table: "newsletter_subscribers", row: clean(row), consent } });
+export async function subscribeToNewsletter(row: NewsletterSubmission, consent: IntakeConsent, attempt: string) {
+  await submitIntake({ data: { table: "newsletter_subscribers", row: clean(row), consent, attempt } });
 }

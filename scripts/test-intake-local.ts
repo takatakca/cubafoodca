@@ -30,12 +30,17 @@ const fixtures: Record<IntakeTable, Record<string,string>> = {
   newsletter_subscribers: { source_page: "/journal" },
 };
 
-async function counts(expected: number[]) {
+async function readCounts() {
   const { rows } = await admin.query(`SELECT
     (SELECT count(*)::int FROM public.participants) AS registrations,
     (SELECT count(*)::int FROM cubafood_private.intake_consent_events) AS decisions,
     (SELECT count(*)::int FROM cubafood_private.confirmation_outbox) AS queued`);
-  assert.deepEqual([rows[0].registrations, rows[0].decisions, rows[0].queued], expected);
+  return rows[0];
+}
+
+async function counts(expected: number[]) {
+  const row = await readCounts();
+  assert.deepEqual([row.registrations, row.decisions, row.queued], expected);
 }
 
 let running = false;
@@ -95,7 +100,11 @@ try {
     const newsletter = table === "newsletter_subscribers";
     const row = { ...fixtures[table], email: table + "@example.invalid" };
     await assert.rejects(storeIntake(app, table, row, newsletter ? request : subscribe), /purpose/);
-    await storeIntake(app, table, row, newsletter ? subscribe : request);
+    // Competing requests and a lost HTTP response must commit exactly once.
+    const attempt = crypto.randomUUID();
+    const retry = () => storeIntake(app, table, row, newsletter ? subscribe : request, attempt);
+    await Promise.all([retry(), retry()]);
+    await retry();
     assert.equal((await admin.query("SELECT count(*)::int AS n FROM public." + table)).rows[0].n, 1);
     await assert.rejects(app.query("SELECT email FROM public." + table), { code: "42501" });
     await assert.rejects(worker.query("SELECT id FROM public." + table), { code: "42501" });
@@ -116,12 +125,14 @@ try {
   await counts([2, 12, 5]);
   console.log("PASS five intake types, consent purposes, duplicate, no email and role separation");
 
+  console.log("PASS concurrent retries and lost response on all five forms, 10 decisions and 5 receipts");
+  const retryAfterFailure = crypto.randomUUID();
   for (const [table, grant] of [["intake_consent_events", "INSERT"],
     ["confirmation_outbox", "INSERT (event_id,intake_table,registration_key,recipient)"]]) {
     const target = " ON cubafood_private." + table;
     await admin.query("REVOKE " + grant + target + " FROM cubafood_app");
     await assert.rejects(storeIntake(app, "participants",
-      { ...fixtures.participants, email: "rollback@example.invalid" }, request), { code: "42501" });
+      { ...fixtures.participants, email: "rollback@example.invalid" }, request, retryAfterFailure), { code: "42501" });
     await counts([2, 12, 5]);
     await admin.query("GRANT " + grant + target + " TO cubafood_app");
   }
@@ -234,6 +245,15 @@ try {
     WHERE event_id=$1`, [last]);
   assert.deepEqual(exhausted.rows[0], { state: "dead", recipient: null });
   console.log("PASS exhausted lease discarded and address removed. No mail sent.");
+  const baseline = await readCounts();
+  const again = (name: string) => storeIntake(app, "participants",
+    { email: "rollback@example.invalid", first_name: name, source_page: "/cuba" }, request, retryAfterFailure);
+  await again("Test");
+  await again(" Test ");
+  await counts([baseline.registrations + 1, baseline.decisions + 2, baseline.queued + 1]);
+  await again("Edited");
+  await counts([baseline.registrations + 2, baseline.decisions + 4, baseline.queued + 2]);
+  console.log("PASS same nonce after rollback, normalized retry and edited answers");
 } finally {
   await Promise.all([app.end(), worker.end(), admin.end()]);
   if (!running && existsSync(join(dir, "pg.log"))) console.error(readFileSync(join(dir,"pg.log"), "utf8"));

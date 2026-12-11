@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { confirmationSender, processConfirmation } from "./confirmation-worker.server";
 import nodemailer from "nodemailer";
 import { Pool } from "pg";
@@ -15,18 +15,32 @@ function databasePool(connectionString: string) {
   });
 }
 
+// Bind a random per-form nonce to normalized fields and the actual decision.
+// UUIDv8 uses 122 bits of SHA-256. Never accept a client-selected primary key.
+// No persistent retry cache, raw form log or separate deduplication transaction.
+function registrationId(attempt: string, table: IntakeTable, entries: [string, unknown][], consent: IntakeConsent) {
+  const fields = [...entries].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+  const digest = createHash("sha256").update(JSON.stringify([
+    "cubafood.intake.v1", attempt, table, fields, consent.language, consent.requestContact, consent.projectUpdates,
+  ])).digest();
+  digest[6] = (digest.readUInt8(6) & 0x0f) | 0x80;
+  digest[8] = (digest.readUInt8(8) & 0x3f) | 0x80;
+  return digest.subarray(0, 16).toString("hex");
+}
+
 // Keep registration, the two purpose decisions and any receipt in one transaction.
 // Never disclose whether a newsletter address was already registered.
-export async function storeIntake(pool: Pool, table: IntakeTable, input: unknown, consent: IntakeConsent) {
+export async function storeIntake(pool: Pool, table: IntakeTable, input: unknown, consent: IntakeConsent, attempt: string = randomUUID()) {
   if (!Object.prototype.hasOwnProperty.call(intakeSchemas, table)) {
     throw new Error("Unknown intake type");
   }
   if (!consentMatchesPurpose(table, consent)) throw new Error("Incorrect consent purpose");
   const row = intakeSchemas[table].parse(input);
   const entries = Object.entries(row).filter(([, value]) => value !== undefined);
+  entries.unshift(["id", registrationId(attempt, table, entries, consent)]);
   const columns = entries.map(([key]) => '"' + key + '"').join(", ");
   const placeholders = entries.map((_, index) => "$" + (index + 1)).join(", ");
-  const duplicate = table === "newsletter_subscribers" ? " ON CONFLICT DO NOTHING" : "";
+  const duplicate = table === "newsletter_subscribers" ? " ON CONFLICT DO NOTHING" : " ON CONFLICT (id) DO NOTHING";
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -70,8 +84,8 @@ export async function storeIntake(pool: Pool, table: IntakeTable, input: unknown
 export function createIntakeServices(env: NodeJS.ProcessEnv = process.env) {
   const pool = databasePool(readIntakeDatabaseUrl(env));
   return {
-    insertIntakeWithConsent: (table: IntakeTable, input: unknown, consent: IntakeConsent) =>
-      storeIntake(pool, table, input, consent),
+    insertIntakeWithConsent: (table: IntakeTable, input: unknown, consent: IntakeConsent, attempt: string) =>
+      storeIntake(pool, table, input, consent, attempt),
     close: () => pool.end(),
   };
 }

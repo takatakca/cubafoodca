@@ -5,6 +5,7 @@ import { consentMatchesPurpose } from "./privacy-consent";
 const envelope = z.object({
   table: z.enum(["participants", "partner_inquiries", "farmer_registrations", "volunteer_interest", "newsletter_subscribers"]),
   row: z.record(z.unknown()),
+  attempt: z.string().uuid(),
   consent: z.object({
     requestContact: z.boolean(),
     projectUpdates: z.boolean(),
@@ -32,7 +33,7 @@ export const submitIntake = createServerFn({ method: "POST" })
 
     const services = createIntakeServices();
     try {
-      await services.insertIntakeWithConsent(data.table, data.row, data.consent);
+      await services.insertIntakeWithConsent(data.table, data.row, data.consent, data.attempt);
       return { ok: true };
     } catch {
       throw new Error("Registration could not be saved");

@@ -1,5 +1,31 @@
 # CUBAFOOD.CA — Agent handoff
 
+## 10 décembre 2026, reprise écran 10, vers 19 h 55 HNE — Correctif récupéré, LIVE non certifié
+
+Notes relues dans GitHub et Drive : AGENTS, WORKLOG, HANDOFF, PROJECT_STATUS, TASK_QUEUE, PR #17/#18/#19, « Suivi de finalisation » et « Origine publique et médias » et registre d'hébergement. Le patch préservé de 15 fichiers est appliqué à ses blobs exacts sur PR17 `82f22288`, en un seul commit candidat, sans toucher main ni l'origine publique. Ne pas le dupliquer.
+
+Dernière preuve publique effectivement lue : Actions `48683366793`, vers 00:40 UTC le 11 décembre. `public-source` SUCCESS (client de main `028cdce1`), `public-health` FAIL (HTTP 200, release_sha null), `public-pages` FAIL (canonical unique absent), `public-media` FAIL (10 fichiers HTTP 404, 0/10). Web direct inaccessible dans cette session. PR19 `da584fb1`: CI `48683374838` SUCCESS, sitemap `48683374784` SUCCESS, toujours brouillon. PR18 distincte et non fusionnée.
+
+Origine publique Contabo/Coolify vps2 `209.145.49.63`, projet CUBAFOOD, app `azuneijc8tgcpodlva3ps0vd` sur repo/main. MochaHost conserve les 10 originaux vérifiés mais ne sert pas l'origine actuelle. Ne pas basculer DNS. Aucun achat, paiement, courriel, secret, migration, changement DNS, déploiement, activation d'intake ni fusion.
+
+Après le commit : relever les nouvelles Actions de même SHA sur PR17 (CI, sitemap, lockfile), corriger tout échec. Geste propriétaire toujours requis pour le hotfix public PR19 : rollback Coolify, accès contrôlé aux 10 médias, SHA build (SOURCE_COMMIT au besoin), puis autorisation expresse de fusion et déploiement de la PR19 seule. Exiger santé SHA égale au déploiement, 29 canonicals corrects, 10/10 médias hashés et public-source. Pour PR17 : tests PostgreSQL/SMTP réels en staging isolé, revue juridique et consentements FR/EN/ES, protections anti-abus trusted-edge (#14), contrat TAKATAK #161. Sans ces preuves : NON TERMINÉ ; courriel « TERMINÉ — Cuba Food » NON ENVOYÉ.
+
+## 10 décembre 2026, 18 h 55 HNE — Médias, consentement et reprises d’inscription
+
+Le contrôle du 10 décembre à 18 h 50 a obtenu HTTP 200 sans SHA sur [le domaine principal](https://cubafood.ca/healthz) et [www](https://www.cubafood.ca/healthz). Les dix fichiers du manifeste ont chacun renvoyé 404 sur les deux domaines. Le domaine principal a répondu sur les 29 pages du plan, dont trois formulaires. Les 1 258 liens internes relevés dans le HTML désignent des chemins connus. Seul l’accueil déclare un lien canonique, relatif, et 28 pages ont deux balises main. Aucun formulaire soumis.
+
+### Préparer les dix originaux sans dépendre des URL publiques
+
+Dans une copie de construction isolée, fournir un dossier dédié aux cinq films et cinq affiches déjà validés, monté avant la compilation. Exécuter `bun install --frozen-lockfile` puis `bash scripts/build-field-release.sh` avec `CUBAFOOD_MEDIA_DIR` désignant ce dossier et `SOURCE_COMMIT` ou `VITE_CUBAFOOD_RELEASE_SHA` égal au commit effectivement extrait. Le script n’active aucun serveur. Il vérifie les noms, les fichiers ordinaires et les empreintes de [la liste du projet](../deploy/cubafood-media.sha256), prépare une copie dans public/media/cubafood et contrôle ensuite la sortie de Nitro. Si un dossier de destination incomplet existe déjà, repartir d’un espace de construction neuf. Ne pas forcer la disponibilité des médias. Les tests utilisent des octets synthétiques. Les dix originaux restent à monter et à vérifier sur l’hôte choisi. La récupération manuelle sans accès à l’hôte dépend encore des URL publiques.
+
+### Inscriptions
+
+Une tentative dans un même formulaire conserve une valeur aléatoire en mémoire. Le serveur la combine avec les champs normalisés et le consentement pour déterminer la clé de l’inscription. Si la réponse HTTP est perdue, la répétition de la même demande ne crée aucune nouvelle ligne de consentement ni confirmation. Une modification des réponses ou de la langue peut créer une nouvelle demande. Un rechargement complet ouvre une nouvelle tentative. L’unicité par adresse de l’infolettre reste en place. Changer de langue oblige à confirmer le texte affiché dans cette langue, sans effacer les autres réponses. Les tests PostgreSQL utilisent uniquement une base jetable et un transport simulé.
+
+### Suite
+
+Conserver les changements de version et de retour arrière de 82f22288. Consulter les résultats sur la [PR nº 17](https://github.com/takatakca/cubafoodca/pull/17). Vérifier la ressource et le déclencheur de production avant toute fusion. Ne pas activer les inscriptions candidates avant validation des droits, de la limitation des abus, de la politique et du consentement en préproduction autorisée. Le contrat de connexion TAKATAK reste à valider. Aucun changement DNS, déploiement, envoi ou paiement.
+
 ## 10 décembre 2026, 18 h 46 HNE — Version, médias et retour arrière
 
 En production, les deux noms de domaine répondent 200 sans identifiant de version. Les 29 pages, les trois formulaires et les 1 258 liens internes ont été contrôlés en lecture seule. Les dix fichiers sont en 404. Sur 28 pages, le lien canonique est absent ou incorrect et plusieurs zones principales sont présentes. Le [contrôle public précédent](https://github.com/takatakca/cubafoodca/actions/runs/48673906727) échoue. La version de main reste 028cdce1. Voir la conversation de la PR nº 17 pour les résultats du nouveau commit.

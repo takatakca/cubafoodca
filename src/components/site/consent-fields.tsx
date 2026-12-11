@@ -9,9 +9,9 @@ import {
 export const CONSENT_FIELD_NAME = "cubafood-purpose-consent";
 
 export function ConsentFields({ mode }: { mode: ConsentMode }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
-    <fieldset className="rounded-md border border-input p-4">
+    <fieldset key={mode + "-" + lang} className="rounded-md border border-input p-4">
       <legend className="px-1 text-sm font-semibold">{t(CONSENT_HEADING)}</legend>
       <label className="mt-2 flex items-start gap-3 text-sm leading-relaxed">
         <input

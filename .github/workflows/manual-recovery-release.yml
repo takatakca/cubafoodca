@@ -93,7 +93,9 @@ jobs:
           echo "All ten real project media assets available for Nitro build."
 
       - name: Production build
-        run: bun run build
+        env:
+          CUBAFOOD_MEDIA_DIR: public/media/cubafood
+        run: bash scripts/build-field-release.sh
 
       - name: TypeScript check
         run: bun run typecheck

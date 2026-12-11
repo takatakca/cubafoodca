@@ -60,11 +60,29 @@ await withChrome(async ({ send, evaluate }) => {
   assert.equal(await evaluate(`document.querySelector(${JSON.stringify(consentSelector)}).checkValidity()`), false);
   assert.ok(await evaluate('document.body.textContent.includes("Utiliser les renseignements de ce formulaire")'));
 
-  assert.ok(await evaluate(`(() => { const i = document.querySelector(${JSON.stringify(consentSelector)}); i.click(); return i.checked && i.checkValidity(); })()`));
+  const farmersName = `document.querySelector('input[autocomplete="name"][required]')`;
+  await wait(farmersName + " !== null", "farmer name input");
+  await evaluate(farmersName + ".focus()");
+  await send("Input.insertText", { text: "Essai Canada" });
+  const checkbox = `document.querySelector(${JSON.stringify(consentSelector)})`;
+  const agree = async () => {
+    await evaluate(checkbox + ".click()");
+    assert.ok(await evaluate(checkbox + ".checked && " + checkbox + ".checkValidity()"));
+  };
+  const requireNewConsent = async () => {
+    assert.equal(await evaluate(checkbox + ".checked"), false);
+    assert.equal(await evaluate(checkbox + ".checkValidity()"), false);
+    assert.equal(await evaluate(farmersName + ".value"), "Essai Canada");
+  };
+  await agree();
   await chooseLanguage("Langue", "Español", "es");
   assert.ok(await evaluate('document.body.textContent.includes("Usar la información de este formulario")'));
+  await requireNewConsent();
+  await agree();
   await chooseLanguage("Idioma", "English", "en");
   assert.ok(await evaluate('document.body.textContent.includes("Use the information in this form")'));
+  await requireNewConsent();
+  console.log("PASS changing language requires renewed consent and preserves answers. No submission.");
 
   await navigate("/canada");
   await wait(`document.querySelector(${JSON.stringify(consentSelector)}) !== null`, "partner consent field");
