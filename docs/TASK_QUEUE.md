@@ -1,3 +1,37 @@
+## 2026-12-11 13:27 EST — continuation re-check (read-only production proof)
+
+**Status: NOT 100% finalized / NOT LIVE-certified. Do not mark complete.**
+
+- Published `main` remains `028cdce1a4874e24e93baca764ba188f346e3435`. The GitHub branch endpoint reports `protected=false`, protection disabled, and no required status-check contexts. The same-SHA main CI [38951431302](https://github.com/takatakca/cubafoodca/actions/runs/38951431302), Sitemap [38951431292](https://github.com/takatakca/cubafoodca/actions/runs/38951431292), and MochaHost deployment [38951431325](https://github.com/takatakca/cubafoodca/actions/runs/38951431325) are historical successes from 2026-10-16, not a current deployment.
+- PR #16 remains OPEN / DRAFT / UNMERGED at `a53af82bd743e336c9ca9765240775134383fd56`; its exact-head CI [48843141109](https://github.com/takatakca/cubafoodca/actions/runs/48843141109) and Sitemap [48843140822](https://github.com/takatakca/cubafoodca/actions/runs/48843140822) both SUCCESS.
+- PR #17 remains OPEN / DRAFT / UNMERGED at `d80c534a30b82d0ad2ad3cf420b0a866db1ba16e`; exact-head CI [48720287324](https://github.com/takatakca/cubafoodca/actions/runs/48720287324), Sitemap [48720287438](https://github.com/takatakca/cubafoodca/actions/runs/48720287438), and service-lock [48720287449](https://github.com/takatakca/cubafoodca/actions/runs/48720287449) SUCCESS. Its independent legal/privacy/trusted-edge/staging-PostgreSQL-RLS/migrations/SMTP-worker/TAKATAK contract gates remain open. Keep `INTAKE_SERVER_ENABLED=false`.
+- PR #18 remains OPEN / DRAFT / UNMERGED at `b80bf7f3b2dc5eaff42046cb35c43bdc407da8b6`; exact-head CI [48673113101](https://github.com/takatakca/cubafoodca/actions/runs/48673113101) and Sitemap [48673113166](https://github.com/takatakca/cubafoodca/actions/runs/48673113166) SUCCESS. No exact-head public LIVE proof is recorded.
+- PR #19 remains OPEN / DRAFT / UNMERGED at `d86a5720b9efde52adee1745265a4f48ce55ad52`; exact-head CI [48813991017](https://github.com/takatakca/cubafoodca/actions/runs/48813991017) and Sitemap [48813991460](https://github.com/takatakca/cubafoodca/actions/runs/48813991460) SUCCESS.
+
+### Latest public LIVE evidence — unchanged failure
+The latest Actions run list contains no later public proof than [48813976556](https://github.com/takatakca/cubafoodca/actions/runs/48813976556), attempt 3, last updated 2026-12-11 17:46:37 UTC (12:46:37 EST). Logs were read for each job:
+- `public-source`: SUCCESS. It compares public client-bundle fingerprints only; it does not prove server release identity.
+- `public-health`: FAILURE. GET `https://cubafood.ca/healthz` returned HTTP 200, `ok:true`, `service:cubafood-web`, but `release_sha:null`; expected current published main `028cdce1a4874e24e93baca764ba188f346e3435`.
+- `public-pages`: FAILURE. The public smoke script reports “Expected exactly one canonical link”; current result has no canonical link for the checked page.
+- `public-media`: FAILURE. All ten `field-{1..5}-poster.jpg` and `field-{1..5}.mp4` objects fail as HTTP 404 or incorrect media type; verified 0/10 against `deploy/cubafood-media.sha256`.
+Direct web opens of `https://cubafood.ca/` and `/healthz` were inaccessible to this browser tool. That is a tool-access limitation, not proof that the origin is down.
+
+### Deployment-path conflict and exact owner/operator blocker
+Read-only workflow-file comparison confirms that `main`'s MochaHost workflow is push-to-main plus `workflow_dispatch`, while PR #19 changes that secondary path to `workflow_dispatch` only. The actual Coolify webhook/auto-deploy configuration, active deployed SHA, build context and tested rollback are not accessible through the current GitHub connection. No current same-SHA main deployment appears in the Actions listing.
+
+**Owner/operator next action (must happen before PR #19 merge/deploy):**
+1. Open Coolify project **CUBAFOOD**, app UUID `azuneijc8tgcpodlva3ps0vd`, server `209.145.49.63`; verify the configured repository `takatakca/cubafoodca`, branch `main`, active deployed SHA, build context/source-commit availability, webhook/auto-deploy mode and a tested rollback target.
+2. Ensure the build receives the verified deployed SHA (for example `SOURCE_COMMIT` or `VITE_CUBAFOOD_RELEASE_SHA`, with mismatch rejection); do not invent or manually guess a release SHA.
+3. Restore all ten authentic files listed in `deploy/cubafood-media.sha256` to `public/media/cubafood/` before build or to the verified served volume; check HTTP status, MIME type and SHA-256 for each.
+4. Reconcile one intentional deployment route across the actual Coolify trigger, main's push-triggered MochaHost workflow and PR #19's manual-only candidate. Record the chosen route and rollback.
+5. Explicitly authorize **PR #19 only** for merge and intended deployment. Keep PR #17 separate.
+6. After the authorized release, require every public proof job green: exact `/healthz.release_sha`, canonical/main-landmark checks across the expected routes, 10/10 media MIME+SHA-256 and client source fingerprint. Only then certify LIVE.
+
+### Authorizations, staging and records
+- Review submissions on PR #17, #18 and #19 are empty. A targeted Gmail search for recent CUBAFOOD/cubafood.ca/Coolify/PR #19 authorization threads returned zero threads. No owner release approval surfaced.
+- Google Drive plugin status remains `DISABLED_BY_ADMIN`, installation policy `NOT_AVAILABLE`, `installed=false`. Drive notes were **not** read or updated; no Drive sync is claimed.
+- No merge, review approval, deployment, Coolify/Contabo/MochaHost mutation, DNS change, remote media write, database/RLS/migration action, SMTP/form/worker operation, purchase/payment, personal-data sharing or email was performed.
+
 ## Continuation — 2026-12-10
 
 | Priority | Status | Next action / acceptance |
