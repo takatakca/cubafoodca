@@ -13,6 +13,8 @@ async function check(path, expected) {
   });
   assert.equal(response.status, expected ? 200 : 404, path);
   const html = await response.text();
+  const mains = [...html.matchAll(/<main\\b[^>]*>/gi)];
+  assert.equal(mains.length, 1, "Main landmark count at " + path);
   const links = [...html.matchAll(/<link\b[^>]*>/gi)]
     .map(([tag]) => tag)
     .filter((tag) => /\srel=["']canonical["']/i.test(tag));
@@ -31,4 +33,4 @@ for (const url of urls) {
 }
 await check("/cubafood-unknown-route");
 await check("/journal/cubafood-unpublished-article");
-console.log("SSR canonical PASS: " + urls.length + " pages, query variants and both 404s");
+console.log("SSR canonical/main PASS: " + urls.length + " pages, query variants and both 404s");
