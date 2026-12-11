@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkPublishedSite, sitemapUrls } from "./smoke-public-site.mjs";
+import { canonicalHref, checkPublishedSite, sitemapUrls } from "./smoke-public-site.mjs";
 
 const home = "https://cubafood.ca";
 const paths = ["/", "/cuba", "/canada", "/farmers", "/volunteer"];
@@ -8,14 +8,14 @@ const xml = (items) =>
   '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
   items.map((item) => `<url><loc>${home}${item}</loc></url>`).join("") + "</urlset>";
 const fixtureXml = xml(paths);
-const page = '<!doctype html><html lang="fr"><head><title>CUBAFOOD.CA</title></head><body><form><input required></form><a href="/cuba">Cuba</a><a href="/canada">Canada</a></body></html>';
+const page = (pathname = "/") => '<!doctype html><html lang="fr"><head><title>CUBAFOOD.CA</title><link rel="canonical" href="' + home + pathname + '"></head><body><main><form><input required></form><a href="/cuba">Cuba</a><a href="/canada">Canada</a></main></body></html>';
 const fakeFetch = (overrides = {}) => async (url) => {
   const pathname = new URL(url).pathname;
   if (pathname in overrides) return overrides[pathname];
   if (pathname === "/robots.txt") return new Response("User-agent: *\nSitemap: https://cubafood.ca/sitemap.xml", { status: 200 });
   if (pathname === "/sitemap.xml") return new Response(fixtureXml, { status: 200 });
   if (pathname.startsWith("/journal/")) return new Response("Missing", { status: 404 });
-  return new Response(page, { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
+  return new Response(page(pathname), { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
 };
 
 const opts = { baseUrl: home, expectedSitemapXml: fixtureXml, minPages: 5 };
@@ -38,17 +38,40 @@ test("detects a stale published sitemap", async () => {
 test("detects soft 404 for unpublished content", async () => {
   await assert.rejects(checkPublishedSite({
     ...opts,
-    fetchImpl: fakeFetch({ "/journal/cubafood-nonexistent-article-smoke-check": new Response(page, { status: 200 }) }),
+    fetchImpl: fakeFetch({ "/journal/cubafood-nonexistent-article-smoke-check": new Response(page("/journal/cubafood-nonexistent-article-smoke-check"), { status: 200 }) }),
   }), /404/i);
+});
+test("rejects duplicate main landmarks", async () => {
+  await assert.rejects(checkPublishedSite({
+    ...opts,
+    fetchImpl: fakeFetch({
+      "/cuba": new Response(
+        page("/cuba").replace("<main>", "<main><main>").replace("</main></body>", "</main></main></body>"),
+        { status: 200, headers: { "content-type": "text/html" } },
+      ),
+    }),
+  }), /exactly one main landmark/i);
 });
 test("detects a missing required registration field", async () => {
   await assert.rejects(checkPublishedSite({
     ...opts,
-    fetchImpl: fakeFetch({ "/cuba": new Response(page.replace(" required", ""), { status: 200, headers: { "content-type": "text/html" } }) }),
+    fetchImpl: fakeFetch({ "/cuba": new Response(page("/cuba").replace(" required", ""), { status: 200, headers: { "content-type": "text/html" } }) }),
   }), /required/i);
 });
 test("rejects accidental nonproduction target", async () => {
   await assert.rejects(checkPublishedSite({
     ...opts, baseUrl: "http://localhost:3000", fetchImpl: fakeFetch(),
   }), /CUBAFOOD\.CA/i);
+});
+
+
+test("canonical helper accepts relative or absolute exact-site URLs", () => {
+  assert.equal(canonicalHref('<link rel="canonical" href="/cuba">', home), home + "/cuba");
+  assert.equal(canonicalHref('<link href="https://cubafood.ca/cuba" rel="canonical">', home), home + "/cuba");
+});
+
+test("canonical helper rejects missing, duplicate and foreign canonicals", () => {
+  assert.throws(() => canonicalHref("<head></head>", home), /exactly one canonical/i);
+  assert.throws(() => canonicalHref('<link rel="canonical" href="/"><link rel="canonical" href="/">', home), /exactly one canonical/i);
+  assert.throws(() => canonicalHref('<link rel="canonical" href="https://outside.example/cuba">', home), /CUBAFOOD\.CA/i);
 });

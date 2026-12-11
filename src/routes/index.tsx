@@ -30,10 +30,8 @@ export const Route = createFileRoute("/")({
         content:
           "Working to help Cuba grow more food. Matanzas, Cuba — a development corridor stated as over 24 km in length; plans remain subject to coordination and approvals.",
       },
-      { property: "og:url", content: "/" },
       { property: "og:type", content: "website" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
   }),
   component: Home,
 });
@@ -44,7 +42,7 @@ function Home() {
   const latest = JOURNAL_POSTS[0];
 
   return (
-    <>
+    <main>
       {/* CHAPTER 01 — HERO */}
       <section className="relative min-h-[92svh] overflow-hidden bg-charcoal text-cream">
         <div className="absolute inset-0">
@@ -528,6 +526,6 @@ function Home() {
           </div>
         </div>
       </section>
-    </>
+    </main>
   );
 }

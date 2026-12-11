@@ -21,6 +21,25 @@ export function sitemapUrls(xml, origin) {
   return found;
 }
 
+function attributeValue(tag, name) {
+  const match = tag.match(new RegExp(`\\s${name}=(["'])(.*?)\\1`, "i"));
+  return match?.[2];
+}
+
+export function canonicalHref(html, origin) {
+  const canonicalTags = [...html.matchAll(/<link\b[^>]*>/gi)]
+    .map(([tag]) => tag)
+    .filter((tag) => (attributeValue(tag, "rel") ?? "").split(/\s+/).some((value) => value.toLowerCase() === "canonical"));
+  assert.equal(canonicalTags.length, 1, "Expected exactly one canonical link");
+  const raw = attributeValue(canonicalTags[0], "href");
+  assert.ok(raw, "Canonical link is missing href");
+  const url = new URL(raw, origin);
+  assert.equal(url.origin, origin, "Canonical must stay on CUBAFOOD.CA");
+  assert.equal(url.search, "", "Canonical must not contain query parameters");
+  assert.equal(url.hash, "", "Canonical must not contain fragments");
+  return url.toString();
+}
+
 export async function checkPublishedSite({
   baseUrl,
   expectedSitemapXml,
@@ -70,6 +89,8 @@ export async function checkPublishedSite({
       const html = await res.text();
       assert.match(html, /<html\b/i, `Missing document shell at ${path}`);
       assert.match(html, /<title\b/i, `Missing page title at ${path}`);
+      assert.equal((html.match(/<main\b/gi) ?? []).length, 1, `Expected exactly one main landmark at ${path}`);
+      assert.equal(canonicalHref(html, origin), url, `Canonical mismatch at ${path}`);
       if (formSet.has(path)) {
         assert.match(html, /<form(?:\s|>)/i, `Missing SSR form at ${path}`);
         assert.match(html, /\brequired(?:=|\s|>)/i, `No required field at ${path}`);

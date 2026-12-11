@@ -33,6 +33,7 @@ import { Route as TrainingRouteImport } from './routes/training'
 import { Route as TransparencyRouteImport } from './routes/transparency'
 import { Route as VideosRouteImport } from './routes/videos'
 import { Route as VolunteerRouteImport } from './routes/volunteer'
+import { Route as WatchRouteImport } from './routes/watch'
 import { Route as JournalIndexRouteImport } from './routes/journal.index'
 import { Route as JournalSlugRouteImport } from './routes/journal.$slug'
 import { Route as LocationsIndexRouteImport } from './routes/locations.index'
@@ -159,6 +160,11 @@ const VolunteerRoute = VolunteerRouteImport.update({
   path: '/volunteer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WatchRoute = WatchRouteImport.update({
+  id: '/watch',
+  path: '/watch',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JournalIndexRoute = JournalIndexRouteImport.update({
   id: '/journal/',
   path: '/journal/',
@@ -210,6 +216,7 @@ export interface FileRoutesByFullPath {
   '/transparency': typeof TransparencyRoute
   '/videos': typeof VideosRoute
   '/volunteer': typeof VolunteerRoute
+  '/watch': typeof WatchRoute
   '/journal/$slug': typeof JournalSlugRoute
   '/locations/jaguey-grande': typeof LocationsJagueyGrandeRoute
   '/locations/matanzas': typeof LocationsMatanzasRoute
@@ -241,6 +248,7 @@ export interface FileRoutesByTo {
   '/transparency': typeof TransparencyRoute
   '/videos': typeof VideosRoute
   '/volunteer': typeof VolunteerRoute
+  '/watch': typeof WatchRoute
   '/journal/$slug': typeof JournalSlugRoute
   '/locations/jaguey-grande': typeof LocationsJagueyGrandeRoute
   '/locations/matanzas': typeof LocationsMatanzasRoute
@@ -273,6 +281,7 @@ export interface FileRoutesById {
   '/transparency': typeof TransparencyRoute
   '/videos': typeof VideosRoute
   '/volunteer': typeof VolunteerRoute
+  '/watch': typeof WatchRoute
   '/journal/$slug': typeof JournalSlugRoute
   '/locations/jaguey-grande': typeof LocationsJagueyGrandeRoute
   '/locations/matanzas': typeof LocationsMatanzasRoute
@@ -306,6 +315,7 @@ export interface FileRouteTypes {
     | '/transparency'
     | '/videos'
     | '/volunteer'
+    | '/watch'
     | '/journal/$slug'
     | '/locations/jaguey-grande'
     | '/locations/matanzas'
@@ -337,6 +347,7 @@ export interface FileRouteTypes {
     | '/transparency'
     | '/videos'
     | '/volunteer'
+    | '/watch'
     | '/journal/$slug'
     | '/locations/jaguey-grande'
     | '/locations/matanzas'
@@ -368,6 +379,7 @@ export interface FileRouteTypes {
     | '/transparency'
     | '/videos'
     | '/volunteer'
+    | '/watch'
     | '/journal/$slug'
     | '/locations/jaguey-grande'
     | '/locations/matanzas'
@@ -400,6 +412,7 @@ export interface RootRouteChildren {
   TransparencyRoute: typeof TransparencyRoute
   VideosRoute: typeof VideosRoute
   VolunteerRoute: typeof VolunteerRoute
+  WatchRoute: typeof WatchRoute
   JournalSlugRoute: typeof JournalSlugRoute
   LocationsJagueyGrandeRoute: typeof LocationsJagueyGrandeRoute
   LocationsMatanzasRoute: typeof LocationsMatanzasRoute
@@ -577,6 +590,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VolunteerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/watch': {
+      id: '/watch'
+      path: '/watch'
+      fullPath: '/watch'
+      preLoaderRoute: typeof WatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/journal/': {
       id: '/journal/'
       path: '/journal'
@@ -640,6 +660,7 @@ const rootRouteChildren: RootRouteChildren = {
   TransparencyRoute: TransparencyRoute,
   VideosRoute: VideosRoute,
   VolunteerRoute: VolunteerRoute,
+  WatchRoute: WatchRoute,
   JournalSlugRoute: JournalSlugRoute,
   LocationsJagueyGrandeRoute: LocationsJagueyGrandeRoute,
   LocationsMatanzasRoute: LocationsMatanzasRoute,

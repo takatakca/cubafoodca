@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -54,7 +55,7 @@ function useFallbackLanguage() {
 function NotFoundComponent() {
   const t = useFallbackLanguage();
   return (
-    <section className="relative isolate min-h-[72vh] overflow-hidden bg-charcoal px-4 pb-24 pt-40 text-cream md:pb-32 md:pt-52">
+    <main className="relative isolate min-h-[72vh] overflow-hidden bg-charcoal px-4 pb-24 pt-40 text-cream md:pb-32 md:pt-52">
       <div className="pointer-events-none absolute -right-16 top-16 -z-10 select-none text-[16rem] leading-none font-black tracking-tighter text-cream/[0.035] md:text-[35rem]" aria-hidden="true">404</div>
       <div className="shell relative">
         <p className="eyebrow text-secondary">{t({ en: "CUBAFOOD.CA · Lost path", es: "CUBAFOOD.CA · Camino perdido", fr: "CUBAFOOD.CA · Chemin introuvable" })}</p>
@@ -80,7 +81,7 @@ function NotFoundComponent() {
           </Link>
         </div>
       </div>
-    </section>
+    </main>
   );
 }
 
@@ -89,7 +90,7 @@ function ErrorComponent({ reset }: ErrorComponentProps) {
   const t = useFallbackLanguage();
 
   return (
-    <section role="alert" className="min-h-[72vh] bg-background px-4 pb-24 pt-40 text-foreground md:pb-32 md:pt-52">
+    <main role="alert" className="min-h-[72vh] bg-background px-4 pb-24 pt-40 text-foreground md:pb-32 md:pt-52">
       <div className="shell max-w-4xl">
         <p className="eyebrow text-clay">{t({
           en: "CUBAFOOD.CA · Temporary interruption",
@@ -122,7 +123,7 @@ function ErrorComponent({ reset }: ErrorComponentProps) {
           </a>
         </div>
       </div>
-    </section>
+    </main>
   );
 }
 
@@ -175,10 +176,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const canonical = useRouterState({
+    select: ({ matches }) => {
+      const page = matches.at(-1);
+      if (!page || matches.some((m) => m.status !== "success" || m._notFound)) return null;
+      const path = page.pathname.replace(/\/+$/, "") || "/";
+      return `https://cubafood.ca${path}`;
+    },
+  });
+
   return (
     <html lang="fr">
       <head>
         <HeadContent />
+        {canonical && <link rel="canonical" href={canonical} />}
+        {canonical && <meta property="og:url" content={canonical} />}
       </head>
       <body>
         {children}
@@ -195,10 +207,10 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <Header />
-        <main id="main">
+        <div id="main">
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
-        </main>
+        </div>
         <Footer />
         <WhatsAppFloat />
       </I18nProvider>
