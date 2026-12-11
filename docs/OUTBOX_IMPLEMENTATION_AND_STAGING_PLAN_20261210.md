@@ -126,3 +126,12 @@ The public-release blocker is unchanged: PR #19 remains draft at `d86a5720b9efde
 No activation is authorized: PR #17 remains a separate draft; no PR review submissions or recent Gmail owner-approval threads were found; Drive remains unavailable due to `DISABLED_BY_ADMIN` / `NOT_AVAILABLE`. Continue to keep `INTAKE_SERVER_ENABLED=false`. Do not run migrations, SMTP, real intake, or worker schedules until the owner/legal/staging gates enumerated in this plan have explicit approvals and recorded evidence.
 
 Before any public release, the owner/operator must inspect Coolify app `azuneijc8tgcpodlva3ps0vd` on `209.145.49.63`, verify repository/branch/current SHA/webhook/build source and rollback, restore ten manifest media assets, reconcile push/manual MochaHost workflow behavior with Coolify, and explicitly authorize PR #19 only. Require all four public production evidence jobs green after deployment.
+
+
+## 2026-12-11 12:46 EST — rechecked public release / activation remains blocked
+
+Public proof [48813976556](https://github.com/takatakca/cubafoodca/actions/runs/48813976556), attempt 3, reran only the failed jobs and completed failure at 17:46:37 UTC. Health endpoint: HTTP 200, `ok:true`, `service:cubafood-web`, but `release_sha:null`; canonical smoke: expected exactly one, found zero; public media: all ten pinned field posters/videos returned HTTP 404 or incorrect MIME, 0/10. Source fingerprint passes for the client bundle only. This retry was read-only; no deployment or origin setting changed.
+
+PR #17 remains draft and its separate activation gates remain unresolved. There are no recorded reviews on PR #17–#19 and no matching recent Gmail approval thread. Keep `INTAKE_SERVER_ENABLED=false`. Drive remains disabled by administrator and was not updated.
+
+Do not retry public proof again until the owner/operator changes the deployed origin/build/media state. Before any release: verify Coolify app `azuneijc8tgcpodlva3ps0vd` / `209.145.49.63` repo, branch, current SHA, build source, webhook and tested rollback; restore ten manifest media files; reconcile Coolify and MochaHost triggers; explicitly authorize PR #19 only; then require all four public evidence jobs green.

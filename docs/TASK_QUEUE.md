@@ -171,3 +171,18 @@ Detailed plan/evidence: `docs/OUTBOX_IMPLEMENTATION_AND_STAGING_PLAN_20261210.md
 | P1 | BLOCKED — Google Drive | Plugin remains `DISABLED_BY_ADMIN` / `NOT_AVAILABLE` / not installed; wait for admin enablement before attempting Drive note mirroring. GitHub remains the updated record; no Drive sync is claimed. |
 
 Latest evidence: PR #19 public run [48813976556](https://github.com/takatakca/cubafoodca/actions/runs/48813976556) attempt 2 fails SHA/canonical/media (0/10); PR #19 exact-head CI [48813991017](https://github.com/takatakca/cubafoodca/actions/runs/48813991017) and sitemap [48813991460](https://github.com/takatakca/cubafoodca/actions/runs/48813991460) pass. PR #16 old documentation head [2914212](https://github.com/takatakca/cubafoodca/commit/2914212d3ed19b69ce62ada11bed58fb59f8537d) had green checks [48831587676](https://github.com/takatakca/cubafoodca/actions/runs/48831587676) and [48831587637](https://github.com/takatakca/cubafoodca/actions/runs/48831587637); any new documentation commit requires its own checks. PR reviews #17–#19 and targeted recent Gmail approval search show no approval evidence.
+
+
+## Current verified blocker — 2026-12-11 12:46 EST
+
+| Priority | Status | Exact next action / acceptance |
+|---|---|---|
+| P0 | FAILED — latest public production proof attempt 3 | [Run 48813976556](https://github.com/takatakca/cubafoodca/actions/runs/48813976556): `/healthz` returns HTTP 200 but `release_sha:null`; canonical expected one but observed zero; ten public field assets HTTP 404/wrong MIME, 0/10. Source fingerprint passes only client bundle. Do not claim LIVE. |
+| P0 | BLOCKED — Coolify owner/operator | Inspect project CUBAFOOD / app `azuneijc8tgcpodlva3ps0vd` / server `209.145.49.63`; verify repo/branch/current SHA/build source/webhook/rollback. No access to this control plane in current GitHub connector. |
+| P0 | BLOCKED — media + exact SHA | Supply build-time SHA and restore ten `deploy/cubafood-media.sha256` assets into build/served path; require exact health SHA and 10/10 correct media MIME+SHA256. |
+| P0 | BLOCKED — one deployment path + authorization | Resolve main's push+manual MochaHost workflow against PR #19 manual-only and actual Coolify webhook; verify rollback, then explicitly authorize PR #19 only. No merge or deploy before this. |
+| P0 | BLOCKED — separate PR #17 activation | Legal/privacy/controller/retention/transfer, trusted-edge, isolated staging PostgreSQL/RLS/roles/migrations, SMTP test mailbox, worker scheduler/operations and TAKATAK #161 contract; keep intake disabled. |
+| P1 | OBSERVED — main branch rules | GitHub API reports unprotected branch and no required status checks. Owner/admin to decide branch protection; no changes made. |
+| P1 | UNAVAILABLE — Google Drive | `DISABLED_BY_ADMIN`, `NOT_AVAILABLE`, not installed. No Drive sync was possible. |
+
+Docs branch PR #16 current head before this note `8343a2f6a1d171411c2f70583d5c2996e7ae4c33` had exact-head CI [48836050447](https://github.com/takatakca/cubafoodca/actions/runs/48836050447) and sitemap [48836050565](https://github.com/takatakca/cubafoodca/actions/runs/48836050565) SUCCESS; next docs commit must receive its own checks.
