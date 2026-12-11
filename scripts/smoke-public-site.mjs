@@ -27,9 +27,9 @@ function attributeValue(tag, name) {
 }
 
 export function canonicalHref(html, origin) {
-  const canonicalTags = [...html.matchAll(/<link\\b[^>]*>/gi)]
+  const canonicalTags = [...html.matchAll(/<link\b[^>]*>/gi)]
     .map(([tag]) => tag)
-    .filter((tag) => (attributeValue(tag, "rel") ?? "").split(/\\s+/).some((value) => value.toLowerCase() === "canonical"));
+    .filter((tag) => (attributeValue(tag, "rel") ?? "").split(/\s+/).some((value) => value.toLowerCase() === "canonical"));
   assert.equal(canonicalTags.length, 1, "Expected exactly one canonical link");
   const raw = attributeValue(canonicalTags[0], "href");
   assert.ok(raw, "Canonical link is missing href");
