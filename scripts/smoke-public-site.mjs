@@ -89,6 +89,7 @@ export async function checkPublishedSite({
       const html = await res.text();
       assert.match(html, /<html\b/i, `Missing document shell at ${path}`);
       assert.match(html, /<title\b/i, `Missing page title at ${path}`);
+      assert.equal((html.match(/<main\b/gi) ?? []).length, 1, `Expected exactly one main landmark at ${path}`);
       assert.equal(canonicalHref(html, origin), url, `Canonical mismatch at ${path}`);
       if (formSet.has(path)) {
         assert.match(html, /<form(?:\s|>)/i, `Missing SSR form at ${path}`);
