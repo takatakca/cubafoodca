@@ -4,6 +4,7 @@ import { MISSION_PILLARS } from "@/content/research";
 import { FIELD_MEDIA } from "@/content/media";
 import { EditorialHero, SectionIntro, StatusBadge } from "@/components/site/editorial";
 import { ActionLink } from "@/components/site/primitives";
+import { SafeImage } from "@/components/site/safe-media";
 
 export const Route = createFileRoute("/mission")({
   head: () => ({
@@ -65,7 +66,7 @@ function Page() {
       </section>
 
       <section className="relative isolate bg-charcoal py-24 text-cream md:py-36">
-        <img src={FIELD_MEDIA.clip5.poster} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-20" />
+        <SafeImage src={FIELD_MEDIA.clip5.poster} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-20" />
         <div className="shell">
           <p className="eyebrow text-secondary">{t({ en: "02 · The promise we will not make", es: "02 · La promesa que no haremos", fr: "02 · Ce que nous ne promettrons pas" })}</p>
           <h2 className="poster mt-8 max-w-6xl text-balance">{t({ en: "Progress must be proven.", es: "El progreso se demuestra.", fr: "Le progrès se démontre." })}</h2>

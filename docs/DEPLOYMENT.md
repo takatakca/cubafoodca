@@ -2,6 +2,26 @@
 
 **Domain:** https://cubafood.ca · **Repo:** `takatakca/cubafoodca` · **Branch:** `main` · **Runtime:** Node.js/Passenger (Nitro) on MochaHost cPanel.
 
+## Public routing needs confirmation (2026-12-10)
+
+The procedure below describes the configured MochaHost workflow. The public site currently answers from a different address. The infrastructure inventory also mentions Coolify. Confirm the active application, source, branch, trigger, rollback and selected origin with the operator before pushing to main. The draft intake changes require separate approvals and staging.
+
+On the candidate branch, the source builder can provide the complete lowercase commit via `SOURCE_COMMIT` during compilation. GitHub uses `VITE_CUBAFOOD_RELEASE_SHA`. The two inputs must agree with each other and with any clean checkout. Without either input, only a clean repository at the project root can supply its own commit. A source archive without build metadata remains unverified. Changing the environment at startup cannot relabel the bundle.
+
+Check the ten originals against the pinned manifest before building and again inside the output. A source builder must receive the files before media discovery. The commands below assume the approved originals have already been staged in the working directory.
+
+```bash
+set -eu
+node scripts/verify-field-media.mjs --manifest
+manifest="$PWD/deploy/cubafood-media.sha256"
+(cd public/media/cubafood && sha256sum --check --strict "$manifest")
+bun install --frozen-lockfile
+bun run build
+(cd .output/public/media/cubafood && sha256sum --check --strict "$manifest")
+```
+
+Require the expected release at both public health endpoints, all ten original files with matching MIME type and checksum, and the complete public page check. A rollback can switch only the exact active attempt to the predecessor recorded during extraction. If either link differs or the previous marker is missing, inspect the active state before proceeding. A successful rollback still requires the previous SHA on the public endpoint.
+
 ## Automated production path
 
 GitHub push to `main` triggers `CUBAFOOD CI`, `CUBAFOOD Sitemap Integrity` and `Deploy CUBAFOOD to MochaHost`. The GitHub runner installs pinned dependencies, seeds real public media, builds Nitro, runs TS and lint, transfers a release archive using host-verified SSH, activates an immutable directory and restarts Passenger. **Never perform a heavy build on MochaHost.**

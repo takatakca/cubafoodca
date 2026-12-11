@@ -30,20 +30,69 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Verify release SHA fallback from exact checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          env -u VITE_CUBAFOOD_RELEASE_SHA -u SOURCE_COMMIT bun scripts/verify-release-sha-fallback.ts
+          bun test tests/release-sha-build.test.ts
+
       # Build first so functional/build failures are visible even if existing style-only lint findings remain.
       # The TanStack file-route plugin regenerates routeTree.gen.ts during build.
       # Build before TypeScript validation whenever routes are added or removed.
       - name: Production build
+        env:
+          VITE_CUBAFOOD_RELEASE_SHA: ${{ github.sha }}
         run: bun run build
+
+      - name: Verify built Nitro release identity locally
+        shell: bash
+        run: |
+          set -euo pipefail
+          PORT=18765 HOST=127.0.0.1 node .output/server/index.mjs > /tmp/cubafood-ci-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/cubafood-ci-server.log' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 5 http://127.0.0.1:18765/healthz -o /tmp/cubafood-ci-health.json
+          node scripts/verify-release-health.mjs /tmp/cubafood-ci-health.json "$GITHUB_SHA"
+          node scripts/canonical-ssr-qa.mjs
+          node scripts/help-browser-qa.mjs
+          node scripts/privacy-browser-qa.mjs
+
+      - name: Test confirmation outcomes with a simulated transport
+        run: bun test tests/confirmation-worker.test.ts
+
+      - name: Test intake transaction and retry worker on disposable PostgreSQL without SMTP
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$(pg_config --bindir):$PATH"
+          bun scripts/test-intake-local.ts
+
+      - name: Verify participant field mapping without submitting
+        run: node --experimental-strip-types --test scripts/participant-submission.test.mjs
 
       - name: Verify exact-release health contract (offline)
         run: node --test scripts/verify-release-health.test.mjs
+
+      - name: Verify public-build fingerprint logic (offline)
+        run: node --test scripts/fingerprint-public-build.test.mjs
+
+      - name: Verify field media completeness and integrity rules offline
+        run: |
+          node scripts/verify-field-media.mjs --manifest
+          node --test scripts/verify-field-media.test.mjs scripts/prepare-field-media.test.mjs
 
       - name: Verify public read-only smoke rules (offline)
         run: node --test scripts/smoke-public-site.test.mjs
 
       - name: Verify language preferences under blocked storage
         run: bun test scripts/i18n-preferences.test.mjs
+
+      - name: Verify Loi 25 consent separation and fail-closed abuse gate
+        run: bun test tests/privacy-consent.test.ts tests/intake-abuse.test.ts
+
+      - name: Verify media fallback and loading behavior
+        run: bun test tests/media-fallback.test.tsx
 
       - name: Check headless browser smoke script syntax
         run: node --check scripts/browser-qa.mjs
@@ -53,6 +102,9 @@ jobs:
 
       - name: Lint
         run: bun run lint
+
+      - name: Verify automatic rollback on temporary releases
+        run: bash scripts/test-automatic-rollback.sh
 
       - name: Verify manual cPanel recovery without production access
         shell: bash

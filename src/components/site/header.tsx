@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Check, Globe, Loader2, Mail, MessageCircle, Smartphone, User, Info } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -16,6 +17,8 @@ const LANG_MENU: Record<Lang, { flag: string; name: string }> = {
 const LANG_ORDER: Lang[] = ["fr", "en", "es"].filter((l) => LANGS.includes(l as Lang)) as Lang[];
 
 const A = {
+  skip: { en: "Skip to content", es: "Saltar al contenido", fr: "Aller au contenu" },
+  primary: { en: "Main navigation", es: "Navegación principal", fr: "Navigation principale" },
   language: { en: "Language", es: "Idioma", fr: "Langue" },
   signIn: { en: "Sign in", es: "Conexión", fr: "Connexion" },
   intro: {
@@ -34,9 +37,9 @@ const A = {
   create: { en: "Create an account", es: "Crear una cuenta", fr: "Créer un compte" },
   connecting: { en: "Connecting…", es: "Conectando…", fr: "Connexion…" },
   notConfigured: {
-    en: "Accounts open soon through TAKATAK AUTH. Nothing was sent and no account was created.",
-    es: "Las cuentas abrirán pronto mediante TAKATAK AUTH. No se envió nada ni se creó ninguna cuenta.",
-    fr: "Les comptes ouvriront bientôt via TAKATAK AUTH. Rien n'a été envoyé et aucun compte n'a été créé.",
+    en: "Sign-in is unavailable. No account was created.",
+    es: "No se puede iniciar sesión. No se creó ninguna cuenta.",
+    fr: "La connexion est indisponible. Aucun compte n’a été créé.",
   },
   expired: { en: "Session expired", es: "Sesión expirada", fr: "Session expirée" },
   reconnect: { en: "Reconnect", es: "Reconectar", fr: "Se reconnecter" },
@@ -210,22 +213,15 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
   const solid = scrolled || pathname !== "/" || open;
 
   return (
-    <>
+    <Dialog.Root open={open} onOpenChange={setOpen}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-cream focus:px-5 focus:py-3 focus:text-charcoal"
       >
-        Skip to content
+        {t(A.skip)}
       </a>
       <header
         className={cn(
@@ -238,7 +234,7 @@ export function Header() {
             CUBAFOOD<span className="text-secondary">.CA</span>
           </Link>
 
-          <nav className="hidden items-center gap-4 2xl:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-4 2xl:flex" aria-label={t(A.primary)}>
             {PRIMARY_NAV.map((item) => (
               <Link
                 key={item.to}
@@ -253,38 +249,51 @@ export function Header() {
 
           <div className="flex items-center gap-2">
             <LanguageMenu />
-            <div className="hidden sm:block">
-              <AccountMenu />
-            </div>
-            <div className="sm:hidden">
-              <AccountMenu compact />
-            </div>
+            {takatakAuth.configured && (
+              <>
+                <div className="hidden sm:block"><AccountMenu /></div>
+                <div className="sm:hidden"><AccountMenu compact /></div>
+              </>
+            )}
             <Link
               to="/participate"
               className="eyebrow hidden h-10 items-center whitespace-nowrap rounded-full bg-secondary px-5 text-secondary-foreground transition-colors hover:bg-secondary/90 md:inline-flex"
             >
               {t(UI.join)}
             </Link>
-            <button
-              type="button"
-              onClick={() => setOpen((v) => !v)}
-              aria-expanded={open}
-              aria-label={open ? t(A.close) : t(A.menu)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-current/25"
-            >
-              <span className="relative block h-3 w-5">
-                <span className={cn("absolute left-0 top-0 h-0.5 w-5 bg-current transition-transform", open && "translate-y-[5px] rotate-45")} />
-                <span className={cn("absolute bottom-0 left-0 h-0.5 w-5 bg-current transition-transform", open && "-translate-y-[5px] -rotate-45")} />
-              </span>
-            </button>
+            <Dialog.Trigger asChild>
+              <button
+                type="button"
+                aria-label={t(A.menu)}
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-current/25"
+              >
+                <span aria-hidden className="block h-3 w-5 border-y-2 border-current" />
+              </button>
+            </Dialog.Trigger>
           </div>
         </div>
       </header>
 
-      {open ? (
-        <div className="fixed inset-0 z-40 overflow-y-auto bg-charcoal pt-24 text-cream animate-in fade-in duration-200">
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[70] bg-charcoal" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="fixed inset-0 z-[71] overflow-y-auto overscroll-contain bg-charcoal text-cream motion-safe:animate-in motion-safe:fade-in"
+          onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest("a[href]")) setOpen(false);
+          }}
+        >
+          <div className="shell sticky top-0 z-10 flex min-h-16 items-center justify-between gap-2 bg-charcoal py-2">
+            <Dialog.Title className="eyebrow">{t(A.menu)}</Dialog.Title>
+            <div className="flex items-center gap-3">
+              <LanguageMenu />
+              <Dialog.Close className="inline-flex min-h-11 items-center gap-2 rounded-full border border-current/25 px-4 text-sm">
+                {t(A.close)} <span aria-hidden className="text-xl">×</span>
+              </Dialog.Close>
+            </div>
+          </div>
           <div className="shell grid gap-12 pb-24 lg:grid-cols-[1.4fr_1fr]">
-            <nav aria-label="Mobile primary">
+            <nav className="min-w-0" aria-label={t(A.primary)}>
               {PRIMARY_NAV.map((item, i) => (
                 <Link
                   key={item.to}
@@ -292,7 +301,7 @@ export function Header() {
                   className="group flex items-baseline gap-4 border-b border-cream/10 py-4 transition-colors hover:text-secondary"
                 >
                   <span className="eyebrow w-6 opacity-40">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="display text-4xl uppercase leading-none md:text-6xl">{t(item.label)}</span>
+                  <span className="display min-w-0 break-words text-[clamp(1.35rem,7.4vw,3.75rem)] uppercase leading-none">{t(item.label)}</span>
                 </Link>
               ))}
             </nav>
@@ -323,15 +332,12 @@ export function Header() {
                     <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp
                   </a>
                 ) : null}
-                <div className="flex flex-wrap items-center gap-3">
-                  <LanguageMenu />
-                  <AccountMenu />
-                </div>
+                {takatakAuth.configured && <AccountMenu />}
               </div>
             </div>
           </div>
-        </div>
-      ) : null}
-    </>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

@@ -1,6 +1,8 @@
 import { useI18n, type T } from "@/i18n";
 import { FIELD_MEDIA } from "@/content/media";
 import { cn } from "@/lib/utils";
+import { isMediaPublished } from "@/lib/media-availability";
+import { SafeImage } from "@/components/site/safe-media";
 
 type Layout = "triptych" | "cinema" | "stack" | "band";
 
@@ -17,15 +19,19 @@ export function FieldMosaic({
   caption?: T;
 }) {
   const { t } = useI18n();
+  // No published poster at all: omit the whole section rather than show empty tiles.
+  if (!ALL.some((clip) => isMediaPublished(clip.poster))) return null;
   const pick = (i: number) => ALL[(i + offset) % ALL.length]!.poster;
   const label = t({ en: "Field documentation — Matanzas", es: "Documentación de campo — Matanzas", fr: "Documentation de terrain — Matanzas" });
 
   const Img = ({ i, className }: { i: number; className?: string }) => (
     <div className={cn("group relative overflow-hidden rounded-sm bg-charcoal", className)}>
-      <img
+      <SafeImage
+        fallback="blank"
         src={pick(i)}
         alt={label}
         loading="lazy"
+        decoding="async"
         className="h-full w-full object-cover transition-transform duration-[1.6s] ease-out group-hover:scale-105"
       />
       <div className="field-fade pointer-events-none absolute inset-0 opacity-60" />

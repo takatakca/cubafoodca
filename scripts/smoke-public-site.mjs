@@ -21,6 +21,25 @@ export function sitemapUrls(xml, origin) {
   return found;
 }
 
+function attributeValue(tag, name) {
+  const match = tag.match(new RegExp(`\\s${name}=(["'])(.*?)\\1`, "i"));
+  return match?.[2];
+}
+
+export function canonicalHref(html, origin) {
+  const canonicalTags = [...html.matchAll(/<link\b[^>]*>/gi)]
+    .map(([tag]) => tag)
+    .filter((tag) => (attributeValue(tag, "rel") ?? "").split(/\s+/).some((value) => value.toLowerCase() === "canonical"));
+  assert.equal(canonicalTags.length, 1, "Expected exactly one canonical link");
+  const raw = attributeValue(canonicalTags[0], "href");
+  assert.ok(raw, "Canonical link is missing href");
+  const url = new URL(raw, origin);
+  assert.equal(url.origin, origin, "Canonical must stay on CUBAFOOD.CA");
+  assert.equal(url.search, "", "Canonical must not contain query parameters");
+  assert.equal(url.hash, "", "Canonical must not contain fragments");
+  return url.toString();
+}
+
 export async function checkPublishedSite({
   baseUrl,
   expectedSitemapXml,
@@ -59,6 +78,11 @@ export async function checkPublishedSite({
 
   const formSet = new Set(formRoutes);
   const pages = [];
+  const canonicalFailures = [];
+  const landmarkFailures = [];
+  const linkFailures = [];
+  const routes = new Set(servedUrls.map(url => new URL(url).pathname));
+  let internalLinks = 0;
   // Limit parallelism on the shared hosting account; no POST/INSERT is issued.
   for (let i = 0; i < servedUrls.length; i += 3) {
     const group = servedUrls.slice(i, i + 3);
@@ -70,6 +94,28 @@ export async function checkPublishedSite({
       const html = await res.text();
       assert.match(html, /<html\b/i, `Missing document shell at ${path}`);
       assert.match(html, /<title\b/i, `Missing page title at ${path}`);
+      try {
+        const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+        assert.equal(canonicalHref(head, origin), url);
+        assert.equal(canonicalHref(html, origin), url);
+      } catch {
+        // Still check the remaining routes, form shells and the genuine 404.
+        canonicalFailures.push(path);
+      }
+      if ((html.match(/<main(?:\s|>)/gi) ?? []).length !== 1) landmarkFailures.push(path);
+      // Resolve internal links locally. Never follow user-supplied destinations.
+      for (const [tag] of html.matchAll(/<a\b[^>]*>/gi)) {
+        const href = attributeValue(tag, "href");
+        if (href === undefined) continue;
+        if (!href.trim() || href.trim() === "#" || !URL.canParse(href, url)) {
+          linkFailures.push(path);
+          continue;
+        }
+        const target = new URL(href, url);
+        if (target.origin !== origin) continue;
+        internalLinks++;
+        if (!routes.has(target.pathname.replace(/\/$/, "") || "/")) linkFailures.push(path);
+      }
       if (formSet.has(path)) {
         assert.match(html, /<form(?:\s|>)/i, `Missing SSR form at ${path}`);
         assert.match(html, /\brequired(?:=|\s|>)/i, `No required field at ${path}`);
@@ -87,7 +133,14 @@ export async function checkPublishedSite({
 
   const unpublished = await request(unpublishedPath);
   assert.equal(unpublished.status, 404, "Unknown journal entry must return actual HTTP 404");
-  return { verifiedPages: pages.length, forms: [...formSet], unpublishedStatus: unpublished.status };
+  const problems = [];
+  if (canonicalFailures.length) problems.push(`Missing or incorrect canonical on ${canonicalFailures.length} pages: ${canonicalFailures.sort().join(", ")}`);
+  if (landmarkFailures.length) problems.push(`Expected one main landmark on ${landmarkFailures.length} pages: ${landmarkFailures.sort().join(", ")}`);
+  if (linkFailures.length) problems.push(`${linkFailures.length} invalid or unlisted links on ${[...new Set(linkFailures)].sort().join(", ")}`);
+  if (problems.length) {
+    throw new Error(`GET ${pages.length} pages and ${formSet.size} forms OK, unknown journal 404 OK, ${internalLinks} internal links checked. ${problems.join(". ")}`);
+  }
+  return { verifiedPages: pages.length, internalLinks, forms: [...formSet], unpublishedStatus: unpublished.status };
 }
 
 async function main() {
@@ -99,7 +152,7 @@ async function main() {
   }
   const expectedSitemapXml = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
   const result = await checkPublishedSite({ baseUrl, expectedSitemapXml });
-  console.log(`CUBAFOOD smoke PASS: ${result.verifiedPages} published pages, ${result.forms.length} public forms (read-only), unknown article HTTP ${result.unpublishedStatus}`);
+  console.log(`CUBAFOOD smoke PASS: ${result.verifiedPages} published pages, ${result.internalLinks} internal links, ${result.forms.length} public forms (read-only), unknown article HTTP ${result.unpublishedStatus}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

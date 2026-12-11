@@ -1,0 +1,82 @@
+name: Public LIVE proof
+on:
+  push:
+    branches: [fix/cubafood-finalisation-20261207]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compare health with published main, never with the draft PR
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
+          [[ "$expected" =~ ^[a-f0-9]{40}$ ]]
+          echo "Expected public main: $expected"
+          failed=0
+          for host in cubafood.ca www.cubafood.ca; do
+            echo "Checking $host"
+            code="$(curl --silent --show-error --max-time 30 --output health.json --write-out '%{http_code}' "https://$host/healthz")" || code=000
+            echo "HTTP $code"
+            if [[ "$code" != "200" ]] || ! node scripts/verify-release-health.mjs health.json "$expected"; then
+              failed=1
+              if [[ "$code" = "200" ]]; then jq '{ok,service,release_sha}' health.json || true; fi
+            fi
+          done
+          exit "$failed"
+  public-media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the ten field originals independently of page and release status
+        run: node scripts/verify-field-media.mjs --public
+  public-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: GET published pages, three form shells, robots, sitemap and an unpublished article
+        run: node scripts/smoke-public-site.mjs https://cubafood.ca
+
+  public-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout diagnostic scripts from candidate
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: candidate
+
+      - name: Checkout published main source separately
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          path: main-source
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+
+      - name: Build main without production secrets
+        working-directory: main-source
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Fingerprint public assets against main source
+        run: node candidate/scripts/fingerprint-public-build.mjs https://cubafood.ca main-source/.output/public/assets

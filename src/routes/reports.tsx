@@ -67,16 +67,17 @@ function Page() {
       <section className="bg-soil py-24 text-soil-foreground md:py-32">
         <div className="shell">
           <p className="eyebrow text-clay">{t({ en: "02 · Current document status", es: "02 · Estado de los documentos", fr: "02 · État de la documentation" })}</p>
-          <h2 className="poster mt-8 max-w-5xl text-balance">{t({ en: "Not published does not mean completed.", es: "No publicado no significa terminado.", fr: "Non publié ne signifie pas réalisé." })}</h2>
-          <p className="mt-8 max-w-2xl text-lg leading-relaxed opacity-80">{t({
-            en: "We will not invent downloads, report dates, audits or results to fill this space. Verified documents can be published here once they exist and their public release is authorized.",
-            es: "No inventaremos descargas, fechas de informes, auditorías ni resultados para llenar este espacio. Los documentos verificados se publicarán cuando existan y se autorice su difusión.",
-            fr: "Nous n'inventerons ni téléchargements, ni dates, ni audits, ni résultats pour remplir cet espace. Les documents vérifiés pourront y être publiés lorsqu'ils existeront et que leur diffusion sera autorisée.",
+          <h2 className="poster mt-8 max-w-5xl text-balance">{t({
+            en: "The Matanzas field visit", es: "La visita de campo a Matanzas", fr: "La visite de terrain à Matanzas",
+          })}</h2>
+          <p className="mt-7 max-w-2xl text-lg leading-relaxed">{t({
+            en: "The journal entry dated August 15, 2026 describes a visit to the proposed agricultural corridor near Varadero airport. Surveyed acreage, harvest volumes and delivery totals remain unverified.",
+            es: "La crónica del 15 de agosto de 2026 describe una visita al corredor agrícola propuesto cerca del aeropuerto de Varadero. La superficie medida, el volumen de las cosechas y las cantidades entregadas siguen sin verificarse.",
+            fr: "Le carnet du 15 août 2026 relate une visite du corridor agricole envisagé près de l’aéroport de Varadero. La superficie arpentée, les volumes récoltés et les quantités livrées restent à vérifier.",
           })}</p>
-          <div className="mt-8"><StatusBadge status="NOT_YET_ACTIVE" /></div>
           <div className="mt-10 flex flex-wrap gap-3">
             <ActionLink to="/timeline" variant="cream">{t({ en: "Review the timeline", es: "Consultar la cronología", fr: "Consulter la chronologie" })}</ActionLink>
-            <ActionLink to="/videos" variant="outline">{t({ en: "View actual field footage", es: "Ver imágenes reales del campo", fr: "Voir les vidéos de terrain" })}</ActionLink>
+            <ActionLink to="/journal" variant="outline">{t({ en: "Read the field journal", es: "Leer el diario de campo", fr: "Lire le carnet de terrain" })}</ActionLink>
           </div>
         </div>
       </section>

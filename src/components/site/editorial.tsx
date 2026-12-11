@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 import { useI18n, type T } from "@/i18n";
 import type { SourceRef, CropEntry } from "@/content/research";
 import { SOIL_LAYERS } from "@/content/research";
+import { isMediaPublished } from "@/lib/media-availability";
+import { MediaUnavailable, SafeImage, SafeVideo } from "@/components/site/safe-media";
 
 /* ------------------------------------------------------------------ */
 /* Status labels                                                       */
@@ -94,10 +96,11 @@ export function EditorialHero({
   return (
     <header className={cn("relative isolate overflow-hidden", tones[tone])}>
       {media?.video ? (
-        <video
+        <SafeVideo
+          decorative
           className="absolute inset-0 -z-10 h-full w-full object-cover opacity-35"
           src={media.video}
-          poster={media.poster ?? ""}
+          poster={media.poster}
           autoPlay
           muted
           loop
@@ -106,7 +109,8 @@ export function EditorialHero({
           aria-hidden
         />
       ) : media?.image ? (
-        <img
+        <SafeImage
+          fallback="blank"
           src={media.image}
           alt={media.alt ?? ""}
           className="absolute inset-0 -z-10 h-full w-full object-cover opacity-35"
@@ -246,9 +250,9 @@ export function EditorialChapter({
     </div>
   );
 
-  const figure = image ? (
+  const figure = image && isMediaPublished(image) ? (
     <figure className="overflow-hidden rounded-lg bg-current/5">
-      <img src={image} alt={imageAlt ?? t(title)} loading="lazy" className="h-full w-full object-cover" />
+      <SafeImage src={image} alt={imageAlt ?? t(title)} loading="lazy" className="h-full w-full object-cover" />
     </figure>
   ) : null;
 
@@ -468,6 +472,7 @@ export function MediaStage({
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const toggle = () => {
     const el = ref.current;
@@ -500,21 +505,12 @@ export function MediaStage({
     );
   }
 
-  if (!src) {
+  if (!src) return null;
+
+  if (!isMediaPublished(src) || failed) {
     return (
-      <figure className={cn("overflow-hidden rounded-lg border border-current/15 bg-charcoal text-cream", className)}>
-        <div
-          className="flex aspect-video w-full items-center justify-center bg-cover bg-center p-6"
-          style={poster ? { backgroundImage: `url(${poster})` } : undefined}
-        >
-          <p className="eyebrow rounded-full border border-cream/40 px-4 py-2 text-center">
-            {t({
-              en: "Field documentary — coming soon",
-              es: "Documental de campo — próximamente",
-              fr: "Documentaire de terrain — bientôt",
-            })}
-          </p>
-        </div>
+      <figure className={cn("overflow-hidden rounded-lg bg-charcoal text-cream", className)}>
+        <MediaUnavailable className="aspect-video w-full" />
         {caption ? <figcaption className="p-4 text-sm opacity-70">{t(caption)}</figcaption> : null}
       </figure>
     );
@@ -523,10 +519,10 @@ export function MediaStage({
   return (
     <figure className={cn("overflow-hidden rounded-lg bg-charcoal text-cream", className)}>
       <div className="relative">
-        <video
-          ref={ref}
+        <SafeVideo
+          videoRef={ref}
           src={src}
-          poster={poster ?? ""}
+          poster={poster}
           playsInline
           muted={muted}
           preload="metadata"
@@ -535,6 +531,7 @@ export function MediaStage({
           className="aspect-video w-full bg-charcoal object-cover"
           onPause={() => setPlaying(false)}
           onPlay={() => setPlaying(true)}
+          onError={() => setFailed(true)}
         />
         {!playing ? (
           <button

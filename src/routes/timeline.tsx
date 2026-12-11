@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/i18n";
 import { HISTORY_CHAPTERS } from "@/content/research";
 import { FIELD_MEDIA } from "@/content/media";
+import { SafeImage } from "@/components/site/safe-media";
 import { ActionLink } from "@/components/site/primitives";
 import { EditorialHero, SectionIntro, StatusBadge } from "@/components/site/editorial";
 
@@ -114,7 +115,7 @@ function Page() {
 
       <section className="relative isolate overflow-hidden bg-charcoal py-24 text-cream md:py-36">
         <div className="absolute inset-0 -z-10 opacity-20">
-          <img src={FIELD_MEDIA.clip3.poster} className="h-full w-full object-cover" alt="" loading="lazy" />
+          <SafeImage src={FIELD_MEDIA.clip3.poster} className="h-full w-full object-cover" alt="" loading="lazy" />
         </div>
         <div className="shell">
           <p className="eyebrow text-secondary">{t({ en: "Chapter II · The future is not a fact yet", es: "Capítulo II · El futuro aún no es un hecho", fr: "Chapitre II · L'avenir reste à construire" })}</p>

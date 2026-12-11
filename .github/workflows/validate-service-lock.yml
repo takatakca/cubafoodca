@@ -1,0 +1,47 @@
+name: Validate service lockfile
+on:
+  push:
+    branches: [fix/cubafood-finalisation-20261207]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regenerated-service-lock
+          path: bun.lock
+          if-no-files-found: error
+      - run: bun install --frozen-lockfile
+      - run: bun test tests/service-config.test.ts tests/intake-schema.test.ts
+      - name: Build with only the source builder commit
+        run: bun run build
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+      - name: Verify built release identity over local HTTP
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          # Startup values must never override the compiled release.
+          SOURCE_COMMIT=runtime VITE_CUBAFOOD_RELEASE_SHA=runtime PORT=4179 HOST=127.0.0.1 node .output/server/index.mjs > /tmp/cubafood-release.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --max-time 2 http://127.0.0.1:4179/healthz > /tmp/cubafood-health.json; then
+              jq -e --arg sha "$EXPECTED_SHA" '.ok == true and .service == "cubafood-web" and .release_sha == $sha' /tmp/cubafood-health.json
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::Built release did not answer local health probe"
+          exit 1
+      - run: bun run typecheck
+      - run: bun run lint

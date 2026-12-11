@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -145,12 +146,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Anton&family=Public+Sans:ital,wght@0,300..800;1,300..800&display=swap",
-      },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
     scripts: [
@@ -175,10 +170,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const canonical = useRouterState({
+    select: ({ matches }) => {
+      const page = matches.at(-1);
+      // TanStack can render a global 404 with a successful root match.
+      if (!page || matches.some((m) => m.status !== "success" || m._notFound)) return null;
+      // The matched path excludes query strings and fragments. Follow the sitemap's slash policy.
+      const path = page.pathname.replace(/\/+$/, "") || "/";
+      return `https://cubafood.ca${path}`;
+    },
+  });
+
   return (
     <html lang="fr">
       <head>
         <HeadContent />
+        {canonical && <link rel="canonical" href={canonical} />}
+        {canonical && <meta property="og:url" content={canonical} />}
       </head>
       <body>
         {children}
@@ -195,10 +203,10 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <Header />
-        <main id="main">
+        <div id="main" tabIndex={-1}>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
-        </main>
+        </div>
         <Footer />
         <WhatsAppFloat />
       </I18nProvider>

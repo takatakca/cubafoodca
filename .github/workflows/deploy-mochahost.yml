@@ -90,115 +90,6 @@ jobs:
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
 
-      - name: Seed CUBAFOOD media before Nitro build
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          mkdir -p public/media/cubafood
-
-          MEDIA_MAP=(
-            "b7134a36-9e05-478d-b28b-2a87538118e3|field-1.mp4"
-            "85a0c69d-cdc5-4170-bb2b-46bd0043745d|field-1-poster.jpg"
-            "e6c0c30f-a43e-47ed-aba4-54e6b0a2d785|field-2.mp4"
-            "5864feda-e5a2-4fa8-84df-2466bef59c17|field-2-poster.jpg"
-            "70942d5e-2158-40e4-8c03-863b536e81ea|field-3.mp4"
-            "b89bdfc5-a4c3-4892-83ae-26558d2e3959|field-3-poster.jpg"
-            "714a65bf-215e-4a83-8b4c-f8d8e72b69eb|field-4.mp4"
-            "95d232e4-55ec-4b70-b0f9-171715dcf1d2|field-4-poster.jpg"
-            "f64f0b7f-8b66-4aaa-9991-d8118f514063|field-5.mp4"
-            "a27b808e-98d3-41e6-8789-a62564efeae8|field-5-poster.jpg"
-          )
-
-          for entry in "${MEDIA_MAP[@]}"; do
-            IFS='|' read -r asset_id media_file <<< "$entry"
-
-            echo "Seeding $media_file from current CUBAFOOD production..."
-            # Prefer the already-migrated CUBAFOOD-owned media path.
-            # Keep the legacy vendor path only as a first-release fallback.
-            if curl \
-              --fail \
-              --silent \
-              --show-error \
-              --location \
-              --retry 5 \
-              --retry-delay 3 \
-              --connect-timeout 15 \
-              --max-time 180 \
-              "$CUBAFOOD_PRODUCTION_URL/media/cubafood/$media_file" \
-              -o "public/media/cubafood/$media_file"; then
-              echo "Loaded $media_file from /media/cubafood/."
-            else
-              echo "Falling back to legacy public media path for $media_file..."
-              curl \
-                --fail \
-                --silent \
-                --show-error \
-                --location \
-                --retry 5 \
-                --retry-delay 3 \
-                --connect-timeout 15 \
-                --max-time 180 \
-                "$CUBAFOOD_PRODUCTION_URL/__l5e/assets-v1/$asset_id/$media_file" \
-                -o "public/media/cubafood/$media_file"
-            fi
-
-            test -s "public/media/cubafood/$media_file"
-          done
-
-          echo "All CUBAFOOD media seeded before Nitro build."
-          du -sh public/media/cubafood
-
-      # Build regenerates the TanStack route tree before TypeScript checks.
-      - name: Build Node.js Nitro release
-        run: bun run build
-
-      - name: TypeScript check
-        run: bunx tsc --noEmit
-
-      - name: Lint
-        run: bun run lint
-
-      - name: Verify language preferences under blocked storage
-        run: bun test scripts/i18n-preferences.test.mjs
-
-      - name: Verify published sitemap source
-        shell: bash
-        run: |
-          set -euo pipefail
-          bun run sitemap:check
-          test -s public/robots.txt
-          grep -Fq 'Sitemap: https://cubafood.ca/sitemap.xml' public/robots.txt
-
-      - name: Verify release artifact
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          test -f .output/server/index.mjs
-          test -d .output/public
-          # Every authentic asset has already been downloaded and checked
-          # before Nitro build. Verify all ten in the final archive instead of
-          # opening a redundant remote SSH session vulnerable to Broken pipe.
-          for media in \
-            field-1.mp4 field-1-poster.jpg \
-            field-2.mp4 field-2-poster.jpg \
-            field-3.mp4 field-3-poster.jpg \
-            field-4.mp4 field-4-poster.jpg \
-            field-5.mp4 field-5-poster.jpg
-          do
-            test -s ".output/public/media/cubafood/$media" || {
-              echo "::error::Release artifact missing media: $media"
-              exit 1
-            }
-          done
-
-          printf '%s\n' "$RELEASE_SHA" > .output/RELEASE_SHA
-
-          echo "Release artifact verified."
-          ls -lh .output/server/index.mjs
-          du -sh .output
-
       - name: Configure resilient SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.CUBAFOOD_PRODUCTION_SSH_PRIVATE_KEY }}
@@ -247,6 +138,128 @@ jobs:
 
           echo "SSH client configured."
 
+      - name: Seed CUBAFOOD media before Nitro build
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # The ten field media are not stored in Git. deploy/cubafood-media.sha256
+          # pins their exact content. Try the public site first, then the active
+          # MochaHost release over SSH (read-only copy), so a deployment does not
+          # depend on the public domain serving them. Every file must match the
+          # manifest before the build continues.
+          mkdir -p public/media/cubafood
+          MANIFEST="$GITHUB_WORKSPACE/deploy/cubafood-media.sha256"
+          node scripts/verify-field-media.mjs --manifest
+
+          verify_media() {
+            (cd public/media/cubafood && sha256sum --check --quiet --strict "$MANIFEST")
+          }
+
+          for media_file in $(awk '{print $2}' "$MANIFEST"); do
+            curl --fail --silent --show-error --location \
+              --retry 3 --retry-delay 3 --connect-timeout 15 --max-time 180 \
+              "$CUBAFOOD_PRODUCTION_URL/media/cubafood/$media_file" \
+              -o "public/media/cubafood/$media_file" \
+              || rm -f "public/media/cubafood/$media_file"
+          done
+
+          if verify_media 2>/dev/null; then
+            echo "All ten media loaded from the public site and verified."
+          else
+            echo "Public media incomplete or altered; copying from the active MochaHost release."
+            rm -f public/media/cubafood/field-*
+            copied=0
+            for attempt in 1 2 3; do
+              if timeout 300 scp -4 -q -P "$CUBAFOOD_PORT" \
+                "$CUBAFOOD_USER@$CUBAFOOD_HOST:$CUBAFOOD_APP_ROOT/current/public/media/cubafood/field-*" \
+                public/media/cubafood/; then
+                copied=1
+                break
+              fi
+              sleep $((attempt * 5))
+            done
+            test "$copied" = "1" || {
+              echo "::error::Could not copy media from the active MochaHost release."
+              exit 1
+            }
+            verify_media || {
+              echo "::error::Media copied from MochaHost do not match deploy/cubafood-media.sha256."
+              exit 1
+            }
+            echo "All ten media copied from the active MochaHost release and verified."
+          fi
+
+          du -sh public/media/cubafood
+
+      # Build regenerates the TanStack route tree before TypeScript checks.
+      - name: Build Node.js Nitro release
+        env:
+          CUBAFOOD_MEDIA_DIR: public/media/cubafood
+        run: bash scripts/build-field-release.sh
+
+      - name: Verify built release identity before any SSH or activation
+        shell: bash
+        run: |
+          set -euo pipefail
+          PORT=18765 HOST=127.0.0.1 node .output/server/index.mjs > /tmp/cubafood-release-preflight.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; rm -f /tmp/cubafood-release-preflight.log /tmp/cubafood-release-health.json' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 5 http://127.0.0.1:18765/healthz -o /tmp/cubafood-release-health.json
+          node scripts/verify-release-health.mjs /tmp/cubafood-release-health.json "$RELEASE_SHA"
+
+      - name: TypeScript check
+        run: bunx tsc --noEmit
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Verify language preferences under blocked storage
+        run: bun test scripts/i18n-preferences.test.mjs
+
+      - name: Verify published sitemap source
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun run sitemap:check
+          test -s public/robots.txt
+          grep -Fq 'Sitemap: https://cubafood.ca/sitemap.xml' public/robots.txt
+
+      - name: Verify release artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f .output/server/index.mjs
+          test -d .output/public
+          # Every authentic asset has already been downloaded and checked
+          # before Nitro build. Verify all ten in the final archive instead of
+          # opening a redundant remote SSH session vulnerable to Broken pipe.
+          for media in \
+            field-1.mp4 field-1-poster.jpg \
+            field-2.mp4 field-2-poster.jpg \
+            field-3.mp4 field-3-poster.jpg \
+            field-4.mp4 field-4-poster.jpg \
+            field-5.mp4 field-5-poster.jpg
+          do
+            test -s ".output/public/media/cubafood/$media" || {
+              echo "::error::Release artifact missing media: $media"
+              exit 1
+            }
+          done
+
+          (cd .output/public/media/cubafood &&
+            sha256sum --check --quiet --strict "$GITHUB_WORKSPACE/deploy/cubafood-media.sha256") || {
+            echo "::error::Release artifact media do not match deploy/cubafood-media.sha256"
+            exit 1
+          }
+
+          printf '%s\n' "$RELEASE_SHA" > .output/RELEASE_SHA
+
+          echo "Release artifact verified."
+          ls -lh .output/server/index.mjs
+          du -sh .output
+
       - name: Verify SSH access
         shell: bash
         run: |
@@ -285,7 +298,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          RELEASE_ID="${RELEASE_SHA}-${GITHUB_RUN_ID}"
+          # Re-running a workflow must never replace the directory of an active build.
+          RELEASE_ID="${RELEASE_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 
           echo "RELEASE_ID=$RELEASE_ID" >> "$GITHUB_ENV"
 
@@ -414,24 +428,40 @@ jobs:
 
           cat > /tmp/cubafood-activate.sh <<'REMOTE'
           set -euo pipefail
+          [[ "$RELEASE_ID" =~ ^[a-f0-9]{40}-[0-9]+-[0-9]+$ && "${RELEASE_ID%%-*}" == "$RELEASE_SHA" ]]
+          APP_ROOT="$(readlink -e "$APP_ROOT")"
+          [[ -d "$APP_ROOT/releases" && ! -L "$APP_ROOT/releases" ]]
+          mkdir "$APP_ROOT/.manual-release.lock"
+          trap 'rmdir "$APP_ROOT/.manual-release.lock"' EXIT
 
           RELEASE_DIR="$APP_ROOT/releases/$RELEASE_ID"
-          STAGING_DIR="$APP_ROOT/releases/.staging-$RELEASE_ID"
           ARCHIVE="$APP_ROOT/incoming/cubafood-$RELEASE_ID.tar.gz"
 
-          echo "APP_ROOT=$APP_ROOT"
-          echo "RELEASE_ID=$RELEASE_ID"
-          echo "RELEASE_DIR=$RELEASE_DIR"
+          # Pin the actual predecessor for this attempt. A stale "previous" link
+          # must never determine which release gets restored.
+          OLD_RELEASE=""
+          if [ -L "$APP_ROOT/current" ]; then
+            OLD_RELEASE="$(readlink -e "$APP_ROOT/current")"
+            test "$(dirname "$OLD_RELEASE")" = "$APP_ROOT/releases"
+            OLD_ID="${OLD_RELEASE##*/}"
+            [[ "$OLD_ID" =~ ^[a-f0-9]{40}(-[0-9]+){0,2}$ ]]
+            test -s "$OLD_RELEASE/server/index.mjs"
+            test "$(cat "$OLD_RELEASE/RELEASE_SHA")" = "${OLD_ID%%-*}"
+          elif [ -e "$APP_ROOT/current" ]; then
+            echo "Refusing to replace a non-symlink current." >&2
+            exit 1
+          fi
 
-          if [ -f "$ARCHIVE" ]; then
+          test ! -L "$RELEASE_DIR"
+          if [ ! -e "$RELEASE_DIR" ]; then
+            test -s "$ARCHIVE"
             echo "Archive found. Extracting release..."
-
-            rm -rf "$STAGING_DIR"
-            mkdir -p "$STAGING_DIR"
+            STAGING_DIR="$(mktemp -d "$APP_ROOT/releases/.staging-$RELEASE_ID.XXXXXXXX")"
+            trap 'rm -rf -- "$STAGING_DIR"; rmdir "$APP_ROOT/.manual-release.lock"' EXIT
 
             tar -xzf "$ARCHIVE" -C "$STAGING_DIR"
 
-            test -f "$STAGING_DIR/server/index.mjs"
+            test -s "$STAGING_DIR/server/index.mjs"
             test -d "$STAGING_DIR/public"
             test -f "$STAGING_DIR/RELEASE_SHA"
 
@@ -487,41 +517,25 @@ jobs:
               test -s "$NEW_MEDIA_ROOT/$media_file"
             done
 
-            rm -rf "$RELEASE_DIR"
-            mv "$STAGING_DIR" "$RELEASE_DIR"
-
-            rm -f "$ARCHIVE"
-          else
-            echo "Archive no longer present."
-            echo "Checking whether this release was already extracted by an earlier SSH attempt..."
-
-            test -f "$RELEASE_DIR/server/index.mjs"
-            test -d "$RELEASE_DIR/public"
-            test -f "$RELEASE_DIR/RELEASE_SHA"
-
-            ACTIVE_SHA="$(cat "$RELEASE_DIR/RELEASE_SHA")"
-            test "$ACTIVE_SHA" = "$RELEASE_SHA"
+            test ! -L "$STAGING_DIR/.rollback-target"
+            printf '%s\n' "$OLD_RELEASE" > "$STAGING_DIR/.rollback-target"
+            mv -T "$STAGING_DIR" "$RELEASE_DIR"
           fi
 
-          echo "Release files verified."
-
-          if [ -L "$APP_ROOT/current" ]; then
-            OLD_RELEASE="$(readlink -f "$APP_ROOT/current" || true)"
-
-            if [ -n "$OLD_RELEASE" ] &&
-               [ -d "$OLD_RELEASE" ] &&
-               [ "$OLD_RELEASE" != "$RELEASE_DIR" ]; then
-
-              echo "Saving previous release:"
-              echo "$OLD_RELEASE"
-
-              ln -sfn "$OLD_RELEASE" "$APP_ROOT/previous"
+          # A lost SSH response may leave a fully extracted or active release.
+          # Reuse it without deleting it or overwriting its original predecessor.
+          test -s "$RELEASE_DIR/server/index.mjs"
+          test -d "$RELEASE_DIR/public"
+          test "$(cat "$RELEASE_DIR/RELEASE_SHA")" = "$RELEASE_SHA"
+          if [ "$OLD_RELEASE" != "$RELEASE_DIR" ]; then
+            test "$(cat "$RELEASE_DIR/.rollback-target")" = "$OLD_RELEASE"
+            if [ -n "$OLD_RELEASE" ]; then
+              ln -sfnT "$OLD_RELEASE" "$APP_ROOT/previous"
             fi
+            ln -sfnT "$RELEASE_DIR" "$APP_ROOT/current.new"
+            mv -Tf "$APP_ROOT/current.new" "$APP_ROOT/current"
           fi
-
-          rm -f "$APP_ROOT/current.new"
-          ln -s "$RELEASE_DIR" "$APP_ROOT/current.new"
-          mv -Tf "$APP_ROOT/current.new" "$APP_ROOT/current"
+          rm -f -- "$ARCHIVE"
 
           CURRENT_TARGET="$(readlink -f "$APP_ROOT/current")"
 
@@ -664,125 +678,53 @@ jobs:
           set -euo pipefail
           node scripts/smoke-public-site.mjs "$CUBAFOOD_PRODUCTION_URL"
 
-      - name: Verify production media
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          MEDIA_URL="$CUBAFOOD_PRODUCTION_URL/media/cubafood/field-1-poster.jpg"
-
-          echo "Checking production media..."
-
-          curl \
-            --fail \
-            --silent \
-            --show-error \
-            --location \
-            --retry 5 \
-            --retry-delay 3 \
-            --connect-timeout 15 \
-            --max-time 30 \
-            -o /dev/null \
-            "$MEDIA_URL"
-
-          echo "Production media passed."
+      - name: Verify all ten public field media against the pinned manifest
+        run: node scripts/verify-field-media.mjs --public
 
       - name: Roll back failed activation
+        id: rollback
         if: ${{ failure() && env.ACTIVATION_ATTEMPTED == 'true' }}
-        continue-on-error: true
         shell: bash
         run: |
-          set -uo pipefail
-
-          echo "A deployment failure occurred after activation began."
-          echo "Attempting automatic rollback."
-
-          cat > /tmp/cubafood-rollback.sh <<'REMOTE'
           set -euo pipefail
-
-          if [ -L "$APP_ROOT/previous" ]; then
-            PREVIOUS_RELEASE="$(readlink -f "$APP_ROOT/previous")"
-
-            test -n "$PREVIOUS_RELEASE"
-            test -d "$PREVIOUS_RELEASE"
-            test -f "$PREVIOUS_RELEASE/server/index.mjs"
-
-            echo "Previous release:"
-            echo "$PREVIOUS_RELEASE"
-
-            rm -f "$APP_ROOT/current.new"
-            ln -s "$PREVIOUS_RELEASE" "$APP_ROOT/current.new"
-            mv -Tf "$APP_ROOT/current.new" "$APP_ROOT/current"
-
-            ROLLED_BACK_TARGET="$(readlink -f "$APP_ROOT/current")"
-            test "$ROLLED_BACK_TARGET" = "$PREVIOUS_RELEASE"
-
-            mkdir -p "$APP_ROOT/tmp"
-            touch "$APP_ROOT/tmp/restart.txt"
-
-            echo "Rolled back to:"
-            echo "$PREVIOUS_RELEASE"
-          else
-            echo "No previous release exists."
-            echo "This may be the first CUBAFOOD deployment."
-          fi
-          REMOTE
-
-          rolled_back=0
-
           for attempt in 1 2 3 4 5; do
-            echo "Rollback SSH attempt $attempt of 5..."
-
-            if timeout 300 ssh -4 \
-              -p "$CUBAFOOD_PORT" \
+            if sha="$(timeout 300 ssh -4 -p "$CUBAFOOD_PORT" \
               "$CUBAFOOD_USER@$CUBAFOOD_HOST" \
-              "APP_ROOT='$CUBAFOOD_APP_ROOT' bash -s" \
-              < /tmp/cubafood-rollback.sh; then
-
-              rolled_back=1
-              break
+              "APP_ROOT='$CUBAFOOD_APP_ROOT' RELEASE_ID='$RELEASE_ID' bash -s" \
+              < deploy/mochahost/automatic-rollback.sh)"; then
+              [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
+              echo "sha=$sha" >> "$GITHUB_OUTPUT"
+              exit 0
+            else
+              status=$?
             fi
-
-            echo "Rollback connection attempt $attempt failed."
-
-            if [ "$attempt" -lt 5 ]; then
-              sleep $((attempt * 8))
-            fi
+            # Retry only a timeout or lost SSH connection, never a refused switch.
+            [[ "$status" == 124 || "$status" == 255 ]] || break
+            if [ "$attempt" -lt 5 ]; then sleep $((attempt * 8)); fi
           done
-
-          if [ "$rolled_back" != "1" ]; then
-            echo "::warning::Automatic rollback could not connect to MochaHost after 5 attempts."
-            echo "::warning::Check /home/bolonca/cubafood_node/current manually."
-          else
-            echo "Rollback command completed."
-          fi
-
-          exit 0
+          echo "::error::Rollback unconfirmed. Inspect the active release before retrying."
+          exit 1
 
       - name: Verify rollback health
-        if: ${{ failure() && env.ACTIVATION_ATTEMPTED == 'true' }}
-        continue-on-error: true
+        if: ${{ failure() && steps.rollback.outputs.sha != '' }}
         shell: bash
+        env:
+          EXPECTED_PREVIOUS_SHA: ${{ steps.rollback.outputs.sha }}
         run: |
-          echo "Waiting briefly for Passenger after rollback..."
-          sleep 8
-
-          if curl \
-            --fail \
-            --silent \
-            --show-error \
-            --location \
-            --retry 5 \
-            --retry-delay 5 \
-            --connect-timeout 15 \
-            --max-time 30 \
-            "$CUBAFOOD_PRODUCTION_URL/healthz"; then
-
-            echo
-            echo "Previous production release is responding after rollback."
-          else
-            echo "::warning::Could not verify production health after rollback."
-          fi
+          set -euo pipefail
+          response="$(mktemp)"
+          trap 'rm -f "$response"' EXIT
+          for attempt in 1 2 3 4 5; do
+            sleep 5
+            if curl --fail --silent --show-error --connect-timeout 15 --max-time 30 \
+              "$CUBAFOOD_PRODUCTION_URL/healthz" -o "$response" &&
+              node scripts/verify-release-health.mjs "$response" "$EXPECTED_PREVIOUS_SHA"; then
+              echo "Previous release verified on the public domain."
+              exit 0
+            fi
+          done
+          echo "::error::The public site did not confirm the previous SHA after rollback."
+          exit 1
 
       - name: Keep five releases
         if: success()
@@ -794,6 +736,8 @@ jobs:
           cat > /tmp/cubafood-cleanup.sh <<'REMOTE'
           set -euo pipefail
 
+          mkdir "$APP_ROOT/.manual-release.lock"
+          trap 'rmdir "$APP_ROOT/.manual-release.lock"' EXIT
           cd "$APP_ROOT/releases"
 
           CURRENT=""
