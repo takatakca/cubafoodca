@@ -13,7 +13,7 @@ async function check(path, expected) {
   });
   assert.equal(response.status, expected ? 200 : 404, path);
   const html = await response.text();
-  const mains = [...html.matchAll(/<main\\b[^>]*>/gi)];
+  const mains = [...html.matchAll(/<main\b[^>]*>/gi)];
   assert.equal(mains.length, 1, "Main landmark count at " + path);
   const links = [...html.matchAll(/<link\b[^>]*>/gi)]
     .map(([tag]) => tag)
