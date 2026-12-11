@@ -1,8 +1,8 @@
 name: Deploy CUBAFOOD to MochaHost
 
+# The verified public origin is currently Coolify/Contabo. Keep this
+# secondary MochaHost path manual-only until an explicit owner cutover decision.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
