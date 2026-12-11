@@ -1,3 +1,23 @@
+## 11 décembre 2026, 00 h 21 HNE — reprise de preuve LIVE sans action production
+
+### Avant le contrôle
+
+Relu dans GitHub : AGENTS.md, WORKLOG.md, PROJECT_STATUS.md, TASK_QUEUE.md, la présente relève, docs/DEPLOYMENT.md et docs/DECISION_HEBERGEUR.md. Relu dans Drive : « CUBAFOOD — Suivi de finalisation et blocages — 2026-12-08 » et « CUBAFOOD — Origine publique et médias (preuves) — 2026-12-10 ». Dernier état documenté : quatre validations code/CI du commit documentaire `c843cc9bb87d60b178b9891cef11582f968b1fe4` toutes SUCCESS (CI 48686135554, sitemap 48686135540, lockfile PR 48686135531, lockfile push 48686129881), public 48686129841 à 20 h 00 HNE : 1/4 job SUCCESS, santé release_sha null apex/www, 29 pages GET mais 28 canoniques + balises main défaillantes, médias 0/10.
+
+### Contrôle d'exploitation non destructif, préparé pour le propriétaire
+
+**Seule origine actuellement documentée** : Contabo/Coolify `209.145.49.63`, application `azuneijc8tgcpodlva3ps0vd` (« CUBAFOOD »). Cette indication des journaux ne démontre pas à elle seule l'accès à la console. L'origine secondaire MochaHost n'est pas une cible de bascule DNS approuvée. Sans capture/configuration Coolify confirmée par Matt : **STOP** avant fusion, build public, changement de branche, relance de service, restauration d'originaux, DNS ou déploiement. Ne jamais tenter de reset.
+
+Demander à Matt : (1) capturer sans secrets le dépôt, la branche `main`, le build actuel, la provenance de SHA et un rollback accessible sur l'application Coolify correcte ; (2) confirmer un chemin autorisé vers les dix binaires authentiques correspondant à `deploy/cubafood-media.sha256` et leur disponibilité pour le builder/volume Contabo ; (3) donner une **autorisation expresse de fusion + déploiement pour PR #19 seule**. PR #17 reste distincte, non déployable avant staging PostgreSQL/SMTP réel, cadre FR/EN/ES approuvé, anti-abus trusted-edge, API TAKATAK #161 et contrôles de droits. Les issues #14/#161 closes administrativement ne prouvent pas leur conformité.
+
+**Plan d'acceptation après une publication *autorisée*, non exécuté :** conserver l'identifiant de commit/rollback, exiger `/healthz.release_sha` strictement égal au SHA effectivement construit sur apex et www ; exiger 29 URLs canoniques uniques conformes et un seul `main` par page ; exiger 10/10 médias HTTP 200, MIME attendu et SHA-256 identique au manifeste ; lire les quatre jobs indépendants `public-health`, `public-pages`, `public-media`, `public-source` tous SUCCESS. Un HTTP 200 seul, un SHA de source supposé ou une CI verte sur PR ne suffit pas.
+
+### Séparation des workflows
+
+`.github/workflows/public-live-proof.yml` sur cette branche se déclenche au push et ne contient que les quatre jobs GET/fingerprint publics avec `permissions: contents: read`. `.github/workflows/deploy-mochahost.yml` sur cette branche est déclenché par push **main** ou déclenchement manuel : une modification de **cette branche brouillon seulement** n'autorise ni ne lance son déploiement. Toute nouvelle preuve doit dater chaque job, et ne pas présenter un run antérieur comme une mesure fraîche.
+
+**Travail de cette passe :** mise à jour documentaire seulement, pour déclencher automatiquement une nouvelle preuve publique quatre-jobs en lecture seule sur la branche PR #17. Consigner le SHA et les conclusions finales après exécution dans la discussion GitHub de PR #17 et les deux documents Drive. Aucune modification du code applicatif, de main, de l'infrastructure, des secrets, des données, des formulaires, ou d'un service. Aucun achat, paiement, reset, courriel ni envoi externe. Statut global : NON TERMINÉ tant que les contrôles LIVE et les autres portes restent ouverts.
+
 ## 10 décembre 2026 — Reprise complémentaire écran 10, preuve publique 19 h 49 HNE — AUDIT FINI / LIVE BLOQUÉ
 
 Notes sources relues : AGENTS, WORKLOG, AGENT_HANDOFF, PROJECT_STATUS, TASK_QUEUE, PR #17/#18/#19 et deux journaux CUBAFOOD dans Drive. Première tête du code PR17 vérifiée : `96b8010597562e78e5baf0ef414349b0927dfc37`, CI `48684864610`, sitemap `48684864648`, lockfile PR `48684864481`, lockfile push `48684858718` : tous SUCCESS. Les commits documentaires postérieurs doivent passer leur propre CI ; ne pas leur attribuer ces résultats.
