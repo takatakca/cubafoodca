@@ -42,7 +42,7 @@ function Home() {
   const latest = JOURNAL_POSTS[0];
 
   return (
-    <>
+    <main>
       {/* CHAPTER 01 — HERO */}
       <section className="relative min-h-[92svh] overflow-hidden bg-charcoal text-cream">
         <div className="absolute inset-0">
@@ -526,6 +526,6 @@ function Home() {
           </div>
         </div>
       </section>
-    </>
+    </main>
   );
 }
