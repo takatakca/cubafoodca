@@ -1,5 +1,16 @@
 # CUBAFOOD.CA — Agent handoff
 
+## 2026-12-10 19:3x EST — rotation screen 8, second pass
+
+- PR #19 head après correctifs: `ff830e9d7980062ba3debc731294011b582dffd8`; base `main` `028cdce1a4874e24e93baca764ba188f346e3435`; compare GitHub = 24 commits ahead, 0 behind.
+- CI précédent `48676653441`: le build production réussissait; l'échec venait du helper canonical de test avec deux regex literals sur-échappées (`\\b`, `\\s`) qui produisaient 5 échecs en cascade. Corrigé sans modifier le contrat public.
+- Release identity portée depuis la PR #17 verte: validation fail-closed des provider SHAs, `SOURCE_COMMIT`, concordance avec checkout Git propre, fallback checkout exact, SHA tout-zéro/malformé refusé.
+- `/healthz` lit maintenant `import.meta.env.VITE_CUBAFOOD_RELEASE_SHA` via accès statique Vite; `src/release-env.d.ts` ajouté.
+- Origine publique identifiée sans Drive/Chrome: projet Coolify `CUBAFOOD`, UUID `azuneijc8tgcpodlva3ps0vd`, VPS `209.145.49.63`, repo `takatakca/cubafoodca`, branche `main`.
+- Dernier gate public connu avant déploiement, run `48676644871`: `public-source` SUCCESS; `public-health`, `public-pages`, `public-media` FAILED. Le public sert donc le bon code source de main mais pas encore l'identité/canonicals/médias du hotfix.
+- Aucun merge, déploiement, DNS, Coolify mutation, SQL, SMTP réel, secret, achat/paiement ou Drive/Chrome utilisé.
+
+
 ## 2026-12-10 17 h 46 HNE — Contrôle des fichiers publics, PR #19
 
 - [4b1db3c2](https://github.com/takatakca/cubafoodca/commit/4b1db3c23205adeec5d93323bf779be165e2953f) compare les octets, refuse les listes vides, les redirections et les types inattendus. Le contrôle des médias exige cinq vidéos et cinq affiches distinctes, leurs types et leurs empreintes SHA-256. L’archive de secours vérifie également ses dix fichiers avant et après compilation.
