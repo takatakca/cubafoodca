@@ -1,3 +1,15 @@
+## 10 décembre 2026 — Reprise complémentaire écran 10, preuve publique 19 h 49 HNE — AUDIT FINI / LIVE BLOQUÉ
+
+Notes sources relues : AGENTS, WORKLOG, AGENT_HANDOFF, PROJECT_STATUS, TASK_QUEUE, PR #17/#18/#19 et deux journaux CUBAFOOD dans Drive. Première tête du code PR17 vérifiée : `96b8010597562e78e5baf0ef414349b0927dfc37`, CI `48684864610`, sitemap `48684864648`, lockfile PR `48684864481`, lockfile push `48684858718` : tous SUCCESS. Les commits documentaires postérieurs doivent passer leur propre CI ; ne pas leur attribuer ces résultats.
+
+Preuve GitHub Actions **lue directement** : `48684858794` (jobs 00:49 UTC 11 déc.) : `public-source` SUCCESS, clients publics source de main `028cdce1a4874e24e93baca764ba188f346e3435` ; `public-health` FAILURE, apex et www HTTP 200 mais `release_sha: null` ; `public-pages` FAILURE, 29 pages et 3 formulaires GET OK, article inexistant 404, 1 258 liens internes, 28 pages sans canonical correct et avec plus d'un `main` ; `public-media` FAILURE, 0/10 originaux en 404. Aucun POST ni formulaire public soumis. Accès web direct et contexte navigateur non disponibles dans cette reprise ; ce sont les logs CI réels, pas une inspection directe ajoutée.
+
+PR19 `da584fb1` (brouillon distinct de PR17) a CI `48683374838` et sitemap `48683374784` SUCCESS ; son workflow `deploy-mochahost.yml` est `workflow_dispatch` seulement. Public Contabo/Coolify vps2 `209.145.49.63`, application `azuneijc8tgcpodlva3ps0vd`. Les dix originaux sont attestés par SHA-256 sur MochaHost ; l'artéfact `cubafood-media-manifest` du run `48657703659` ne contient que le manifeste 815 octets, pas les dix binaires : pas de restauration possible depuis ce ZIP seul. Garder Contabo, pas de bascule DNS.
+
+**Ordre de déblocage propriétaire, non exécuté** : (1) vérifier l'app Coolify réelle, la branche main et un rollback testable ; (2) monter les 10 originaux hashés dans le build/volume public et fournir le SHA source de compilation si requis ; (3) autoriser expressément la fusion et le déploiement de **PR19 uniquement** ; (4) exiger 4/4 jobs publics SUCCESS, release_sha exact, 29 canonicals, 10/10 médias MIME+SHA ; (5) séparément maintenir PR17 brouillon jusqu'aux tests réels sur PostgreSQL/SMTP staging isolé, politique/consentements FR/EN/ES approuvés, protection anti-abus trusted-edge et contrat TAKATAK #161. Issues #14/#161 administrativement fermées ne prouvent ni sécurité ni intégration. Prévoir la réconciliation des fichiers communs à PR19/PR17 après le hotfix.
+
+Aucun déploiement, fusion, paiement, achat, email, SQL, envoi SMTP ou modification des secrets/infrastructure. Courriel « TERMINÉ — Cuba Food » **NON ENVOYÉ** car produit non certifié 100 %.
+
 # CUBAFOOD.CA — Agent handoff
 
 ## 10 décembre 2026, reprise écran 10, vers 19 h 55 HNE — Correctif récupéré, LIVE non certifié
