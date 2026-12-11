@@ -1,5 +1,6 @@
 # Work log
 
+2026-12-10 | ChatGPT/Taktak | PR #19 second pass | fixed over-escaped canonical test; ported fail-closed SOURCE_COMMIT/checkout release identity + static healthz env; Coolify app UUID azuneijc8tgcpodlva3ps0vd identified; awaiting same-head CI | no merge/deploy/DNS/DB/SMTP/payment
 - 2026-12-10 | ChatGPT | claude/sweet-brown-u1intp → PR #19 | blocked: public media and release identity | 4b1db3c2 exact bytes + ten media checks, CI and sitemap passed, public run 48664941873 confirms ten 404s | verify approved origin, media and exact build SHA
 - 2026-12-10 | Claude | claude/sweet-brown-u1intp | blocked: owner picks public origin | Proved cubafood.ca serves main source built without VITE_CUBAFOOD_RELEASE_SHA; 10 media intact on MochaHost (SHA-256 manifest); deploy media step no longer depends on public site; fingerprint script + tests | owner: set release SHA + media on Contabo, or restart MochaHost Node/TLS then DNS; see docs/LIVE_ORIGIN_EVIDENCE_20261210.md
 
