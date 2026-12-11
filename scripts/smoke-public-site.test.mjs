@@ -8,7 +8,7 @@ const xml = (items) =>
   '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
   items.map((item) => `<url><loc>${home}${item}</loc></url>`).join("") + "</urlset>";
 const fixtureXml = xml(paths);
-const page = (pathname = "/") => '<!doctype html><html lang="fr"><head><title>CUBAFOOD.CA</title><link rel="canonical" href="' + home + pathname + '"></head><body><form><input required></form><a href="/cuba">Cuba</a><a href="/canada">Canada</a></body></html>';
+const page = (pathname = "/") => '<!doctype html><html lang="fr"><head><title>CUBAFOOD.CA</title><link rel="canonical" href="' + home + pathname + '"></head><body><main><form><input required></form><a href="/cuba">Cuba</a><a href="/canada">Canada</a></main></body></html>';
 const fakeFetch = (overrides = {}) => async (url) => {
   const pathname = new URL(url).pathname;
   if (pathname in overrides) return overrides[pathname];
@@ -40,6 +40,17 @@ test("detects soft 404 for unpublished content", async () => {
     ...opts,
     fetchImpl: fakeFetch({ "/journal/cubafood-nonexistent-article-smoke-check": new Response(page("/journal/cubafood-nonexistent-article-smoke-check"), { status: 200 }) }),
   }), /404/i);
+});
+test("rejects duplicate main landmarks", async () => {
+  await assert.rejects(checkPublishedSite({
+    ...opts,
+    fetchImpl: fakeFetch({
+      "/cuba": new Response(
+        page("/cuba").replace("<main>", "<main><main>").replace("</main></body>", "</main></main></body>"),
+        { status: 200, headers: { "content-type": "text/html" } },
+      ),
+    }),
+  }), /exactly one main landmark/i);
 });
 test("detects a missing required registration field", async () => {
   await assert.rejects(checkPublishedSite({
