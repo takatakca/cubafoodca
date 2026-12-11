@@ -135,3 +135,10 @@ Public proof [48813976556](https://github.com/takatakca/cubafoodca/actions/runs/
 PR #17 remains draft and its separate activation gates remain unresolved. There are no recorded reviews on PR #17–#19 and no matching recent Gmail approval thread. Keep `INTAKE_SERVER_ENABLED=false`. Drive remains disabled by administrator and was not updated.
 
 Do not retry public proof again until the owner/operator changes the deployed origin/build/media state. Before any release: verify Coolify app `azuneijc8tgcpodlva3ps0vd` / `209.145.49.63` repo, branch, current SHA, build source, webhook and tested rollback; restore ten manifest media files; reconcile Coolify and MochaHost triggers; explicitly authorize PR #19 only; then require all four public evidence jobs green.
+
+
+## 2026-12-11 13:02 EST — latest recheck
+
+PR #17 remains unapproved and independently blocked; no recent authorization thread was found. Keep INTAKE_SERVER_ENABLED=false. Do not run production DB/RLS, SMTP, real intake, or worker scheduling. Public release remains blocked by the failed attempt 3 evidence (run 48813976556): HTTP 200 /healthz with release_sha null, zero canonical links, and 0/10 valid media URLs. The docs branch prior head f2f6c13 passed its CI/Sitemap checks. Google Drive is still disabled by administrator and was not updated.
+
+Owner/operator must first inspect Coolify app azuneijc8tgcpodlva3ps0vd at 209.145.49.63, verify repository/main/deployed SHA/webhook/build source/tested rollback, restore all ten media manifest objects and reconcile the Coolify/MochaHost deployment triggers; then explicitly authorize PR #19 only. Following the authorized release, all four public proof jobs must pass before LIVE certification.

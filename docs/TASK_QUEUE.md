@@ -186,3 +186,18 @@ Latest evidence: PR #19 public run [48813976556](https://github.com/takatakca/cu
 | P1 | UNAVAILABLE — Google Drive | `DISABLED_BY_ADMIN`, `NOT_AVAILABLE`, not installed. No Drive sync was possible. |
 
 Docs branch PR #16 current head before this note `8343a2f6a1d171411c2f70583d5c2996e7ae4c33` had exact-head CI [48836050447](https://github.com/takatakca/cubafoodca/actions/runs/48836050447) and sitemap [48836050565](https://github.com/takatakca/cubafoodca/actions/runs/48836050565) SUCCESS; next docs commit must receive its own checks.
+
+
+## 2026-12-11 13:02 EST — latest verified state
+
+| Priority | Status | Exact next action / acceptance |
+|---|---|---|
+| P0 | FAILED — current public proof unchanged | Latest [public proof #48813976556, attempt 3](https://github.com/takatakca/cubafoodca/actions/runs/48813976556): source fingerprint passes client bundle only; /healthz HTTP 200 but release_sha null; canonical expected one but found zero; all ten pinned poster/video media fail HTTP/MIME (0/10). Do not repeat this test without a production change. |
+| P0 | BLOCKED — owner/operator Coolify access | Inspect CUBAFOOD app azuneijc8tgcpodlva3ps0vd at 209.145.49.63; verify repo/branch/live SHA/build context/webhook/rollback. GitHub cannot inspect the Coolify control plane. |
+| P0 | BLOCKED — exact SHA + asset restoration | Inject exact deployed commit SHA at build time and restore all ten manifest assets into build/served path; validate exact public health identity and 10/10 media MIME+SHA256. |
+| P0 | BLOCKED — single deployment path + authorization | Reconcile main push+manual MochaHost workflow with PR19 manual-only candidate and actual Coolify trigger; record rollback and explicitly authorize PR19 only before merge/deploy. |
+| P0 | BLOCKED — independent PR #17 activation | Legal/privacy, trusted-edge, isolated staging PostgreSQL/RLS/migrations, SMTP mailbox acceptance, worker scheduler/ops, TAKATAK #161 contract. Keep INTAKE_SERVER_ENABLED=false. |
+| P1 | OBSERVED — main branch protection | GitHub API reports protected=false and no required contexts; owner/admin to decide whether to enforce branch protection. No setting changed. |
+| P1 | UNAVAILABLE — Drive | Google Drive connector DISABLED_BY_ADMIN / NOT_AVAILABLE / not installed; no sync is claimed. |
+
+Docs PR #16 head before this checkpoint f2f6c132f9256dd1d65d80b3c766226ad5d9dcb8 passed CI [48840212613](https://github.com/takatakca/cubafoodca/actions/runs/48840212613) and Sitemap [48840213109](https://github.com/takatakca/cubafoodca/actions/runs/48840213109); the new documentation commit requires its own exact-head runs.
