@@ -77,38 +77,58 @@ export async function checkPublishedSite({
   assert.ok(servedUrls.length >= minPages, "Unexpectedly small sitemap");
 
   const formSet = new Set(formRoutes);
-  const pages = [];
-  // Limit parallelism on the shared hosting account; no POST/INSERT is issued.
+  const visitedPaths = [];
+  const failures = [];
+  // Audit *all* pages even when one fails: a single bad landmark must not hide
+  // unrelated canonical, form or content errors. Never issue POST/INSERT.
+  // Keep concurrency at three for the shared origin.
   for (let i = 0; i < servedUrls.length; i += 3) {
     const group = servedUrls.slice(i, i + 3);
     const results = await Promise.all(group.map(async (url) => {
       const path = new URL(url).pathname;
-      const res = await request(path);
-      assert.equal(res.status, 200, `Public page ${path} returned ${res.status}`);
-      assert.match(res.headers.get("content-type") ?? "", /text\/html/i, `Expected HTML at ${path}`);
-      const html = await res.text();
-      assert.match(html, /<html\b/i, `Missing document shell at ${path}`);
-      assert.match(html, /<title\b/i, `Missing page title at ${path}`);
-      assert.equal((html.match(/<main\b/gi) ?? []).length, 1, `Expected exactly one main landmark at ${path}`);
-      assert.equal(canonicalHref(html, origin), url, `Canonical mismatch at ${path}`);
-      if (formSet.has(path)) {
-        assert.match(html, /<form(?:\s|>)/i, `Missing SSR form at ${path}`);
-        assert.match(html, /\brequired(?:=|\s|>)/i, `No required field at ${path}`);
-      }
-      if (path === VOLUNTEER_INFO_ROUTE) {
-        // This editorial orientation page routes visitors to Cuba/Canada;
-        // it has no dedicated form pending approved intake safeguards.
-        assert.ok(html.includes("/cuba") && html.includes("/canada"), "Volunteer orientation must link to Cuba and Canada");
-      }
-      return path;
-    }));
-    pages.push(...results);
-  }
-  for (const path of formSet) assert.ok(pages.includes(path), `Form route absent from sitemap: ${path}`);
+      const problems = [];
+      try {
+        const res = await request(path);
+        assert.equal(res.status, 200, `Public page ${path} returned ${res.status}`);
+        assert.match(res.headers.get("content-type") ?? "", /text\/html/i, `Expected HTML at ${path}`);
+        const html = await res.text();
+        assert.match(html, /<html\b/i, `Missing document shell at ${path}`);
+        assert.match(html, /<title\b/i, `Missing page title at ${path}`);
 
+        const mainCount = (html.match(/<main\b/gi) ?? []).length;
+        if (mainCount !== 1) problems.push(`Expected exactly one main landmark at ${path} (found ${mainCount})`);
+        try {
+          assert.equal(canonicalHref(html, origin), url, `Canonical mismatch at ${path}`);
+        } catch (error) {
+          problems.push(`Canonical at ${path}: ${error instanceof Error ? error.message : String(error)}`);
+        }
+        if (formSet.has(path)) {
+          assert.match(html, /<form(?:\s|>)/i, `Missing SSR form at ${path}`);
+          assert.match(html, /\brequired(?:=|\s|>)/i, `No required field at ${path}`);
+        }
+        if (path === VOLUNTEER_INFO_ROUTE) {
+          assert.ok(html.includes("/cuba") && html.includes("/canada"), "Volunteer orientation must link to Cuba and Canada");
+        }
+      } catch (error) {
+        problems.push(error instanceof Error ? error.message : String(error));
+      }
+      return { path, problems };
+    }));
+    for (const result of results) {
+      visitedPaths.push(result.path);
+      failures.push(...result.problems);
+    }
+  }
+  for (const path of formSet) {
+    if (!visitedPaths.includes(path)) failures.push(`Form route absent from sitemap: ${path}`);
+  }
   const unpublished = await request(unpublishedPath);
-  assert.equal(unpublished.status, 404, "Unknown journal entry must return actual HTTP 404");
-  return { verifiedPages: pages.length, forms: [...formSet], unpublishedStatus: unpublished.status };
+  if (unpublished.status !== 404) failures.push("Unknown journal entry must return actual HTTP 404");
+  if (failures.length) {
+    // Nonzero exit status preserved. Summarize without suppressing the failures.
+    throw new Error(`Page compliance failures: ${failures.length} findings across ${visitedPaths.length} pages. ${failures.join("; ")}`);
+  }
+  return { verifiedPages: visitedPaths.length, forms: [...formSet], unpublishedStatus: unpublished.status };
 }
 
 async function main() {
