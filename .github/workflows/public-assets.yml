@@ -16,18 +16,29 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Require public health to identify the current main SHA
+      - name: Require both public health hosts to identify current main SHA
         shell: bash
         run: |
           set -euo pipefail
           expected="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
           [[ "$expected" =~ ^[a-f0-9]{40}$ ]]
           echo "Expected public main: $expected"
-          code="$(curl --silent --show-error --max-time 30 --output health.json --write-out '%{http_code}' https://cubafood.ca/healthz)"
-          echo "HTTP $code"
-          test "$code" = 200
-          jq '{ok,service,release_sha}' health.json
-          node scripts/verify-release-health.mjs health.json "$expected"
+          failed=0
+          for host in cubafood.ca www.cubafood.ca; do
+            echo "Checking $host"
+            file="health-${host}.json"
+            code="$(curl --silent --show-error --max-time 30 --output "$file" --write-out '%{http_code}' "https://$host/healthz")" || code=000
+            echo "HTTP $code"
+            if [[ "$code" != "200" ]]; then
+              failed=1
+              continue
+            fi
+            jq '{ok,service,release_sha}' "$file" || true
+            if ! node scripts/verify-release-health.mjs "$file" "$expected"; then
+              failed=1
+            fi
+          done
+          exit "$failed"
 
   public-pages:
     runs-on: ubuntu-latest
