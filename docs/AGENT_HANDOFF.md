@@ -1,5 +1,23 @@
 # CUBAFOOD.CA — Agent handoff
 
+## 12 décembre 2026, ~14 h 51 HNE — reprise Cuba Food, audit public exhaustif sans intervention LIVE
+
+**Mandat TAKATAK :** l'opérateur dispose de l'autorité opérationnelle rapportée par Matt. Réservés à Matt : codes de vérification, mots de passe et secrets saisis personnellement, paiements et signature. RESET INTERDIT ; aucun courriel, achat ou déconnexion. Cette délégation ne crée pas un accès Coolify/Contabo dans cette session : navigateur connecté hors contexte d'origine, aucun connecteur Coolify accessible. Ne pas inventer d'accès ou de preuve de rollback.
+
+**Références relues avant action :** AGENTS.md, la présente relève, WORKLOG.md, TASK_QUEUE.md, dossier Coolify, deux documents Google Drive CUBAFOOD. GitHub `main` = `028cdce1a4874e24e93baca764ba188f346e3435`, confirmé identique ; PR #17 reste `d80c534a30b82d0ad2ad3cf420b0a866db1ba16e` OPEN/DRAFT/non fusionnée. PR #19 candidate de code `539a3add89d7460933b0be7d0ccac74a82a63021` avant cette note (OPEN/DRAFT).
+
+**Travail autonome réellement livré sur la PR #19 :**
+- `3e036325` : `scripts/smoke-public-site.mjs` n'arrête plus l'audit à la première page non conforme. Les GET restent sans POST et limités à 3 simultanés; les anomalies de `main`, canonical, formulaires et réponse de page sont collectées sur tout le sitemap. Un défaut continue à faire échouer le job avec code non nul ; robots, sitemap et 404 sont toujours exigés.
+- `539a3add` : test de régression en données fictives, prouve la collecte de deux pages ayant chacune landmark `main` et canonical défectueux, ainsi que le parcours complet de toutes les pages et du 404.
+- Sur la tête `539a3add` : [CUBAFOOD CI `49018650142`](https://github.com/takatakca/cubafoodca/actions/runs/49018650142) **SUCCESS** ; [Sitemap `49018650094`](https://github.com/takatakca/cubafoodca/actions/runs/49018650094) **SUCCESS**. Le test « aggregates all route canonical/main failures without stopping at first page » est **PASS**. La QA SSR locale indique « canonical/main PASS: 29 pages, query variants and both 404s », ce qui ne prouve PAS la production.
+- [Preuve publique `49018646897`](https://github.com/takatakca/cubafoodca/actions/runs/49018646897), GET `2026-12-12 19:51 UTC` = ~14:51 HNE, **1/4 SUCCESS**. `public-pages` **FAIL** avec **56 findings across 29 pages** : 28 landmarks `main` dupliqués + 28 canoniques absentes, audit complet et non seulement `/agriculture`. `public-health` **FAIL** : apex et www HTTP 200, `release_sha:null` au lieu de `main` ; `public-media` **FAIL** : 0/10 MP4 et JPG valides ; `public-source` **SUCCESS frais**, 7/7 empreintes client compatibles avec `main` mais pas le serveur.
+
+**Reste réellement bloqué par accès/état technique, pas par absence de délégation :** application Coolify `azuneijc8tgcpodlva3ps0vd` : vérifier dépôt/branche, build-time source SHA, déclencheurs (MochaHost main auto encore en place), rollback réel, chemins de volumes ; transférer les 10 médias authentiques à partir de MochaHost (GitHub dispose seulement du manifeste SHA256, pas des binaires). Le tout avant une fusion susceptible de déclencher un autodeploy non récupérable. Une publication de PR #19 seule doit être contrôlée ; la PR #17 reste distincte avec gates staging réel PostgreSQL/SMTP, juridique FR/EN/ES, anti-abus trusted-edge et TAKATAK #161.
+
+**Preuve de production 100 % manquante :** /healthz SHA exact apex/www, 29 canonicals+un main, 10/10 fichiers HTTP200/MIME/SHA256 et 4/4 jobs publics frais SUCCESS après publication sûre. Aucun merge, déploiement, DNS, reset, paiement, accès secret, authentification, formulaire POST ou courriel n'a été effectué. Les documents Drive et le commentaire PR doivent pointer vers cette relève et ses liens.
+
+— Relève technique signée : ChatGPT pour TAKATAK, 2026-12-12 ~14:51 HNE ; pas la signature légale de Matt.
+
 ## 2026-12-11 15:30 UTC — Claude, branche `claude/sweet-brown-u1intp` (PR #19) — état vérifié, blocage d'accès exact
 
 Consigne du propriétaire (2026-12-11) : garder l'origine actuelle (Contabo/Coolify) ; aucun DNS, aucun changement d'hébergement, aucun achat, aucun reset, aucun courriel ; ne pas déclarer 100 % sans preuve live.
