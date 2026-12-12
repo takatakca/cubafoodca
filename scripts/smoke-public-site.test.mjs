@@ -75,3 +75,35 @@ test("canonical helper rejects missing, duplicate and foreign canonicals", () =>
   assert.throws(() => canonicalHref('<link rel="canonical" href="/"><link rel="canonical" href="/">', home), /exactly one canonical/i);
   assert.throws(() => canonicalHref('<link rel="canonical" href="https://outside.example/cuba">', home), /CUBAFOOD\.CA/i);
 });
+
+test("aggregates all route canonical/main failures without stopping at first page", async () => {
+  const defect = (path) => new Response(
+    page(path).replace("<main>", "<main><main>").replace(
+      '<link rel="canonical" href="' + home + path + '">', "",
+    ),
+    { status: 200, headers: { "content-type": "text/html" } },
+  );
+  const requests = [];
+  const read = fakeFetch({ "/cuba": defect("/cuba"), "/canada": defect("/canada") });
+  await assert.rejects(
+    checkPublishedSite({
+      ...opts,
+      fetchImpl: (url, init) => {
+        assert.equal(init.method, "GET");
+        requests.push(new URL(url).pathname);
+        return read(url, init);
+      },
+    }),
+    (error) => {
+      assert.match(error.message, /Page compliance failures: 4 findings across 5 pages/i);
+      assert.match(error.message, /Expected exactly one main landmark at \/cuba/i);
+      assert.match(error.message, /Canonical at \/cuba: Expected exactly one canonical link/i);
+      assert.match(error.message, /Expected exactly one main landmark at \/canada/i);
+      assert.match(error.message, /Canonical at \/canada: Expected exactly one canonical link/i);
+      return true;
+    },
+  );
+  assert.ok(requests.includes("/farmers"), "Must audit later pages despite previous failures");
+  assert.ok(requests.includes("/volunteer"), "Must finish page audit");
+  assert.ok(requests.includes("/journal/cubafood-nonexistent-article-smoke-check"), "Must still verify 404");
+});
