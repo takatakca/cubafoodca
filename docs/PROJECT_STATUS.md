@@ -52,3 +52,8 @@ This is not production edge certification. The proxy must strip client-supplied 
 
 
 **PR #21 exact-head result:** c07a17f765fb947551af99ebf67c6c133af73334 now has CI 49204701470 SUCCESS and sitemap 49204701352 SUCCESS. The new strict-envelope/body-spoof/direct-origin/alternate-header tests pass. This remains offline application evidence only; production edge stripping, only-ingress enforcement and Supabase grant revocation remain unverified and blocked.
+
+
+## Product identity — owner decision still open (issue #22)
+
+The default-branch README/routes describe an agricultural development and Canada–Cuba participation platform, not an online food-ordering business. The field-to-family service is a future goal. A separate public Montréal “Cuba Food” fast-food listing has not been linked to this legal/project identity. Do not import its menu/prices/contact details or build commerce until the owner confirms identity and provides authoritative data. See https://github.com/takatakca/cubafoodca/issues/22. Current repository assumption: agricultural initiative (scope A); if a restaurant was intended, identify the correct repo/domain first.
