@@ -8,7 +8,7 @@ import { I18nProvider } from "../src/i18n";
 import { isMediaPublished, setPublishedMedia, parsePublishedMedia } from "../src/lib/media-availability";
 import { scanPublishedMedia } from "../src/lib/published-media-scan";
 import { FIELD_MEDIA, VIDEOS } from "../src/content/media";
-import { SafeImage, SafeVideo } from "../src/components/site/safe-media";
+import { SafeImage, SafeVideo, shouldAutoplayVideo } from "../src/components/site/safe-media";
 import { BackgroundVideo, BeforeAfter, VideoPlayer } from "../src/components/site/media";
 import { MediaStage } from "../src/components/site/editorial";
 import { FieldMosaic } from "../src/components/site/field-mosaic";
@@ -63,6 +63,20 @@ test("decorative background media renders nothing visible and no request", () =>
   expect(html).not.toContain("<video");
   expect(html).not.toContain("/media/cubafood/");
   expect(html).toContain('data-media-fallback="blank"');
+});
+
+test("decorative autoplay waits until reduced-motion preference is known", () => {
+  expect(shouldAutoplayVideo(true, false, false)).toBe(false);
+  expect(shouldAutoplayVideo(true, true, true)).toBe(false);
+  expect(shouldAutoplayVideo(true, true, false)).toBe(true);
+  expect(shouldAutoplayVideo(false, true, false)).toBe(false);
+});
+
+test("SSR omits decorative autoplay until the browser preference is checked", () => {
+  setPublishedMedia([FIELD_MEDIA.clip2.src, FIELD_MEDIA.clip2.poster]);
+  const html = render(<BackgroundVideo src={FIELD_MEDIA.clip2.src} poster={FIELD_MEDIA.clip2.poster} label="Decorative field footage" />);
+  expect(html).toContain("<video");
+  expect(html).not.toContain("autoplay");
 });
 
 test("published video renders; an unpublished poster is dropped instead of 404ing", () => {
