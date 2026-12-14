@@ -96,3 +96,66 @@ Relèves GitHub et Drive des deux projets relues et début de tranche inscrit au
 - NEW: [PR #23](https://github.com/takatakca/cubafoodca/pull/23), brouillon empilé sur #19 d8516d7b, HEAD 0c31c65e54638ddac0b365a75ad1cf326f0fc3c3; 6 commits/5 fichiers, main et #19 inchangés. Distinction archive sans Git et checkout modifié/non vérifiable; SHA explicite ou SOURCE_COMMIT refusé pour le second, fallback HEAD propre et manifeste médias conservés. Tests synthétiques locaux 5/5 (Node 22.16, import test adapté); blobs 2abd1d89a7846afb4994ed071b1af5d899b8d5c3 et 1fe7dce45daed878f7a41fb4d322470b1506577c correspondent exactement au GitHub. CI 49231965668 SUCCESS : 8 tests SHA (5 nouveaux + 3 existants), build, SSR 29 pages/canonicals/main + 404, TypeScript, lint et autres étapes vertes. CI exécutée sur merge de test 6c80ffba0eee8b01628e600644a1f86579dab542; sitemap 49231965729 en attente au relevé. Pas une attestation cryptographique d'archive ni production.
 - NEW LIVE: accès web inaccessible, curl 000/DNS runtime, Browser contexte d'origine requis, Firecrawl crédits épuisés. Contournement autorisé par demande de preuve fraîche: une seule relance du job GET-only public-health (run 49018774221, job 151457820240) terminée FAILURE. Logs 02:03:42–43 HNE: https://cubafood.ca/healthz et https://www.cubafood.ca/healthz HTTP 200, ok:true, service cubafood-web, release_sha:null; expected main 028cdce1a4874e24e93baca764ba188f346e3435. Aucun titre racine ni flux complet vérifié; anciens 56 écarts/29 pages et 0/10 médias restent historiques, pas de nouvelle campagne. Aucun déploiement lancé.
 - #22 A/B explicite toujours absente; conserver périmètre agricole, pas de commerce. #19/#20/#23 à arbitrer, pas de fusion en cascade; #17/#21 séparées (staging PG/SMTP, edge/RLS, légal FR/EN/ES, contrat #161). Original 10 médias et droits/provenance, accès opérateur app azuneijc8tgcpodlva3ps0vd, source/build/trigger/rollback/volume, autorisations distinctes merge/publication; après publication, 4/4 campagne fraîche, SHA exact, 29/29, 10/10 SHA/MIME, 5/5 lectures. Aucun reset, achat, paiement, compte, email, transaction ou changement production.
+
+
+## ÉCRAN 1 fleet pass — 2026-12-14 02:31 HNE
+
+**Status: NOT COMPLETE — NOT CERTIFIED 100% LIVE.** This is a read-only verification and documentation pass. No application code, production deployment, DNS, database, SMTP, secret, or customer-facing setting was changed.
+
+### PR #2 — existing branch, CI, and merge ancestry
+- PR #2, “Force IPv4 for MochaHost deployment connection”, is **already merged** (2026-10-10); it is not awaiting merge and should not be reopened merely to satisfy a merge-readiness check.
+- Existing branch: `codex/mochahost-ssh-ipv4`; current branch HEAD remains `d2005f2c57b7b1263504b7086eabd5c13cdb9696`.
+- Exact PR CI run `38037453652`: SUCCESS; sole `verify` job `114170766921`: SUCCESS.
+- Merge commit `36746157c68e4e786463e8abd4423c8a47a47f30` is an ancestor of current `main` `028cdce1a4874e24e93baca764ba188f346e3435`; compare result: 90 commits ahead, 0 behind.
+- Conclusion: PR #2 is integrated and its historical CI passed. This does not prove the currently served production release.
+
+### Current candidate PRs
+- `main`: `028cdce1a4874e24e93baca764ba188f346e3435`.
+- PR #18 remains OPEN/DRAFT at `b80bf7f3b2dc5eaff42046cb35c43bdc407da8b6`; CI `48673113101` and sitemap `48673113166` SUCCESS.
+- PR #19 remains OPEN/DRAFT at `d8516d7b012d010f2bcb69db6b86969c57186ed7`; exact-head CI `49018780518` and sitemap `49018780525` SUCCESS. Its public-production evidence run remains failed.
+- PR #20 remains OPEN/DRAFT at `b14c87988671620ce0a30b8b3980b63df2512ce6`; CI `49201585729` and sitemap `49201585718` SUCCESS. This is an offline staged-media integrity gate, not recovered originals or public media proof.
+- PR #21 remains OPEN/DRAFT at `c07a17f765fb947551af99ebf67c6c133af73334`; CI `49204701470` and sitemap `49204701352` SUCCESS. These are synthetic request-boundary tests, not live edge, PostgreSQL/RLS, SMTP, or legal evidence.
+- PR #23 remains OPEN/DRAFT at `0c31c65e54638ddac0b365a75ad1cf326f0fc3c3`, stacked on PR #19 head `d8516d7b`; CI `49231965668` and sitemap `49231965729` SUCCESS. The patch rejects explicit/provider SHA labels when a Git checkout is dirty or unverified. It is not cryptographic archive attestation and does not prove the deployed image or rollback. No formal review, merge, or deployment approval is implied.
+- PR #16 and #17 also remain OPEN/DRAFT. Do not merge or combine the intake path with the release path.
+
+### Fresh public GET-only evidence — run 49018774221
+The public evidence workflow is read-only (`contents: read`; GET checks only). The relevant scripts were inspected: public pages and media checks issue GET requests and do not submit forms or create records.
+
+- **Health:** job `151470348471`, 2026-12-14 02:03:42–43 HNE. Both `https://cubafood.ca/healthz` and `https://www.cubafood.ca/healthz` returned HTTP 200, `ok=true`, `service=cubafood-web`, but `release_sha=null`. Expected `main` SHA was `028cdce1a4874e24e93baca764ba188f346e3435`. The job failed exact-release verification.
+- **Pages:** job `151470345316`, 2026-12-14 02:30:53 HNE. Fresh GET check failed with **56 findings across 29 pages**: each page had two main landmarks (found 2) and no canonical link (expected exactly one). The check traversed the 29 sitemap pages.
+- **Media:** job `151470396308`, 2026-12-14 02:30:15–17 HNE. Fresh public check returned **0/10 verified**. All five posters and five MP4 files reported HTTP 404 or incorrect media type/URL; no public SHA-256 match was established.
+- **Public source:** job `151470349432` is an older 2026-12-13 21:49 HNE result, not freshly rerun in this pass. It reported 7/7 client assets identical or same-source after normalization, while explicitly stating that server release was not assessed.
+- Direct web opens of the apex and www storefront were unavailable through the web viewer. That is a tooling limitation, not proof of site outage.
+- Conclusion: health responds, but exact deployed SHA, public-page compliance, and all ten public media assets are not proven. A 200 response is not a LIVE release certificate.
+
+### Origin and release provenance
+- Current `main` `docs/DEPLOYMENT.md` describes Node/Passenger on MochaHost cPanel. Main `.github/workflows/deploy-mochahost.yml` triggers on push to `main` and `workflow_dispatch`.
+- PR #19 changes that MochaHost workflow to `workflow_dispatch` only and labels Coolify/Contabo as the currently verified public origin. However, the PR #19 release-gate review explicitly says the current Coolify app configuration, source/ref, deployment trigger, active image, rollback, and media volume were **not inspected**. It only records the historical Contabo IP `209.145.49.63` and app UUID `azuneijc8tgcpodlva3ps0vd`.
+- Therefore the main runbook and candidate branch conflict; the actual current origin and single deployment trigger remain unverified. The public health response does not identify the origin. The historical `docs/LIVE_ORIGIN_EVIDENCE_20261210.md` path is not present on main (GitHub returned 404).
+- Coolify was not re-probed in this pass; no repeated 503 loop and no claim of current Coolify status.
+
+### Media provenance
+- PR #19 manifest `deploy/cubafood-media.sha256`, blob `f27e63dbd78ced7cfffeb3f969db0c84e1e52604`, contains exactly ten expected files: five JPG posters and five MP4 videos.
+- The new public check verified 0/10. No new authentic original, rightsholder permission, provenance, or consent evidence was obtained in this pass. Do not substitute placeholders or unrelated media. PR #20's green CI is offline-only.
+
+### Product-scope gate #22
+- Issue #22 remains OPEN; no explicit owner A/B decision was found in the latest issue/comments.
+- The repository and `/food-for-families` route describe a Canada–Cuba agricultural development initiative in Matanzas; the field-to-family chain is future-state, not a current food-delivery service.
+- Keep the product fail-closed: no restaurant menu, prices, cart, checkout, payment, pickup/delivery, inventory, or order promises. A historical project description supporting A is not a new owner decision. If B is intended, require the distinct legal business, canonical domain/repository, and owner-approved source data.
+
+### Competitor and sector check
+- CARE's current Cuba page describes She Produces Too in Matanzas as supporting 80 women farmers with solar irrigation, tools, seeds, and training; CARE says many participants quadrupled production. This is a sector/mission comparator, not a commercial competitor or established CUBAFOOD partner: https://www.care.org/our-work/where-we-work/cuba/
+- Global Affairs Canada's project profile P009805001 lists the broader CARE Canada initiative as operational 2022-09-07 to 2027-03-02, maximum contribution $4.6M, and 6,400 direct beneficiaries; its public “Results achieved” field is N/A. Keep this project-wide figure separate from CARE's 80-women-farmer programme statement: https://w05.international.gc.ca/projectbrowser-banqueprojets/project-projet/details/p009805001
+- IRACUBA + Alimentos Cuba's official site advertises 13+ regional delivery points in 9 provinces, province/municipality/store selection, online purchase/payment, local distribution, and supplier onboarding. It is an adjacent commerce benchmark only if a separate commerce scope is approved: https://iracuba.ca/ and https://alimentoshabana.iracuba.ca/en_CA/filtro_empresas/acerca-de-iracuba
+- Mandao's official site advertises grocery categories, delivery in under 48 hours, and payment on delivery in Las Tunas. It is also a commerce/fulfilment benchmark, not a direct competitor to the current agricultural initiative: https://mandao.shop/
+- Finding: no direct commercial competitor is established for scope A. CARE is a peer/sector comparator; IRACUBA and Mandao are adjacent commerce models. Do not copy their prices, products, payment, delivery, or coverage promises into CUBAFOOD.
+
+### Next actions and safety
+1. Obtain the owner's explicit A/B decision on #22.
+2. Obtain the ten authentic originals with source, rights, provenance, and consent; then run the existing #20 verifier to 10/10 against the manifest.
+3. Obtain authorized **read-only** operator evidence for the actual origin, repository/ref, build SHA, trigger, active image, rollback, and served media volume. Do not reset or change accounts/secrets.
+4. Keep PR #19 and stacked PR #23 in draft until technical review and separate explicit merge/deploy approvals exist. No deployment is authorized by green CI.
+5. Only after approved publication, require fresh 4/4 public gates, exact expected SHA on apex and www, 29/29 canonical checks with one main landmark, 10/10 HTTP/MIME/SHA-256 media, and 5/5 video playback checks.
+6. Keep PR #17/#21 intake work separate until approved FR/EN/ES privacy/consent, staging PostgreSQL/SMTP, trusted-edge/origin isolation, RLS/grants, and TAKATAK #161 contract evidence exist.
+
+No merge, deployment, DNS change, database/SMTP action, secret change, form submission, order, payment, purchase, email, external message, reset, or disconnect was performed. Only GitHub reads, read-only GET workflow reruns, public-source research, and documentation updates were used.
