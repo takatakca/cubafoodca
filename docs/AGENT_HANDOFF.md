@@ -8,7 +8,7 @@
 - Commits : `655092c898269bba18483b127444e2822e023ee2` (helper), `4492521063bfd919190660c88fbf566b69adfc41` (VideoPlayer), `2218d90440b157d38c57b637fb9e19255eacdb8f` (MediaStage), `bd67ee5cc85b3c1a5a9a154b05718e877f725cdf` (tests).
 - Aucun test local revendiqué. CI exact-head et sitemap en attente. Pas de média original, poster, URL, manifeste, DNS, DB, SMTP, formulaire, secret, production, merge ou déploiement modifié.
 - Blocage propriétaire : issue #22 reste OPEN, sans décision A/B explicite de Matt; aucun menu/commerce/commande n'est déduit. Les GET publics `/robots.txt`, `/sitemap.xml` et `/healthz` apex/www ne sont pas accessibles via l'outil Web; cela ne prouve pas une panne de l'origine.
-- Suite : ouvrir un PR Draft empilé sur #27, lire CI et sitemap sur le HEAD final, mettre à jour les deux journaux Drive et les relire. Maintenir les gates production #19/#20/#17/#21 sans fusion/déploiement.
+- PR #28 : [CUBAFOOD CI 49275601963](https://github.com/takatakca/cubafoodca/actions/runs/49275601963) SUCCESS, job verify 151604831308; [Sitemap Integrity 49275601972](https://github.com/takatakca/cubafoodca/actions/runs/49275601972) SUCCESS, job sitemap 151604831678, tous deux sur le HEAD code/docs initial `10b75d48ad60e52e6548e7e762b77e81743090ca`. Build Nitro, tests média, TypeScript, lint, rollback simulé et recovery manuel : SUCCESS. La documentation doit être revalidée sur son nouveau HEAD final.
 
 ## 14 décembre 2026, 06 h 17 HNE — décodage des images différées (PR #27, CI verte)
 
