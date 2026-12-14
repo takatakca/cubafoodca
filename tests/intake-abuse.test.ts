@@ -142,3 +142,53 @@ describe("end-to-end server intake request gate with fake services", () => {
     }
   });
 });
+
+
+import { parseIntakeEnvelope } from "../src/lib/intake-envelope.server";
+
+describe("strict HTTP envelope and trusted-edge boundary", () => {
+  const validEnvelope = {
+    table: "participants" as const,
+    row: request.row,
+    consent: requestConsent,
+    attempt,
+  };
+
+  test("client JSON cannot smuggle proof values or header containers", () => {
+    expect(parseIntakeEnvelope(validEnvelope)).toEqual(validEnvelope);
+    for (const candidate of [
+      { ...validEnvelope, proof: env.INTAKE_ABUSE_PROOF_VALUE },
+      { ...validEnvelope, edgeProof: env.INTAKE_ABUSE_PROOF_VALUE },
+      { ...validEnvelope, headers: { "x-cubafood-abuse-proof": env.INTAKE_ABUSE_PROOF_VALUE } },
+      { ...validEnvelope, "x-cubafood-abuse-proof": env.INTAKE_ABUSE_PROOF_VALUE },
+    ]) {
+      expect(() => parseIntakeEnvelope(candidate)).toThrow();
+    }
+  });
+
+  test("direct-origin request with body proof but no trusted edge header fails before services", async () => {
+    const fake = fakeServices();
+    const bodySpoof = { ...request, proof: env.INTAKE_ABUSE_PROOF_VALUE };
+    await expect(runIntakeRequest(bodySpoof, {
+      env: activeEnv,
+      readHeader: () => undefined,
+      createServices: fake.createServices,
+    })).rejects.toThrow("Registration temporarily unavailable");
+    expect(fake.calls.factory).toBe(0);
+  });
+
+  test("a value on an alternate client header name is not accepted", async () => {
+    const fake = fakeServices();
+    const names: string[] = [];
+    await expect(runIntakeRequest(request, {
+      env: activeEnv,
+      readHeader: (name) => {
+        names.push(name);
+        return name === "x-client-provided-proof" ? env.INTAKE_ABUSE_PROOF_VALUE : undefined;
+      },
+      createServices: fake.createServices,
+    })).rejects.toThrow("Registration temporarily unavailable");
+    expect(names).toEqual([env.INTAKE_ABUSE_PROOF_HEADER]);
+    expect(fake.calls.factory).toBe(0);
+  });
+});
