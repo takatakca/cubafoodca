@@ -29,4 +29,4 @@ A narrow follow-up to the existing safe-media work. PR #17/PR #25 already cover 
 
 ## Verification / release boundary
 
-Exact-head CI and sitemap results are pending. No local test execution is claimed. This work must remain in a draft follow-up stacked on PR #25. No merge, deployment, media replacement, production, DNS, database, SMTP, email, purchase, payment or reset.
+Exact-head verification on code head `432bb5beced424dc5dda8cf04e1acc746a783c5e` passed: CUBAFOOD CI run 49273800939 SUCCESS (verify job 151598579891) and Sitemap Integrity run 49273800982 SUCCESS (sitemap job 151598580587). Build, media tests, TypeScript, lint, simulated rollback and manual recovery passed. No local test execution is claimed. This work must remain in a draft follow-up stacked on PR #25. No merge, deployment, media replacement, production, DNS, database, SMTP, email, purchase, payment or reset.
