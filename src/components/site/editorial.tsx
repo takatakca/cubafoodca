@@ -88,6 +88,19 @@ export function EditorialHero({
   tone?: "dark" | "green" | "soil";
 }) {
   const { t } = useI18n();
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [heroVideoPlaying, setHeroVideoPlaying] = useState(false);
+  const [heroVideoFailed, setHeroVideoFailed] = useState(false);
+  const canPlayHeroVideo = Boolean(media?.video && isMediaPublished(media.video) && !heroVideoFailed);
+  const toggleHeroVideo = () => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      void video.play().catch(() => setHeroVideoPlaying(false));
+    } else {
+      video.pause();
+    }
+  };
   const tones = {
     dark: "bg-charcoal text-cream",
     green: "bg-primary text-primary-foreground",
@@ -96,18 +109,37 @@ export function EditorialHero({
   return (
     <header className={cn("relative isolate overflow-hidden", tones[tone])}>
       {media?.video ? (
-        <SafeVideo
-          decorative
-          className="absolute inset-0 -z-10 h-full w-full object-cover opacity-35"
-          src={media.video}
-          poster={media.poster}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-hidden
-        />
+        <>
+          {media.poster ? (
+            <SafeImage
+              fallback="blank"
+              src={media.poster}
+              alt=""
+              className="absolute inset-0 -z-10 h-full w-full object-cover opacity-35"
+              loading="eager"
+            />
+          ) : null}
+          {canPlayHeroVideo ? (
+            <SafeVideo
+              decorative
+              videoRef={heroVideoRef}
+              className="absolute inset-0 -z-10 h-full w-full object-cover opacity-35"
+              src={media.video}
+              poster={media.poster}
+              muted
+              loop
+              playsInline
+              preload="none"
+              aria-hidden
+              onPlay={() => setHeroVideoPlaying(true)}
+              onPause={() => setHeroVideoPlaying(false)}
+              onError={() => {
+                setHeroVideoPlaying(false);
+                setHeroVideoFailed(true);
+              }}
+            />
+          ) : null}
+        </>
       ) : media?.image ? (
         <SafeImage
           fallback="blank"
@@ -131,6 +163,28 @@ export function EditorialHero({
               <StatusBadge key={s} status={s} />
             ))}
           </div>
+        ) : null}
+        {canPlayHeroVideo ? (
+          <button
+            type="button"
+            aria-pressed={heroVideoPlaying}
+            onClick={toggleHeroVideo}
+            className="eyebrow mt-8 inline-flex min-h-11 items-center justify-center rounded-full border border-cream/40 bg-charcoal/40 px-5 py-3 text-cream transition-colors hover:bg-cream/10 focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            {t(
+              heroVideoPlaying
+                ? {
+                    en: "Pause background video",
+                    es: "Pausar video de fondo",
+                    fr: "Mettre la vidéo d’arrière-plan en pause",
+                  }
+                : {
+                    en: "Play background video",
+                    es: "Reproducir video de fondo",
+                    fr: "Lire la vidéo d’arrière-plan",
+                  },
+            )}
+          </button>
         ) : null}
         {children ? <div className="mt-10 flex flex-wrap gap-3">{children}</div> : null}
         {metrics?.length ? (
