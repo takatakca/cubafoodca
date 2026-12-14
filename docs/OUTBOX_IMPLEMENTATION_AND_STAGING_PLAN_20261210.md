@@ -1,5 +1,46 @@
 # Durable intake confirmation outbox — implementation and activation plan
 
+## 2026-12-14 ~02:06 EST — follow-up checkpoint: PR #23 verified; runbook conflict identified
+
+**Overall: NOT 100% finalized / NOT LIVE-certified.** No production changes.
+
+### Fresh exact-head validations
+- PR #16 documentation head `353cdb1fa3fb0dc0192ef7104dbf4423e9336caa`, OPEN/DRAFT/UNMERGED, base `main` `028cdce1a4874e24e93baca764ba188f346e3435`: CI [49231970781](https://github.com/takatakca/cubafoodca/actions/runs/49231970781) **SUCCESS**; Sitemap [49231970901](https://github.com/takatakca/cubafoodca/actions/runs/49231970901) **SUCCESS**. The five continuity files have been read back from this head.
+- PR #19 head `d8516d7b012d010f2bcb69db6b86969c57186ed7`, OPEN/DRAFT/UNMERGED: CI [49018780518](https://github.com/takatakca/cubafoodca/actions/runs/49018780518) and Sitemap [49018780525](https://github.com/takatakca/cubafoodca/actions/runs/49018780525) SUCCESS.
+- PR #20 head `b14c87988671620ce0a30b8b3980b63df2512ce6`, stacked on #19: CI [49201585729](https://github.com/takatakca/cubafoodca/actions/runs/49201585729) and Sitemap [49201585718](https://github.com/takatakca/cubafoodca/actions/runs/49201585718) SUCCESS; offline staged-media verifier only, no actual original media fetched or restored.
+- PR #21 head `c07a17f765fb947551af99ebf67c6c133af73334`, stacked on #17: CI [49204701470](https://github.com/takatakca/cubafoodca/actions/runs/49204701470) and Sitemap [49204701352](https://github.com/takatakca/cubafoodca/actions/runs/49204701352) SUCCESS; strict intake request boundary tests and disposable PostgreSQL/simulated SMTP only, no real edge/DB/mail proof.
+- PR #23 head `0c31c65e54638ddac0b365a75ad1cf326f0fc3c3`, stacked on #19: CI [49231965668](https://github.com/takatakca/cubafoodca/actions/runs/49231965668) and Sitemap [49231965729](https://github.com/takatakca/cubafoodca/actions/runs/49231965729) SUCCESS. It detects clean checkout vs true no-Git archive vs dirty/nested/broken Git metadata; refuses provider SHA/SOURCE_COMMIT when a checkout is present but cannot be attested. Five offline fixtures pass. This is not cryptographic archive attestation or evidence of an active deployed release.
+- PRs #16–#21 and #23 remain OPEN/DRAFT/UNMERGED. No submitted review approvals.
+
+### Latest public proof remains failed
+PR #19 public evidence [49018774221](https://github.com/takatakca/cubafoodca/actions/runs/49018774221), attempt 11:
+- health: apex and www HTTP 200 but `release_sha:null`, expected main `028cdce1a4874e24e93baca764ba188f346e3435`;
+- pages: 56 issues across 29 pages (28 duplicate `<main>`, 28 missing canonical);
+- media: 0/10 authentic media pass HTTP/MIME/URL;
+- source: fresh 7/7 client assets compatible with main, server identity not assessed.
+Overall **1/4**. Do not rerun before origin/build/media changes. Browser/network access from this runtime is unavailable; the Actions runner GET logs are the current public evidence.
+
+### Deployment documentation conflict — unresolved, do not auto-correct
+Read authoritative `docs/DEPLOYMENT.md` and `docs/DECISIONS.md` from current main:
+- they designate MochaHost cPanel / Node Passenger as production runtime and describe push-to-main as the automatic MochaHost deployment trigger;
+- PR #19's workflow version removes that push trigger (manual-only);
+- public-origin evidence and health/media probes identify Contabo/Coolify at `209.145.49.63`, app UUID `azuneijc8tgcpodlva3ps0vd`, but the actual Coolify resource/webhook/current SHA/volume/rollback have not been inspected.
+This is a material runbook and release-path conflict. Do not edit `DEPLOYMENT.md` / `DECISIONS.md`, merge #19 or change a trigger until the operator verifies the actual serving resource, Coolify webhook, MochaHost status and rollback target, then selects one canonical deployment path.
+
+### Owner/operator blockers and precise actions
+1. Read-only inspect Coolify project CUBAFOOD, app `azuneijc8tgcpodlva3ps0vd`, host historically identified `209.145.49.63`: verify that the resource actually serves apex/www, repository/branch/main, deployed commit/image, build pack/context/commands, webhook/autodeploy, served media volume, active/previous release and usable rollback.
+2. Fix server release identity at build time. Coolify `SOURCE_COMMIT` is Runtime-only by default; if used for Vite, set **Advanced → Build → Source commit availability → Available during build** and rebuild. Alternative: inject `VITE_CUBAFOOD_RELEASE_SHA` as a build-time value identical to the complete commit being built. PR #23 makes modified/unverified checkout cases fail closed.
+3. Obtain ten authentic field media files from an approved source. Historical Actions runs `48657318062`, `48657703659`, and latest proof `49018774221` have no attached artifacts. Stage originals in a controlled location and run PR #20 `node scripts/verify-staged-field-media.mjs <directory>`; require 10/10 manifest SHA-256, then verify the built/served volume and public HTTP/MIME.
+4. Reconcile main's push-to-MochaHost trigger, PR #19 manual-only workflow and the unknown Coolify trigger; prove rollback before any merge likely to autodeploy.
+5. After the approved release, run a fresh 4/4 public campaign: exact health SHA on apex+www, 29 pages with exactly one canonical + one main, 10/10 media HTTP 200/MIME/SHA-256, fresh client fingerprint.
+
+### Separate PR #17/#21 intake gates
+Real edge must be proven as sole ingress, stripping client-supplied proof header, injecting its own, blocking direct origin and enforcing anti-abuse/rate limits. Legal/privacy/consent FR/EN/ES, retention/transfers, isolated staging PostgreSQL schema/RLS/grants/migrations, SMTP mailbox receipt, worker operations and TAKATAK #161 contract remain independent gates. Keep `INTAKE_SERVER_ENABLED=false`.
+
+### Drive and no-communications record
+Google Drive is `DISABLED_BY_ADMIN`, `installation_policy=NOT_AVAILABLE`, `installed=false`; Library root and semantic searches return no CUBAFOOD Drive files. No Drive read-back or sync is claimed. Gmail targeted search returns no relevant authorization threads. No email sent.
+No merge, approval, deployment, Coolify/host/DNS/media/DB/RLS/SMTP mutation, payment, personal-data sharing or reset. Status **NOT COMPLETE / NOT LIVE-certified**.
+
 ## 2026-12-14 01:59 EST — fresh continuation audit (PRs #16–#21, latest public attempt 11)
 
 **Project status: NOT 100% finalized / NOT LIVE-certified.** Main is unchanged and the latest public production proof remains 1/4 green. No merge, deployment or production mutation was made.
