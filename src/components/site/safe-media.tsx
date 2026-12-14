@@ -124,6 +124,7 @@ export function SafeImage({ src, alt, className, fallback, onError, ...rest }: S
   return (
     <img
       {...rest}
+      decoding={rest.decoding ?? (rest.loading === "lazy" ? "async" : undefined)}
       ref={local}
       src={src}
       alt={alt ?? ""}
