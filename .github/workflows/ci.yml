@@ -97,6 +97,36 @@ jobs:
       - name: Check headless browser smoke script syntax
         run: node --check scripts/browser-qa.mjs
 
+      - name: Check editorial playback browser test syntax
+        run: node --check scripts/browser-playback-qa.mjs
+
+      - name: Setup Node.js 22 for Chrome DevTools playback QA
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify headless Chrome for editorial playback QA
+        run: |
+          if command -v google-chrome >/dev/null; then
+            google-chrome --version
+          elif command -v chromium >/dev/null; then
+            chromium --version
+          else
+            echo "::error::Headless Chrome/Chromium was not found on the runner."
+            exit 1
+          fi
+
+      - name: Run EditorialHero playback QA in headless Chrome
+        shell: bash
+        run: |
+          set -euo pipefail
+          bunx vite dev --host 127.0.0.1 --port 18766 --strictPort > /tmp/cubafood-playback-vite.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/cubafood-playback-vite.log' EXIT
+          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 --max-time 5 \
+            http://127.0.0.1:18766/tests/browser/editorial-hero-playback.html -o /dev/null
+          node scripts/browser-playback-qa.mjs http://127.0.0.1:18766/tests/browser/editorial-hero-playback.html
+
       - name: TypeScript check
         run: bun run typecheck
 
