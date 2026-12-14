@@ -1,3 +1,16 @@
+## 2026-12-14 02:35 EST — cycle 2: product-scope and release-path gate verified
+
+**Result: NO-GO for release or commerce; no owner decision or hosting change was inferred.**
+
+- [Issue #22](https://github.com/takatakca/cubafoodca/issues/22) remains **OPEN** and the latest recorded owner gate is still unresolved: no explicit A/B identity decision is present in the latest comments. The repository's current content is an agricultural Canada–Cuba initiative in Matanzas; that supports the historical A interpretation but does not authorize deciding for the owner. Keep restaurant menu/cart/checkout/payment/delivery out of this repository unless B is explicitly confirmed and a distinct legal business, canonical domain/repository and approved menu source are supplied.
+- Direct workflow comparison confirms the deployment conflict: `.github/workflows/deploy-mochahost.yml` on `main` has `push: branches: [main]` plus `workflow_dispatch`; the same file at PR #19 branch `claude/sweet-brown-u1intp` is `workflow_dispatch` only and says MochaHost is secondary pending owner cutover. Do not merge #19, change triggers, or alter runbooks until an operator verifies the app actually serving apex/www, its repo/ref, build SHA source, webhook/autodeploy, media volume, active release and rollback.
+- `main` remains `028cdce1a4874e24e93baca764ba188f346e3435`. Same-SHA main CI/Sitemap/MochaHost/Browser QA runs `38951431302`/`38951431292`/`38951431325`/`38951538410` are all **2026-10-16 historical successes**, not current release proof.
+- Cycle 1 documentation publication: PR #16 branch commit `0748a5b6c40b41c13cfc65ebcfc9e29986bc9da1`; exact-SHA CI [49240742863](https://github.com/takatakca/cubafoodca/actions/runs/49240742863) **SUCCESS** (build, offline release contract, smoke tests, i18n storage tests, browser-QA syntax, TypeScript, lint and manual recovery tests all completed successfully); exact-SHA sitemap [49240743208](https://github.com/takatakca/cubafoodca/actions/runs/49240743208) **SUCCESS**. These are documentation-branch checks only; they do not deploy.
+- Public evidence remains the terminal attempt 14 documented above (1/4). No new public probe was triggered: no origin/build/media source change has been verified, so a further repeated public check would not be a meaningful new test.
+
+### Precise owner/operator gate
+Read-only inspect the actual Coolify resource historically associated with CUBAFOOD (`azuneijc8tgcpodlva3ps0vd`, host reference `209.145.49.63`) and prove whether it serves apex/www. Record its repository, branch, deployed SHA/image, build context and SHA exposure, webhook, media volume, active/previous releases and tested rollback. Reconcile it with the main MochaHost push trigger and PR #19 manual-only workflow. No control-plane access for that operation is available here. The ten authentic media originals and publication rights/provenance must then be supplied through an approved controlled path; only after 10/10 manifest verification can the public campaign be repeated. Intake/privacy/edge/staging/SMTP/TAKATAK gates remain independent.
+
 ## 2026-12-14 02:30 EST — fresh public LIVE proof attempt 14 (terminal, 1/4)
 
 **Status: NOT LIVE-certified / NO-GO.** No production release, merge, DNS, host, data, intake, secret, payment, or email action was taken.
