@@ -42,3 +42,10 @@
 - Competitor benchmark refreshed against CARE Canada and Global Affairs Canada. See docs/COMPETITOR-CARE-SHE-PRODUCES-TOO-20261210.md; no third-party statistics were added to CUBAFOOD public content.
 
 Production status: NOT LIVE / NOT CERTIFIED. Remaining gates: operator-confirmed host/source/build SHA/webhook/rollback/volume; ten authentic media files and 10/10 SHA; explicit approval to merge PR #19 and separately deploy; then fresh 4/4 public proof, exact SHA at both hosts, 29 canonical/main checks, and 10/10 HTTP/MIME/SHA checks. PR #17 additionally needs approved privacy/consent wording, trusted-edge anti-abuse, RLS/grants review, authorized PostgreSQL/SMTP staging, and TAKATAK #161. No DNS, merge, deploy, remote SQL, form POST, SMTP, purchase, payment, secret access or production mutation performed. Supabase free tier only; no paid plan.
+
+
+## Additional security gate — 2026-12-13 (PR #21)
+
+PR #21 adds a strict HTTP envelope parser and offline tests for body-proof/header smuggling, direct-origin requests without edge-injected proof, and alternate client header names. Code HEAD 93a3a40e passed CI 49204507086 and sitemap 49204507030. The follow-up WORKLOG-only HEAD is c07a17f; exact-head sitemap 49204701352 passed and exact-head CI 49204701470 was queued at last check.
+
+This is not production edge certification. The proxy must strip client-supplied proof headers, inject its own secret, and be the only ingress. Production main's legacy direct Supabase intake path and browser-role grants remain until an authorized migration; the disposable PostgreSQL test is not remote proof. Keep intake disabled in PR17/21 until legal consent, trusted-edge, RLS/grants and authorized staging PostgreSQL/SMTP gates pass.
