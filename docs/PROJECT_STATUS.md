@@ -2,6 +2,9 @@
 
 **Latest read-only snapshot: 2026-12-14.** Repository: `takatakca/cubafoodca`; release branch: `main`; current main SHA: `028cdce1a4874e24e93baca764ba188f346e3435` (last commit 2026-10-16).
 
+## Final PR #30 exact-head re-check — 2026-12-14
+Current HEAD `54995e86155ce0d66b5b0cabd012a5eb5d7b656f`, base PR #19, OPEN/DRAFT/unmerged. Exact-head CI [49303838898](https://github.com/takatakca/cubafoodca/actions/runs/49303838898) SUCCESS (job 151702932771, all 17 verification steps SUCCESS); exact-head Sitemap [49303838932](https://github.com/takatakca/cubafoodca/actions/runs/49303838932) SUCCESS (job 151702895060). This supersedes the preceding IN_PROGRESS snapshot and does not prove merge or production deployment. Main remains 028cdce1a4874e24e93baca764ba188f346e3435; PR #30 remains draft.
+
 ## Latest re-verification delta — PR #30 (2026-12-14)
 The first notes commit was read back on the existing documentation branch; all four files contained the expected new sections. During the second GitHub re-check, PR #30 received concurrent commits: old HEAD `17f32878...` (CI 49300020333 + Sitemap 49300020297 SUCCESS) was superseded by `563836ec...` (CI 49303792386 CANCELLED; Sitemap 49303792389 SUCCESS), then by current HEAD `54995e86155ce0d66b5b0cabd012a5eb5d7b656f`. The current PR remains OPEN/DRAFT, based on PR #19; CI 49303838898 and Sitemap 49303838932 are IN_PROGRESS. Do not call PR #30 green on its current HEAD. Main remains unchanged at `028cdce1a4874e24e93baca764ba188f346e3435`; #22 remains OPEN.
 
