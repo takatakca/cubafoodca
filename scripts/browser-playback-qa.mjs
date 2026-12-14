@@ -51,13 +51,20 @@ async function pressKey(send, key, code, virtualKey) {
   const event = {
     modifiers: 0,
     windowsVirtualKeyCode: virtualKey,
+    nativeVirtualKeyCode: virtualKey,
     code,
     key,
     autoRepeat: false,
     location: 0,
     isKeypad: false,
   };
-  await send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...event });
+  const text = key === "Enter" ? "\r" : key === " " ? " " : "";
+  await send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    ...event,
+    text,
+    unmodifiedText: text,
+  });
   await send("Input.dispatchKeyEvent", { type: "keyUp", ...event });
 }
 
