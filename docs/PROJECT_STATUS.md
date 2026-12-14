@@ -1,3 +1,13 @@
+## Current snapshot — 2026-12-14 07:15 HNE
+
+**NOT COMPLETE — NOT CERTIFIED 100% LIVE.** Main SHA `028cdce1a4874e24e93baca764ba188f346e3435`. Fresh public run 49018774221 attempt 18: health HTTP 200 but SHA null on apex/www; 56 findings across 29 pages; 0/10 authentic media. No deployment.
+
+PR #29 head `33493eeda8a18e67adc1d093fd60bad6dcc06f02` and PR #30 head `8b21cd550ebb629bbaafba3e66b3851992512302` remain OPEN/DRAFT, exact-head CI/sitemap SUCCESS. #30 reconciles PR18's preflight with PR19's manual-only trigger. Main and production unchanged.
+
+Blockers: #22 owner A/B, ten original media files/rights, Coolify/Contabo source/build/rollback/volume evidence, separate merge/deploy approval, browser origin context and DNS resolution. Drive journals synced and read back. No email, purchase, reset, logout, merge or deployment.
+
+---
+
 # CUBAFOOD.CA — project status
 
 ## Current snapshot — 2026-12-14 02:31 HNE
