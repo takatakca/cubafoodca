@@ -5,6 +5,7 @@ import { useI18n, type T } from "@/i18n";
 import type { SourceRef, CropEntry } from "@/content/research";
 import { SOIL_LAYERS } from "@/content/research";
 import { isMediaPublished } from "@/lib/media-availability";
+import { attemptVideoPlayback } from "@/lib/video-playback";
 import { MediaUnavailable, SafeImage, SafeVideo } from "@/components/site/safe-media";
 
 /* ------------------------------------------------------------------ */
@@ -473,6 +474,8 @@ export function MediaStage({
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [playbackFailed, setPlaybackFailed] = useState(false);
+  const [playbackStarting, setPlaybackStarting] = useState(false);
 
   const toggle = () => {
     const el = ref.current;
@@ -482,8 +485,14 @@ export function MediaStage({
       if (v !== el) v.pause();
     });
     if (el.paused) {
-      void el.play();
-      setPlaying(true);
+      setPlaybackStarting(true);
+      void attemptVideoPlayback(el).then((started) => {
+        setPlaybackStarting(false);
+        if (!started) {
+          setPlaying(false);
+          setPlaybackFailed(true);
+        }
+      });
     } else {
       el.pause();
       setPlaying(false);
@@ -529,14 +538,23 @@ export function MediaStage({
           controls={playing}
           title={title}
           className="aspect-video w-full bg-charcoal object-cover"
-          onPause={() => setPlaying(false)}
-          onPlay={() => setPlaying(true)}
+          onPause={() => {
+            setPlaying(false);
+            setPlaybackStarting(false);
+          }}
+          onPlay={() => {
+            setPlaying(true);
+            setPlaybackFailed(false);
+            setPlaybackStarting(false);
+          }}
           onError={() => setFailed(true)}
         />
         {!playing ? (
           <button
             type="button"
             onClick={toggle}
+            disabled={playbackStarting}
+            aria-busy={playbackStarting}
             aria-label={`Play: ${title}`}
             className="absolute inset-0 flex items-center justify-center bg-charcoal/30 transition-colors hover:bg-charcoal/15"
           >
@@ -546,6 +564,15 @@ export function MediaStage({
               </svg>
             </span>
           </button>
+        ) : null}
+        {playbackFailed ? (
+          <p role="status" aria-live="polite" className="absolute inset-x-3 bottom-14 rounded bg-charcoal/85 p-3 text-sm text-cream">
+            {t({
+              en: "Playback did not start. Check the video controls and try again.",
+              es: "La reproducción no comenzó. Comprueba los controles del video e inténtalo de nuevo.",
+              fr: "La lecture n'a pas démarré. Vérifiez les commandes vidéo et réessayez.",
+            })}
+          </p>
         ) : null}
         <button
           type="button"
