@@ -1,3 +1,16 @@
+## 2026-12-14 03:21 EST — cycle 1/3: latest release baseline
+
+| Gate | Current evidence | Queue state |
+|---|---|---|
+| Main source | `028cdce1a4874e24e93baca764ba188f346e3435` | Verified HEAD |
+| Main CI | #38951431302 SUCCESS, 2026-10-16, exact SHA | Historical only |
+| Sitemap | #38951431292 SUCCESS, 2026-10-16, exact SHA | Historical only |
+| MochaHost | #38951431325 SUCCESS, 2026-10-16, exact SHA | Historical only |
+| Browser QA | #38951538410 SUCCESS, 2026-10-16, exact SHA | Historical only |
+| Current public health/SEO | Session DNS failed for apex and www; browser open inaccessible | UNVERIFIED; do not claim LIVE |
+
+Do not treat the October production run as a current December release. Keep `main` untouched; documentation-only publication remains on PR #16 branch.
+
 ## 2026-12-14 03:06 EST — cycle 3: authentic media availability and Drive connector
 
 **Result: media restoration and Drive synchronization remain blocked by missing inputs/access; no files or production assets were changed.**

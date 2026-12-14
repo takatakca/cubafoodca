@@ -1,3 +1,11 @@
+## 2026-12-14 03:21 EST — cycle 1/3: repository and release baseline
+
+Current repository: `takatakca/cubafoodca`, public and unarchived, default branch `main`. Current published HEAD is `028cdce1a4874e24e93baca764ba188f346e3435`.
+
+Same-SHA GitHub Actions on that exact HEAD: CI #38951431302 SUCCESS; Sitemap #38951431292 SUCCESS; MochaHost deploy #38951431325 SUCCESS; Browser QA #38951538410 SUCCESS. All four workflows completed on 2026-10-16 and match the SHA. These are historical release results, not proof of current LIVE state.
+
+Independent read-only public checks were blocked in this session: apex and www hostname resolution failed with `curl: (6) Could not resolve host`; browser-open requests for health, robots, sitemap, routes and a negative route were inaccessible. Therefore no current HTTP/canonical/route/health value is asserted. Full LIVE certification remains withheld until fresh evidence is possible and passes.
+
 ## 2026-12-14 03:06 EST — cycle 3: authentic media availability and Drive connector
 
 **Result: media restoration and Drive synchronization remain blocked by missing inputs/access; no files or production assets were changed.**

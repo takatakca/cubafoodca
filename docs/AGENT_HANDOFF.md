@@ -1,3 +1,16 @@
+## 2026-12-14 03:21 EST — cycle 1/3: main HEAD and release-evidence recheck
+
+**Result: repository access is healthy; current LIVE identity remains unverified from this session. This is a documentation-only checkpoint, not a release.**
+
+- Repository metadata confirms public, unarchived `takatakca/cubafoodca`, default branch `main`, and current main HEAD `028cdce1a4874e24e93baca764ba188f346e3435`. The HEAD is the 2026-10-16 documentation/QA commit; no newer main commit was returned.
+- Exact-SHA Actions for that HEAD are all completed SUCCESS: CI [38951431302](https://github.com/takatakca/cubafoodca/actions/runs/38951431302), sitemap [38951431292](https://github.com/takatakca/cubafoodca/actions/runs/38951431292), MochaHost deploy [38951431325](https://github.com/takatakca/cubafoodca/actions/runs/38951431325), Browser QA [38951538410](https://github.com/takatakca/cubafoodca/actions/runs/38951538410). Each run's head SHA matches `028cdce1...`; these are 2026-10-16 results and are **historical**, not a claim that the same release is live now.
+- Direct read-only checks from this session could not resolve either `cubafood.ca` or `www.cubafood.ca`: `curl: (6) Could not resolve host`. Browser-open requests to `/healthz`, `/robots.txt`, `/sitemap.xml`, sampled routes and a negative route also returned “URL is not accessible via this tool.” No current HTTP status, canonical, route or public release-SHA result is inferred from these failed attempts.
+- The latest historical public campaign is treated separately and is reviewed in cycle 2 below; do not replace a failed LIVE proof with the older October deployment success.
+- This checkpoint is published only on the existing documentation branch for PR #16, not on `main`; no push-to-main deployment, merge, DNS, host, secret, database or production change was performed.
+
+### Next verification
+Inspect the current open PR heads and exact-head CI, then compare candidate CI with the most recent public-evidence run and its failed job logs. Keep all candidate branches unmerged.
+
 ## 2026-12-14 03:06 EST — cycle 3: authentic media availability and Drive connector
 
 **Result: media restoration and Drive synchronization remain blocked by missing inputs/access; no files or production assets were changed.**
