@@ -1,5 +1,23 @@
 # CUBAFOOD.CA — task queue
 
+## Current P0/P1 queue — 2026-12-14 02:31 HNE
+
+| Priority | Status | Next action / acceptance |
+|---|---|---|
+| P0 | BLOCKED — owner | Resolve issue #22 explicitly: A = agricultural initiative in Matanzas, or B = separate restaurant with distinct legal identity, canonical domain/repository, and owner-approved current menu. No inferred choice. |
+| P0 | BLOCKED — source/rights | Obtain exactly five authentic MP4s and five JPG posters with provenance, rights, and consent; verify all 10 against `deploy/cubafood-media.sha256` using existing PR #20 tooling. Public latest check: 0/10. |
+| P0 | BLOCKED — operator evidence | Authorized read-only inspection of actual serving origin, repo/ref, build SHA, trigger, active image, rollback and media volume. Main currently documents MochaHost; PR #19 claims Coolify/Contabo but its own gate says the current configuration was not inspected. No reset or secret access. |
+| P0 | BLOCKED — explicit authorization | PR #19 and stacked PR #23 remain draft. Require separate owner approval to merge and deploy; green CI is not permission and not LIVE proof. PR #2 is already merged and requires no further merge. |
+| P0 | FAILED — public LIVE | Latest health: apex/www HTTP 200 but release SHA null; latest pages: 56 findings/29 pages; latest media: 0/10. After authorized release, require fresh 4/4 workflow gates, exact expected SHA on both hosts, 29/29 canonical and one-main checks, 10/10 HTTP/MIME/SHA, and 5/5 video playback. |
+| P1 | BLOCKED — intake #17/#21 | Keep separate from release. Require approved FR/EN/ES privacy/consent, staging PostgreSQL/SMTP, trusted-edge/origin isolation, RLS/grants and TAKATAK #161 contract proof. |
+
+PR #2 CI evidence: run `38037453652` / job `114170766921` SUCCESS; branch `codex/mochahost-ssh-ipv4` exists, but PR #2 is merged. Current main `028cdce1a4874e24e93baca764ba188f346e3435`.
+
+Competitor context: CARE She Produces Too is a Matanzas sector comparator; IRACUBA and Mandao are adjacent commercial delivery benchmarks, not direct competitors to scope A. Do not copy their menu, price, payment, delivery or coverage promises.
+
+---
+
+
 Read alongside `PROJECT_STATUS.md` and `AGENT_HANDOFF.md`. Choose the first **unclaimed, executable** item, and document evidence.
 
 | Priority | Status | Acceptance |
