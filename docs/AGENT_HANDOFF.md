@@ -1,3 +1,15 @@
+## 14 décembre 2026, 06 h 03 HNE — média décoratif et réduction des mouvements (suivi indépendant de PR #17)
+
+- Dépôt/branche : `takatakca/cubafoodca`, `fix/cubafood-reduced-motion-media-20261214`.
+- Base exacte : PR #17, commit `d80c534a30b82d0ad2ad3cf420b0a866db1ba16e`; `main` reste `028cdce1a4874e24e93baca764ba188f346e3435`.
+- Périmètre déjà couvert par PR #17 : médias sûrs (fallback si fichier absent), vérification de disponibilité, `preload="none"` des lecteurs manuels et tests de fallback. Ne pas dupliquer ces changements.
+- Lacune isolée : les vidéos décoratives `SafeVideo` héritent encore de `autoPlay` sans consulter `prefers-reduced-motion`. La feuille CSS coupe les animations, mais ne stoppe pas le média.
+- Correctif candidat : attendre la lecture de `matchMedia("(prefers-reduced-motion: reduce)")` avant d'ajouter l'attribut autoplay; mettre en pause immédiatement si la préférence devient « reduce »; reprendre seulement si l'utilisateur repasse à « no-preference ». Si `matchMedia` est absent, conserver le repli normal après hydratation. Les lecteurs manuels ne changent pas.
+- Commits : `edf26cd1afdadaba5369acfff2190ac370e820af` (SafeVideo) et `c35dd8087e24a53f318331d4307c109202102c5e` (tests). Tests ajoutés : helper des quatre états et SSR sans attribut autoplay avant détection de préférence.
+- Vérification : CI et sitemap exact-head à obtenir; aucun test local revendiqué. Cette branche ne déclenche pas le workflow de déploiement (base PR #17, pas main); aucune fusion, activation ou modification de production.
+- Blocages séparés : issue #22 reste ouverte sans décision A/B de Matt; origine publique non accessible via l'outil Web/navigateur connecté; accès Google Docs a renvoyé 429 à la tentative de lecture de cette passe. Ces limites ne sont pas interprétées comme une panne du site.
+- Suite : confirmer les runs CI/sitemap sur le HEAD final; créer un PR draft empilé sur #17; actualiser et relire les deux journaux Drive avec contrôle de révision; garder tout non fusionné/non déployé.
+
 ## 11 décembre 2026, 00 h 21 HNE — reprise de preuve LIVE sans action production
 
 ### Avant le contrôle
