@@ -54,3 +54,17 @@ test("the only remote access before preflight is read-only media retrieval", () 
   assert.doesNotMatch(mediaSeed, /\bssh\s+-4\b/);
   assert.doesNotMatch(mediaSeed, /\b(?:mkdir|rm|mv|ln|touch)\b[^\n]*\$CUBAFOOD_APP_ROOT/);
 });
+
+
+test("rollback does not rewind a release that never activated", () => {
+  assert.ok(rollback.length > 0, "Missing rollback step");
+  assert.match(rollback, /TARGET_RELEASE="\$APP_ROOT\/releases\/\$RELEASE_ID"/);
+  assert.match(rollback, /CURRENT_RELEASE="\$\(readlink -f "\$APP_ROOT\/current" \|\| true\)"/);
+  assert.match(rollback, /if \[ "\$CURRENT_RELEASE" != "\$TARGET_RELEASE" \]; then/);
+  assert.match(rollback, /Failed deployment never became current; leaving the active release unchanged\./);
+  assert.match(rollback, /APP_ROOT='\$CUBAFOOD_APP_ROOT' RELEASE_ID='\$RELEASE_ID' bash -s/);
+
+  const guardIndex = rollback.indexOf('if [ "$CURRENT_RELEASE" != "$TARGET_RELEASE" ]; then');
+  const rollbackSwitchIndex = rollback.indexOf('ln -s "$PREVIOUS_RELEASE" "$APP_ROOT/current.new"');
+  assert.ok(guardIndex >= 0 && rollbackSwitchIndex > guardIndex);
+});
