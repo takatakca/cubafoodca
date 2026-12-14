@@ -36,13 +36,27 @@ async function clickSelector(evaluate, selector, label) {
 }
 
 async function pressKey(send, key, code, virtualKey, text = "") {
-  const event = { key, code, windowsVirtualKeyCode: virtualKey, nativeVirtualKeyCode: virtualKey };
-  await send("Input.dispatchKeyEvent", {
+  const down = {
     type: text ? "keyDown" : "rawKeyDown",
-    ...event,
-    ...(text ? { text, unmodifiedText: text } : {}),
+    modifiers: 0,
+    windowsVirtualKeyCode: virtualKey,
+    code,
+    key,
+    text,
+    unmodifiedText: text,
+    autoRepeat: false,
+    location: 0,
+    isKeypad: false,
+  };
+  await send("Input.dispatchKeyEvent", down);
+  await send("Input.dispatchKeyEvent", {
+    type: "keyUp",
+    modifiers: 0,
+    key,
+    windowsVirtualKeyCode: virtualKey,
+    code,
+    location: 0,
   });
-  await send("Input.dispatchKeyEvent", { type: "keyUp", ...event });
 }
 
 async function chooseLanguage(evaluate, lang, expectedPlayLabel) {
@@ -57,6 +71,7 @@ async function chooseLanguage(evaluate, lang, expectedPlayLabel) {
 await withChrome(async ({ send, evaluate }) => {
   const navigation = await send("Page.navigate", { url: targetUrl });
   assert.ok(!navigation.errorText, `Cannot open playback fixture: ${navigation.errorText}`);
+  await send("Page.bringToFront");
   await until(
     evaluate,
     'document.readyState === "complete" && document.querySelector("#fixture-ready")?.textContent.includes("READY") && window.__cubafoodVideo instanceof HTMLVideoElement',
