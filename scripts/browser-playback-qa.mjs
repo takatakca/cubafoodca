@@ -47,28 +47,18 @@ async function focusSelector(send, evaluate, selector, label) {
   );
 }
 
-async function pressKey(send, key, code, virtualKey, text = "") {
-  const down = {
-    type: text ? "keyDown" : "rawKeyDown",
+async function pressKey(send, key, code, virtualKey) {
+  const event = {
     modifiers: 0,
     windowsVirtualKeyCode: virtualKey,
     code,
     key,
-    text,
-    unmodifiedText: text,
     autoRepeat: false,
     location: 0,
     isKeypad: false,
   };
-  await send("Input.dispatchKeyEvent", down);
-  await send("Input.dispatchKeyEvent", {
-    type: "keyUp",
-    modifiers: 0,
-    key,
-    windowsVirtualKeyCode: virtualKey,
-    code,
-    location: 0,
-  });
+  await send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...event });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", ...event });
 }
 
 async function chooseLanguage(evaluate, lang, expectedPlayLabel) {
@@ -117,7 +107,7 @@ await withChrome(async ({ send, evaluate }) => {
     return true;
   })()`);
   await focusSelector(send, evaluate, buttonSelector, "editorial hero play button");
-  await pressKey(send, "Enter", "Enter", 13, "\\r");
+  await pressKey(send, "Enter", "Enter", 13);
   try {
     await until(
       evaluate,
@@ -147,7 +137,7 @@ await withChrome(async ({ send, evaluate }) => {
   assert.equal(await evaluate(`${button}?.textContent.trim()`), "Pause background video");
   assert.equal(await evaluate('document.querySelector("header video")?.paused'), false);
 
-  await pressKey(send, " ", "Space", 32, " ");
+  await pressKey(send, " ", "Space", 32);
   await until(
     evaluate,
     `${button}?.getAttribute("aria-pressed") === "false" && ${button}?.getAttribute("aria-busy") === "false"`,
