@@ -1,3 +1,18 @@
+## 2026-12-14 02:30 EST — fresh public LIVE proof attempt 14 (terminal, 1/4)
+
+**Status: NOT LIVE-certified / NO-GO.** No production release, merge, DNS, host, data, intake, secret, payment, or email action was taken.
+
+- Source run: [Public production evidence 49018774221](https://github.com/takatakca/cubafoodca/actions/runs/49018774221), latest **attempt 14**, completed 2026-12-14 07:30:55 UTC (02:30:55 EST). Workflow head is candidate PR #19 SHA `d8516d7b012d010f2bcb69db6b86969c57186ed7`; the expected published `main` remains `028cdce1a4874e24e93baca764ba188f346e3435`.
+- `public-health` **FAIL** (job 151470348471): apex and www `/healthz` both return `release_sha:null`; expected exact main SHA `028cdce1a4874e24e93baca764ba188f346e3435`.
+- `public-pages` **FAIL** (job 151470345316): 56 findings on 29 pages — 28 pages have two `<main>` landmarks and 28 pages have no expected canonical link.
+- `public-media` **FAIL** (job 151470396308): all 10 field media URLs fail HTTP/MIME checks; **0/10** verified.
+- `public-source` **SUCCESS** (job 151470349432): 7/7 client assets match the current main build. This does **not** identify the active server release or prove that server SHA is current.
+- Overall public evidence: **1/4 jobs green**. This is a newer terminal attempt than the previous attempt 11 recorded below; findings are unchanged. Do not rerun the public campaign until the serving origin/build SHA and authentic media inputs have materially changed.
+- Candidate-only checks remain distinct: PR #19 SHA `d8516d7...` has CI [49018780518](https://github.com/takatakca/cubafoodca/actions/runs/49018780518) and sitemap [49018780525](https://github.com/takatakca/cubafoodca/actions/runs/49018780525) green. These do not deploy or certify the public origin. PR #16 documentation CI/Sitemap at prior head `4e4c1b66...` passed [49232603445](https://github.com/takatakca/cubafoodca/actions/runs/49232603445) / [49232603603](https://github.com/takatakca/cubafoodca/actions/runs/49232603603); this note update requires its own fresh PR checks.
+
+### Independent next step, not executable from this session
+Operator must first identify the application actually serving apex/www (Coolify candidate vs MochaHost runbook), verify repository/branch/build source/webhook/active release and rollback, and provide the 10 authentic media files to a controlled staging location for PR #20's SHA-256 verifier. Until then, no merge, trigger change, or deployment. PR #17/#21 consent, legal, trusted-edge, real staging database/RLS, SMTP and TAKATAK contract gates remain separate; keep intake disabled.
+
 ## 2026-12-14 ~02:06 EST — follow-up checkpoint: PR #23 verified; runbook conflict identified
 
 **Overall: NOT 100% finalized / NOT LIVE-certified.** No production changes.
