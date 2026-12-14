@@ -1,5 +1,21 @@
 # CUBAFOOD.CA — project status
 
+## Current snapshot — 2026-12-14 02:31 HNE
+
+**NOT COMPLETE — NOT CERTIFIED 100% LIVE.** Current main SHA: `028cdce1a4874e24e93baca764ba188f346e3435`. Repository identity remains the Canada–Cuba agricultural development initiative in Matanzas, not an established restaurant ordering platform. Issue #22 remains OPEN; no explicit owner A/B decision is recorded.
+
+- PR #2 is already merged; branch `codex/mochahost-ssh-ipv4` still exists at `d2005f2c57b7b1263504b7086eabd5c13cdb9696`. CI run `38037453652` and `verify` job `114170766921` SUCCESS; merge commit is an ancestor of main (90 ahead, 0 behind).
+- Public evidence run `49018774221`: health HTTP 200 on apex/www but `release_sha=null`; fresh pages check 56 findings across 29 pages (duplicate main and missing canonical); fresh media check 0/10. The older 7/7 client fingerprint does not prove the server build.
+- Origin is unresolved: main docs/workflow describe MochaHost; PR #19 changes that path to manual-only and labels Coolify/Contabo as current, but the actual Coolify application, trigger, active image, rollback and media volume were not inspected. Do not claim either as the verified current origin.
+- PR #18–#21 and #23 remain OPEN/DRAFT. Green CI is not a live deployment. PR #23 is stacked on #19 and only hardens release-SHA attestation.
+- Ten authentic field media and their rights/provenance remain unverified publicly. #17/#21 intake work remains gated by staging, consent/privacy, trusted-edge, RLS/grants, SMTP and TAKATAK #161.
+- Competitor check: CARE She Produces Too is a Matanzas sector peer; IRACUBA and Mandao are commerce benchmarks, not direct competitors to the current agricultural scope.
+
+**Next:** explicit owner A/B decision (#22); approved originals and rights; authorized read-only origin/build/rollback/volume evidence; separate PR #19/#23 merge and deploy approvals; then fresh 4/4 public verification, exact SHA on apex/www, 29/29 pages, 10/10 media and 5/5 video. No commerce implementation until scope and authoritative operating data are approved.
+
+---
+
+
 **Snapshot:** 2026-10-14. Repository: `takatakca/cubafoodca`; published branch: `main`.
 
 ## Last independently confirmed production baseline
