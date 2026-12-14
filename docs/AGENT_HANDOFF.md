@@ -1,5 +1,22 @@
 # CUBAFOOD.CA — Agent handoff
 
+## Current successor snapshot — 2026-12-14 02:31 HNE
+
+**Status: NOT COMPLETE — NOT CERTIFIED 100% LIVE.** Current `main` is `028cdce1a4874e24e93baca764ba188f346e3435`. The project is the Canada–Cuba agricultural initiative in Matanzas; issue #22 remains OPEN with no explicit owner A/B selection. Do not add restaurant commerce, menu, price, checkout, payment, pickup, or delivery claims.
+
+PR #2 is already merged. Its existing branch `codex/mochahost-ssh-ipv4` remains at `d2005f2c57b7b1263504b7086eabd5c13cdb9696`; CI `38037453652` and job `114170766921` passed. Merge commit `36746157c68e4e786463e8abd4423c8a47a47f30` is an ancestor of main (90 ahead, 0 behind). No merge action is pending for PR #2.
+
+Fresh public GET-only checks on run `49018774221`: health job `151470348471` returned HTTP 200 on apex/www but `release_sha=null`; pages job `151470345316` found 56 issues across 29 pages (two main landmarks and no canonical on each); media job `151470396308` verified 0/10. The 7/7 client-asset fingerprint is an older result and does not identify the server release. Public LIVE remains uncertified.
+
+Origin remains contradictory: main runbook/workflow describes MochaHost and push-to-main deployment; PR #19 candidate makes that workflow manual-only and labels Coolify/Contabo as current, but the release-gate review says current app config, trigger, image, rollback, and media volume were not inspected. Do not infer origin from the public domain or a historical IP. No Coolify re-probe was performed.
+
+PR #18/#19/#20/#21/#23 remain OPEN/DRAFT; their green CI is candidate/offline evidence only. PR #23 is stacked on #19 and does not prove the deployed image. Authentic media and rights remain missing. Competitor check: CARE She Produces Too is a Matanzas sector comparator; IRACUBA and Mandao are adjacent commerce benchmarks only, not direct competitors to scope A.
+
+**Next exact actions:** owner A/B decision on #22; approved ten original media and rights/provenance; authorized read-only proof of actual origin/build/trigger/rollback/volume; separate merge and deploy authorization; then fresh 4/4 public acceptance (exact SHA on both hosts, 29/29 pages, 10/10 media, 5/5 video). Keep intake #17/#21 separate until staging, privacy/consent, trusted-edge, RLS/grants, SMTP, and TAKATAK #161 are proven. No merge/deploy/reset/email/purchase/external message/production mutation without explicit authorization.
+
+---
+
+
 **Updated:** 2026-10-16 · Repository: `takatakca/cubafoodca` · Branch: `main`.
 
 ## Last verified production release
