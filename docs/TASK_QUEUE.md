@@ -1,3 +1,16 @@
+## Current P0/P1 queue — 2026-12-14 07:15 HNE
+
+| Priority | Status | Next action / acceptance |
+|---|---|---|
+| P0 | BLOCKED — owner | Resolve issue #22 explicitly: A = Matanzas agricultural initiative or B = distinct restaurant identity. No inferred commerce. |
+| P0 | BLOCKED — source/rights | Obtain five authentic MP4s and five JPG posters with provenance, rights and consent; run PR #20 verifier for 10/10 SHA-256. Drive exact-name/image searches returned no originals. |
+| P0 | BLOCKED — operator | Authorized read-only proof of serving origin, repo/ref, build SHA, trigger, rollback image and media volume; MochaHost vs Coolify/Contabo unresolved. |
+| P0 | BLOCKED — authorization | PR #19 and #23 remain Draft; require separate owner approvals to merge and deploy. PR #30 is a safe manual-only preflight candidate, not permission. |
+| P0 | FAILED — public LIVE | Run 49018774221 attempt 18: health apex/www HTTP 200 but SHA null; pages 56/29 findings; media 0/10. After authorized release require fresh 4/4, exact SHA both hosts, 29/29 one-main/canonical, 10/10 HTTP/MIME/SHA and 5/5 video playback. |
+| P1 | CANDIDATE — PR #29 | Hero video accessible retry feedback, EN/ES/FR; exact CI/sitemap SUCCESS; remain Draft until review. |
+| P1 | CANDIDATE — PR #30 | Manual-only workflow + local Nitro SHA preflight before SSH; exact CI/sitemap SUCCESS; no dispatch/production action. |
+| P1 | BLOCKED — intake #17/#21 | Separate staging PostgreSQL/SMTP, FR/EN/ES legal consent, trusted-edge/origin isolation, RLS/grants and TAKATAK #161 evidence. |
+
 # CUBAFOOD.CA — task queue
 
 ## Current P0/P1 queue — 2026-12-14 02:31 HNE
