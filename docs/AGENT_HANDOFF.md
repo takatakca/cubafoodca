@@ -1,4 +1,4 @@
-## 14 décembre 2026, 12 h 15 HNE — PR #31 : correction du serveur de fixture navigateur (active)
+## 14 décembre 2026, 12 h 18 HNE — PR #31 : Vite de test isolé, deuxième CI en attente (active)
 
 - Dépôt/PR : `takatakca/cubafoodca`, branche `fix/cubafood-media-a11y-reconcile-20261214`, PR #31 OPEN/DRAFT/NON MERGED; base exacte PR #28 `d7bfa1be119724ae6828b84c5e91f01a213192f4`; HEAD avant cette passe `dd8e3ef67c84e51be96859311c3220cd6c7f0184`.
 - Périmètre demandé : vérifier dans un vrai navigateur l'activation manuelle, l'état accessible play/pause, le pending `aria-busy`, les touches Enter/Espace et les messages d'échec EN/ES/FR après rejet de `HTMLMediaElement.play()`, avec retry.
@@ -9,7 +9,9 @@
 - Le dossier découvert `ALL MY PHOTO` contient un seul MP4 direct, `20250228_213645.mp4` (5 625 764 octets). Son SHA-256 Drive `50e008f11ae271dc615ed5d4d62d142fe21d4aa24ee0e7703726613207aa9da1` ne correspond à aucun des cinq hashes vidéo du manifeste; il n'est donc pas compté comme original. Aucun formulaire de cession, crédit, consentement de personne filmée ou provenance éditoriale n'a été identifié dans les recherches effectuées. Posséder un fichier dans Drive ne prouve pas les droits.
 - Décision d'identité A/B issue #22 laissée à Matt. Aucun merge, déploiement, dispatch, DNS, DB, SMTP, secret, formulaire/commande, paiement, achat, courriel, reset ou logout.
 
-Suite : corriger le 404 par le Vite root isolé, exécuter le test Chrome dans CI sur le nouveau SHA exact de PR #31; lire CI et sitemap sur ce même SHA; noter explicitement que les originaux/droits restent non certifiés et poursuivre la recherche sans promouvoir de simples photos de Drive en médias CUBAFOOD.
+Correction appliquée sur le head `ef4662ca10c1aa556de3223ef69af968ae5811d2` : config Vite minimal propre à `tests/browser`, plugin React, alias `@` vers `src`, accès FS borné au dépôt et sans TanStack Start/Nitro. Le run `49347291322` a échoué avant interaction avec 404; l'URL de la commande Node est maintenant alignée sur la racine de fixture. Le nouveau CI exact-head est à vérifier.
+
+Suite : vérifier CI et sitemap sur le nouveau SHA; si le test passe, relever les étapes et publier les résultats dans les journaux; sinon corriger uniquement le test. Les originaux/droits restent non certifiés.
 
 
 ## 14 décembre 2026, 06 h 23 HNE — rejet de lecture vidéo manuelle (suivi indépendant de PR #27)
