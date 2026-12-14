@@ -1,5 +1,10 @@
 # CUBAFOOD.CA — task queue
 
+## PR #30 final exact-head evidence — 2026-12-14
+| Priority | Status | Acceptance / next action |
+|---|---|---|
+| P0 | PR #30 HEAD `54995e86155ce0d66b5b0cabd012a5eb5d7b656f` OPEN/DRAFT; CI 49303838898 SUCCESS + Sitemap 49303838932 SUCCESS | Exact-head candidate checks green (CI job 151702932771 all 17 steps; sitemap job 151702895060). Still stacked on #19; no merge/deploy. Previous IN_PROGRESS and older-head run results are superseded. |
+
 ## PR #30 re-verification delta — 2026-12-14
 | Priority | Status | Acceptance / next action |
 |---|---|---|
