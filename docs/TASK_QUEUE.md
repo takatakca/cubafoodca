@@ -1,5 +1,25 @@
 # CUBAFOOD.CA — task queue
 
+## Current decision-ready queue — 2026-12-14 (supersedes older rows where they conflict)
+
+| Priority | Status | Acceptance / next action |
+|---|---|---|
+| P0 | BLOCKED — owner #22 | Explicit A/B product identity decision. A = agricultural Canada–Cuba initiative in Matanzas; B = separate Montréal restaurant requiring its own legal identity/domain/repository and approved data. No menu, commerce, pricing or fulfilment additions until resolved. |
+| P0 | BLOCKED — operator access | Authorized read-only confirmation of actual production origin/app, repository/ref, deployed build SHA, unique trigger, rollback image/path and media volume. No DNS, restart or Coolify mutation. |
+| P0 | BLOCKED — authentic field assets | Provide five original MP4s and five original JPG posters with rights, provenance, dates and consent; run PR #20 staged-media verifier; require 10/10 SHA-256 matches before and after build. No synthetic substitutions. |
+| P0 | BLOCKED — separate owner approvals | PR #19 stays OPEN/DRAFT. Obtain explicit merge approval and separate deployment approval only after origin/rollback/media are proven. After an authorized release, require fresh public 4/4 proof, exact SHA on apex/www, 29 canonicals/one main and 10/10 HTTP/MIME/SHA media. |
+| P0 | BLOCKED — legal/security/staging | PR #17/#21 remain non-live until approved trilingual privacy/consent/retention terms, trusted-edge anti-abuse, RLS/grants migration, real isolated staging PostgreSQL/SMTP and tests are evidenced. #14/#161 closure is not proof of completion. |
+| P1 | OPEN — media accessibility | PR #25–#29 remain drafts; reconcile overlapping #28/#29 edits before merge. Validate keyboard/mobile controls, reduced motion and rejected-play retry with real browser evidence. |
+| P1 | OPEN — SEO/route acceptance | After approved release, verify each of 29 URLs, unique correct canonical, exactly one main landmark, robots, sitemap, links and genuine 404. Search Console requires owner access. |
+| P1 | OPEN — performance evidence | PR #27 async decoding is not merged. Obtain fresh Lighthouse/Core Web Vitals and media loading/playback measures; no current performance certification. |
+| P2 | OWNER EVIDENCE | Publish land area, institutional approvals, partner identities, operational reports or crop/aid outcomes only when documented and dated. |
+
+**Execution boundary:** current branch update is documentation-only. Do not push these notes to `main` because main's deployment workflow triggers on push. No merge, deploy, DNS, Coolify/host action, remote SQL, SMTP, live form POST, secret access, purchase, payment or email.
+
+**Drive:** `DISABLED_BY_ADMIN` / `NOT_AVAILABLE`; no synchronization/read-back possible in this session.
+
+---
+
 Read alongside `PROJECT_STATUS.md` and `AGENT_HANDOFF.md`. Choose the first **unclaimed, executable** item, and document evidence.
 
 | Priority | Status | Acceptance |
