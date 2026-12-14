@@ -262,3 +262,60 @@ Independent read of `.github/workflows/deploy-mochahost.yml` at this head confir
 This corrects the earlier broad wording “before any SSH”: the safe boundary is **before any remote deployment mutation**; a read-only remote-to-local media copy is permitted by the candidate workflow. It does not prove that the old MochaHost release is the current origin, that Coolify/Contabo is correctly configured, or that the original files have current rights/provenance/consent. The manual workflow was not dispatched. No merge, SSH, upload, activation, deployment or production change occurred.
 
 The public run `49018774221` attempts 20–21 remains FAILURE: health SHA null on both hosts, 56 findings across 29 pages, 0/10 public media; the fresh 7/7 client fingerprint does not assess the server. Main remains `028cdce1a4874e24e93baca764ba188f346e3435`. Issue #22 remains OPEN without an explicit owner A/B decision. The owner/operator, authentic-media and separate merge/deploy gates remain unchanged.
+
+## 2026-12-14 — Exact-head review PR #17 / #21 / #31 and issue #22 A/B matrix
+
+### Repository and decision state
+- Canonical repository: `takatakca/cubafoodca`; `main` remains `028cdce1a4874e24e93baca764ba188f346e3435`.
+- Issue [#22](https://github.com/takatakca/cubafoodca/issues/22) remains OPEN with 17 comments; its latest recorded update is `2026-12-14T09:23:31Z`. The latest comment does not record an explicit owner A/B selection.
+- The current main-branch product evidence describes the Canada–Cuba agricultural / food-sustainability initiative in Matanzas. `/food-for-families` is described as a future goal, not an active distribution service. The similarly named Montréal restaurant listing is not proven to be the same legal or operating entity.
+
+### Exact-head PR review
+
+**PR #17 — [Cuba Food: isolated service and accessibility finalisation](https://github.com/takatakca/cubafoodca/pull/17)**
+- OPEN / DRAFT / not merged; head `d80c534a30b82d0ad2ad3cf420b0a866db1ba16e`; base `main` at `028cdce1a4874e24e93baca764ba188f346e3435`.
+- Scope: 148 commits, 95 files, +4,281 / -622. This is a broad candidate combining application, intake, media and deployment/release changes.
+- Exact-head Actions: [CUBAFOOD CI 48720287324](https://github.com/takatakca/cubafoodca/actions/runs/48720287324) SUCCESS (verify job 149764748328); [Sitemap 48720287438](https://github.com/takatakca/cubafoodca/actions/runs/48720287438) SUCCESS (job 149764749053); [service lockfile 48720287449](https://github.com/takatakca/cubafoodca/actions/runs/48720287449) SUCCESS (job 149764748567). All steps in the main CI job completed SUCCESS.
+- Review findings: `.github/workflows/deploy-mochahost.yml` in this PR still has `push: branches: [main]` plus `workflow_dispatch` and a `production` environment. Merging it to main would trigger a production workflow; this is not authorized here, and the actual serving origin / trigger remains unresolved between the documented MochaHost path and the reported Coolify/Contabo path.
+- The new intake path is fail-closed behind exact `INTAKE_SERVER_ENABLED === "true"` and a configured trusted-edge proof. PostgreSQL URL validation requires `sslmode=verify-full`; the candidate separates app and worker roles and records consent/outbox events. The confirmation worker contains SMTP transport code but is documented as candidate-only with no scheduler/production entry point.
+- CI's PostgreSQL path is a disposable local cluster (the fixture uses a local Unix socket with `ssl: false`) and an in-memory/simulated mail transport. The staging SQL files are explicitly review-only; the direct-intake revoke is a separate cutover step. No real staging TLS/RLS/grants, proxy, SMTP receipt or legal approval is proven.
+- Documentation drift: the PR body still lists CI and lockfile regeneration as outstanding even though the exact-head CI, sitemap and lockfile workflows above are green. Legal, real staging, origin and LIVE gates remain open.
+
+**PR #21 — [Fail-closed server intake gate with offline composition tests](https://github.com/takatakca/cubafoodca/pull/21)**
+- OPEN / DRAFT / not merged; head `c07a17f765fb947551af99ebf67c6c133af73334`; base branch is PR #17's branch at exact SHA `d80c534a30b82d0ad2ad3cf420b0a866db1ba16e`.
+- Scope: 6 files, +270 / -41. It is explicitly stacked on #17 and must not be treated as an independent main-ready change.
+- Exact-head Actions: [CUBAFOOD CI 49204701470](https://github.com/takatakca/cubafoodca/actions/runs/49204701470) SUCCESS (verify job 151370137409); [Sitemap 49204701352](https://github.com/takatakca/cubafoodca/actions/runs/49204701352) SUCCESS (job 151370137005). All steps completed SUCCESS.
+- Review findings: strict envelope parsing rejects body-supplied proof/header fields; the server request gate validates activation, intake type, consent purpose, trusted-edge header and row schema before lazily creating the database service. Six composition tests use injected fake services and synthetic inputs.
+- Explicit remaining gap: tests do not prove the real proxy strips client-supplied proof headers, injects its own high-entropy proof, enforces rate/bot policy or is the only origin ingress. They also do not prove real staging PostgreSQL/RLS/grants, SMTP, legal consent or privacy approval. Keep intake disabled.
+- Documentation drift: issue #22's body still contains an older #21 head/run reference; the current PR API and exact-head Actions are the SHA and runs recorded above.
+
+**PR #31 — [fix(a11y): reconcile manual video playback feedback](https://github.com/takatakca/cubafoodca/pull/31)**
+- OPEN / DRAFT / not merged; head `dd8e3ef67c84e51be96859311c3220cd6c7f0184`; base branch is PR #28's current head `d7bfa1be119724ae6828b84c5e91f01a213192f4`. PR #28 remains a separate open draft parent.
+- Scope: 2 files, +135 / -13, 2 commits.
+- Exact-head Actions: [CUBAFOOD CI 49323222171](https://github.com/takatakca/cubafoodca/actions/runs/49323222171) SUCCESS (verify job 151771943679); [Sitemap 49323222165](https://github.com/takatakca/cubafoodca/actions/runs/49323222165) SUCCESS (job 151771943753). All steps completed SUCCESS.
+- Review findings: adds an explicit visitor-controlled hero video button; no autoplay, `preload="none"`, pressed/busy state, localized EN/ES/FR failure feedback and retry. The shared helper catches rejected `play()` promises. Tests cover SSR markup, unpublished-media fallback and rejected playback.
+- Remaining gap: these are fixture/SSR tests, not browser playback E2E; the 10 authentic public media assets remain unverified in the latest recorded public evidence. Keep #31 stacked on #28; do not merge it directly to main.
+
+No review submissions or inline review threads were present on PR #17, #21 or #31 at this read. The legacy combined-status endpoint returned no separate status contexts; the exact-head GitHub Actions runs listed above are the CI evidence.
+
+### Issue #22 — neutral A/B identity decision matrix (no selection made)
+
+| Decision | A — agricultural initiative | B — separate Montréal restaurant |
+|---|---|---|
+| Identity supported by current repository evidence | Canada–Cuba agricultural / food-sustainability initiative centred on Matanzas; participation and cooperation pathways. | A third-party Montréal restaurant listing exists, but no evidence establishes that it is the same legal entity, offer or operating system as this repository. |
+| Product boundary | Informational and participation-based. “Food for Families” remains a future goal, not an active distribution service. | Separate restaurant product; do not assume this repository/domain is its canonical system. |
+| Evidence Matt must confirm | Explicitly confirm this repository remains the agricultural initiative and keep commerce out of scope until an approved operating programme exists. | Legal/business identity, canonical domain and repository, plus owner-approved current menu and operating source data. |
+| Additional acceptance evidence | If distribution is later proposed: named operator, approved programme, inventory, service area, fulfilment process and customer terms. | Item names/descriptions, price and currency, taxes, modifiers, allergens/cross-contact, photo rights, location/store mapping, hours, pickup/delivery zones, fees, lead times, cancellation/refund rules and order contact; then isolated order-lifecycle testing. |
+| Safe action before decision | Preserve participation/cooperation content; do not add menu, prices, cart, checkout, payment, pickup, delivery or order promises. | Do not copy the BMBD listing's menu, prices, addresses, hours or claims. Establish the distinct product identity and source first. |
+
+**No A/B choice is recorded or inferred.** Current code evidence aligns with A, but it is not an owner decision.
+
+### Current blockers and stop conditions
+1. Owner's explicit A/B decision on issue #22.
+2. Ten authentic original media files (five MP4 + five JPG) with rights, provenance and consent; latest Drive checkpoint reports 0/10 originals located.
+3. Authorized read-only operator proof of actual serving origin/app, repository/ref, build SHA, unique deploy trigger, active image, usable rollback and media volume.
+4. Real isolated staging proof for PostgreSQL TLS/schema/RLS/grants, trusted-edge/origin isolation, FR/EN/ES privacy/consent and SMTP acceptance/receipt; keep intake disabled until approved.
+5. Separate owner authorization for any future merge and deployment. PR #17/#21 are one intake stack; PR #31 is stacked on #28.
+6. Latest recorded public campaign remains run 49018774221 at 1/4: health returned HTTP 200 but `release_sha=null` on apex and www; pages reported 56 findings across 29 routes; public media 0/10. This review did not rerun the public campaign, and no fresh LIVE proof is claimed.
+
+No application code, main branch, production, DNS, database, SMTP, secret, workflow dispatch, merge, deployment, payment, email, external send, reset or logout was changed or performed.
