@@ -1,3 +1,17 @@
+## Current snapshot — 2026-12-14 (exact-head review)
+
+**NOT COMPLETE — NOT CERTIFIED 100% LIVE.** Main remains `028cdce1a4874e24e93baca764ba188f346e3435`; no merge or deployment.
+
+- #17: OPEN/DRAFT, head `d80c534a30b82d0ad2ad3cf420b0a866db1ba16e`; CI 48720287324, sitemap 48720287438, lockfile 48720287449 SUCCESS. Broad candidate; deploy workflow still has a push-to-main trigger.
+- #21: OPEN/DRAFT, head `c07a17f765fb947551af99ebf67c6c133af73334`, stacked on #17; CI 49204701470 and sitemap 49204701352 SUCCESS. Synthetic fail-closed tests; real edge/staging/legal gates unproven.
+- #31: OPEN/DRAFT, head `dd8e3ef67c84e51be96859311c3220cd6c7f0184`, stacked on #28 head `d7bfa1be119724ae6828b84c5e91f01a213192f4`; CI 49323222171 and sitemap 49323222165 SUCCESS. SSR/fixture tests only.
+- Issue #22 remains OPEN; no owner A/B selection. Do not add restaurant commerce until B is confirmed and authoritative sources are supplied.
+- Latest recorded public evidence remains 1/4 on run 49018774221: release_sha null on apex/www, 56 findings across 29 routes, 0/10 public media. No fresh public probe in this review.
+
+Next gates: owner A/B; ten authentic media with rights/provenance/consent; authorized read-only origin/build/trigger/rollback/volume proof; real staging PostgreSQL/RLS/trusted-edge/SMTP/legal evidence; separate merge/deploy approval. See the exact-head review and A/B matrix in `docs/SUCCESSOR_AUDIT_2026-12-14.md`.
+
+---
+
 ## Current snapshot — 2026-12-14 07:15 HNE
 
 **NOT COMPLETE — NOT CERTIFIED 100% LIVE.** Main SHA `028cdce1a4874e24e93baca764ba188f346e3435`. Fresh public run 49018774221 attempt 18: health HTTP 200 but SHA null on apex/www; 56 findings across 29 pages; 0/10 authentic media. No deployment.
