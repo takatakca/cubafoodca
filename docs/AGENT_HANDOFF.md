@@ -1,3 +1,11 @@
+## Current successor snapshot — 2026-12-14 07:15 HNE
+
+**Status: NOT COMPLETE — NOT CERTIFIED 100% LIVE.** Main `028cdce1a4874e24e93baca764ba188f346e3435`; no merge/deployment.
+
+Fresh public run `49018774221` attempt 18: apex/www health HTTP 200 but release_sha null; pages 56 findings across 29 routes; media 0/10; client source fingerprint is not server SHA. PR #29 and #30 are open Draft candidates with exact-head CI and sitemap SUCCESS: #29 `33493eeda8a18e67adc1d093fd60bad6dcc06f02` (CI 49281121990 / sitemap 49281121741), #30 `8b21cd550ebb629bbaafba3e66b3851992512302` (CI 49283524225 / sitemap 49283524158). PR #30 keeps MochaHost manual-only and verifies local Nitro SHA before SSH; PR #18 remains open and must not be merged independently without workflow reconciliation.
+
+Blockers: issue #22 owner A/B; ten authentic media originals with rights/provenance; authorized read-only Coolify/Contabo origin/source/build/rollback/volume proof; separate merge/deploy authorization. Browser origin context unavailable; runtime DNS resolution unavailable. Drive canonical journals updated and read back. No email, purchase, reset, logout, merge or deployment.
+
 # CUBAFOOD.CA — Agent handoff
 
 ## Current successor snapshot — 2026-12-14 02:31 HNE
