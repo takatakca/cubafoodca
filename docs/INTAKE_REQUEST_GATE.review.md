@@ -1,0 +1,5 @@
+# Intake request gate — offline evidence only
+
+Companion to PR #17. The existing HTTP envelope remains strict; the handler delegates to a server-only request gate. It rejects missing/nonexact activation, invalid intake type, incorrect consent purpose, absent/invalid trusted-edge proof and invalid row fields before invoking the lazy database service factory. The storage layer still validates independently. Factory/write failures expose a generic error and cleanup cannot override the original result.
+
+The existing CI step runs tests/intake-abuse.test.ts, now including six composition tests with injected fake services and synthetic inputs only. Five category paths are exercised. This tests the application's control flow, not production edge configuration, RLS, legal consent, actual rate-limiting, database connectivity or email receipt. No production endpoint is contacted by these tests. The edge must strip incoming proof headers, enforce policy and be the only authorized ingress. Keep INTAKE_SERVER_ENABLED disabled until the separate staging and legal gates are proven and approved. No migration, activation, mail, merge or deployment is authorized by this work.
