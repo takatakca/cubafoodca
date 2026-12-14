@@ -1,3 +1,30 @@
+## 14 décembre 2026, 00 h 42 HNE — synchronisation de continuité, NO-GO LIVE
+
+### État confirmé par lecture GitHub
+
+- Dépôt : `takatakca/cubafoodca`; `main` reste `028cdce1a4874e24e93baca764ba188f346e3435`.
+- PR #17 à #21 : OPEN / DRAFT / non fusionnées. #20 reste empilée sur #19; #21 reste empilée sur #17. Aucun rebase, merge ou changement de code.
+- Contrôles exacts sur les têtes actuelles, événement `pull_request` : PR #17 — CI `48720287324`, verrou service `48720287449`, sitemap `48720287438`; PR #18 — CI `48673113101`, sitemap `48673113166`; PR #19 — CI `49018780518`, sitemap `49018780525`; PR #20 — CI `49201585729`, sitemap `49201585718`; PR #21 — CI `49204701470`, sitemap `49204701352`. Total : 11/11 SUCCESS sur candidats uniquement.
+- Les exécutions `push` de `main` — CI `38951431302`, sitemap `38951431292`, déploiement MochaHost `38951431325` — sont historiques (16 octobre 2026); elles ne prouvent pas la version LIVE actuelle.
+- Preuve publique `49018774221` : 1/4 seulement. `public-source` SUCCESS historique; `public-health`, `public-pages` et `public-media` FAILURE. Dernière mesure documentée (13 décembre 2026, 21 h 49 HNE) : apex et www HTTP 200 avec `release_sha:null`, 56 constats sur 29 pages, médias authentiques 0/10. Les empreintes des fichiers client ne prouvent pas le SHA du serveur.
+- Aucune campagne GET nouvelle n'a été lancée : aucun changement de production n'est attesté et les relèves précédentes interdisent de répéter les sondes sans changement. Les ouvertures web directes et le connecteur Browser n'ont pas fourni d'accès exploitable; ne pas interpréter cela comme un HTTP 503.
+
+### Bloqueurs inchangés
+
+1. Issue [#22](https://github.com/takatakca/cubafoodca/issues/22) OPEN, sans décision propriétaire A/B. Le code actuel décrit une initiative agricole Canada–Cuba à Matanzas; cette cohérence technique ne remplace pas la décision explicite du propriétaire. Aucun menu, prix, panier, checkout, paiement, pickup/livraison ou promesse de commande à ajouter.
+2. Dix médias originaux attendus (cinq MP4 et cinq JPG) : 0/10 authentifiés dans les preuves disponibles. Provenance, droits, crédits, dates et consentements restent à fournir. Après remise autorisée, PR #20 doit prouver 10/10 SHA-256 avant et après build.
+3. Origine de production non établie : `docs/DEPLOYMENT.md` documente MochaHost; les relèves identifient aussi Coolify/Contabo, app `azuneijc8tgcpodlva3ps0vd`. Aucun accès opérateur read-only à la bonne application; repo/ref, SHA de build, déclencheur unique, image de rollback et volume média restent non vérifiés. Aucun changement DNS.
+4. Autorisations distinctes requises pour fusionner PR #19 puis déployer. Après publication autorisée seulement : campagne fraîche 4/4, SHA exact sur apex et www, 29 pages avec canonical conforme et un seul landmark main, 10/10 médias HTTP/MIME/SHA, puis lecture/seek/accessibilité des cinq vidéos.
+5. PR #17/#21 restent séparées : staging PostgreSQL/SMTP réel autorisé, textes légaux et consentements FR/EN/ES approuvés, trusted-edge/direct-origin, RLS/grants et contrat TAKATAK #161 vérifiés. Les tests CI synthétiques ne remplacent pas ces preuves.
+
+### Travail de continuité et notes synchronisées
+
+Vérification read-only des PR, des workflows exact-SHA, des jobs publics et des exécutions historiques de main. La relève conjointe du 14 décembre, 00 h 39 HNE est déjà enregistrée dans [la discussion de PR #19](https://github.com/takatakca/cubafoodca/pull/19#issuecomment-7688881818) et relue dans les deux journaux Google Drive existants (« Suivi de finalisation et blocages » et « Origine publique et médias »); ne pas créer de commentaire ni de document en double. Aucun nouveau lot applicatif ni aucune mutation de production.
+
+Aucun merge, déploiement, DNS, migration, SQL distant, POST de formulaire, secret, courriel, envoi externe, achat, paiement, reset ou déconnexion. inntime.ca et Délices d’Aden restent hors périmètre.
+
+**Verdict : NON TERMINÉ / NO-GO 100 % LIVE.**
+
 ## 11 décembre 2026, 00 h 21 HNE — reprise de preuve LIVE sans action production
 
 ### Avant le contrôle
