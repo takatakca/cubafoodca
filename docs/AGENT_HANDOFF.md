@@ -304,3 +304,12 @@ No production edge, DNS, Supabase, PostgreSQL, SMTP, form submission, migration,
 The follow-up WORKLOG-only commit c07a17f765fb947551af99ebf67c6c133af73334 is now independently verified: CI run 49204701470 SUCCESS and sitemap run 49204701352 SUCCESS on the exact same HEAD. CI job 151370137409 confirms the three new boundary tests passed (strict body proof/header rejection, direct-origin/body-proof rejection before service creation, alternate client header ignored), all six earlier composition cases, the disposable PostgreSQL role/transaction/outbox suite, local build/SHA, SSR 29-page checks, TypeScript and lint. No real SMTP was sent.
 
 PR #21 remains OPEN/DRAFT, unmerged, stacked on PR #17. The PR description now records the exact-head runs and explicitly distinguishes offline tests from real edge proof. The trusted edge still must strip inbound client proof headers, inject its own high-entropy proof and be the only ingress. Current production main still has the legacy browser-to-Supabase write path/grants; the temporary PostgreSQL test is not proof that remote grants have been revoked. No actual edge, RLS, staging or production change was made.
+
+
+## Product-scope gate — GitHub issue #22 (open; owner confirmation required)
+
+The default-branch README and indexed routes identify this repository as the CUBAFOOD.CA Canada–Cuba agricultural development / food-sustainability and participation platform, not a prepared-food storefront. The field-to-family distribution system is described as a future goal, not a verified active delivery service.
+
+A separate public BMBD listing uses the name “Cuba Food” for a Montréal fast-food business. No evidence establishes that it is the same legal/business entity, domain, customer offer or operating system as this agricultural initiative. Do not copy its menu, prices, addresses, phone, allergens, hours, photos or ordering promises into CUBAFOOD.CA. Do not create menu/cart/checkout/payment/delivery flows for this repository without owner confirmation and authoritative restaurant identity/source data.
+
+Issue #22 records the scope decision gate: https://github.com/takatakca/cubafoodca/issues/22. Current working assumption for this repository is scope A (agricultural initiative). If the owner intended scope B (a separate Montréal restaurant), stop and obtain the authoritative repository/domain/legal identity before redoing competitor research or product work. CARE/She Produces Too is the relevant programme comparator only for scope A.
