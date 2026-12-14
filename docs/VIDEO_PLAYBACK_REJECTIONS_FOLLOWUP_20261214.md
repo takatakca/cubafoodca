@@ -33,6 +33,6 @@ The manual player in `src/components/site/media.tsx` and the editorial `MediaSta
 
 ## Verification / release boundary
 
-Exact-head CI and sitemap are pending. No local test run is claimed. No media original/poster/URL/manifest, production, DNS, Coolify/MochaHost, database, SMTP, form, secret, email, purchase, payment, reset, merge or deployment was changed.
+Exact-head verification on code/docs head `10b75d48ad60e52e6548e7e762b77e81743090ca` passed: [CUBAFOOD CI 49275601963](https://github.com/takatakca/cubafoodca/actions/runs/49275601963) SUCCESS (verify job 151604831308) and [Sitemap Integrity 49275601972](https://github.com/takatakca/cubafoodca/actions/runs/49275601972) SUCCESS (sitemap job 151604831678). Production build, built-Nitro health/canonical SSR QA, media fallback/loading tests, TypeScript, lint, simulated rollback and manual recovery checks passed. No local test run is claimed. The subsequent documentation refresh requires CI and sitemap to be checked again on the final branch head. No media original/poster/URL/manifest, production, DNS, Coolify/MochaHost, database, SMTP, form, secret, email, purchase, payment, reset, merge or deployment was changed.
 
 The separate product identity gate [issue #22](https://github.com/takatakca/cubafoodca/issues/22) remains OPEN without a new A/B owner decision. The public apex/www `/healthz`, `/robots.txt` and `/sitemap.xml` endpoints were not accessible through the available Web tool in this pass; this does not establish that the origin is down. Keep PR #28 draft-only and stacked on PR #27.
