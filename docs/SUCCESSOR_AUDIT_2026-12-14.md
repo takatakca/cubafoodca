@@ -1,3 +1,59 @@
+
+## 14 décembre 2026, 14 h 34 HNE — re-vérification indépendante (slot 13/15)
+
+**Verdict : NON FINALISÉ / NO-GO LIVE.** Lecture seule; aucun merge, publication, dispatch de déploiement, changement DNS, Coolify, base, SMTP, secret, formulaire, commande, paiement, courriel, reset ou déconnexion.
+
+### Sources et méthode
+- Relecture préalable des notes GitHub existantes : AGENTS.md, début de WORKLOG.md, docs/AGENT_HANDOFF.md, docs/PROJECT_STATUS.md, docs/TASK_QUEUE.md, docs/DEPLOYMENT.md, docs/DECISIONS.md, docs/TAKATAK_INTEGRATION_STATUS.md sur la branche existante taktak/successor-audit-20261214.
+- Tentative préalable Drive : bibliothèque Files vide (0 fichier), recherche des deux notes canoniques et de CUBAFOOD sans résultat, aucun connecteur Google Drive/Docs dans les outils disponibles et aucun onglet Google Docs dans le navigateur connecté. Les notes Drive n'ont donc pas pu être relues dans cette session; aucune synchronisation Drive n'est revendiquée.
+- Au moins 15 cycles indépendants de lecture seule effectués : API de branche main; listing de PR ouvertes; listing d'issues; 14 requêtes CI par SHA exact (une par PR ouverte); 3 détails de runs push main par SHA exact; lecture issue #22 et commentaires; lecture PR #30; inspection job par job PR30 CI + sitemap; inspection des workflows main/#17/#19/#30; 4 journaux de jobs de la campagne publique; 5 GET HTTP séparés; vérification de l'historique workflow_dispatch. Aucun workflow n'a été relancé.
+
+### Main et décompte actuel
+- Dépôt : takatakca/cubafoodca; branche main SHA exact 028cdce1a4874e24e93baca764ba188f346e3435.
+- **14 PR ouvertes**, toutes OPEN / DRAFT / NON MERGED : #16, #17, #18, #19, #20, #21, #23, #25, #26, #27, #28, #29, #30, #31. Le nombre indiqué dans la demande (13) est dépassé par la création de #31; le compte courant provient de GET /pulls?state=open.
+- Issue #22 OPEN, 22 commentaires, aucun choix explicite du propriétaire A/B dans le corps ou les commentaires examinés.
+- #30 confirmé OPEN / DRAFT / non fusionnée, mergeable; HEAD 54995e86155ce0d66b5b0cabd012a5eb5d7b656f, base PR #19 d8516d7b012d010f2bcb69db6b86969c57186ed7.
+
+### Vérification CI exacte par tête
+
+| PR | Head SHA | Exact-head CI | Exact-head sitemap | Current state |
+|---:|---|---:|---:|---|
+| #16 | 0a24b78b82ebb71dd08a5c558e5c1b1dff2dc005 | [49337901763 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49337901763) | [49337901910 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49337901910) | OPEN / DRAFT / unmerged; docs-only audit branch |
+| #17 | d80c534a30b82d0ad2ad3cf420b0a866db1ba16e | [48720287324 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/48720287324) | [48720287438 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/48720287438) | OPEN / DRAFT / unmerged; service lock 48720287449 SUCCESS; deploy workflow still push-main |
+| #18 | b80bf7f3b2dc5eaff42046cb35c43bdc407da8b6 | [48673113101 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/48673113101) | [48673113166 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/48673113166) | OPEN / DRAFT / unmerged; do not merge independently |
+| #19 | d8516d7b012d010f2bcb69db6b86969c57186ed7 | [49018780518 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49018780518) | [49018780525 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49018780525) | OPEN / DRAFT / unmerged; manual-only deployment workflow, no built-SHA preflight |
+| #20 | b14c87988671620ce0a30b8b3980b63df2512ce6 | [49201585729 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49201585729) | [49201585718 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49201585718) | OPEN / DRAFT / unmerged; offline media verifier only |
+| #21 | c07a17f765fb947551af99ebf67c6c133af73334 | [49204701470 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49204701470) | [49204701352 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49204701352) | OPEN / DRAFT / unmerged; synthetic intake-gate tests only |
+| #23 | 0c31c65e54638ddac0b365a75ad1cf326f0fc3c3 | [49231965668 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49231965668) | [49231965729 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49231965729) | OPEN / DRAFT / unmerged; stacked on #19 |
+| #25 | 15ad1e974776682025a372b5089abc46a1e212b1 | [49273070677 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49273070677) | [49273070715 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49273070715) | OPEN / DRAFT / unmerged; reduced-motion media handling |
+| #26 | edb9ae039af86750b419a95dc3de9bca1d9b8dfc | [49273641108 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49273641108) | [49273641216 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49273641216) | OPEN / DRAFT / unmerged; manual hero play/pause |
+| #27 | bb00a4bbb7b8fddaa74e4d48450ac1132578bbaa | [49273984537 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49273984537) | [49273984439 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49273984439) | OPEN / DRAFT / unmerged; async decoding for lazy images |
+| #28 | d7bfa1be119724ae6828b84c5e91f01a213192f4 | [49276257995 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49276257995) | [49276257913 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49276257913) | OPEN / DRAFT / unmerged; catches rejected manual video playback |
+| #29 | 33493eeda8a18e67adc1d093fd60bad6dcc06f02 | [49281121990 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49281121990) | [49281121741 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49281121741) | OPEN / DRAFT / unmerged; localized playback failure and retry feedback |
+| #30 | 54995e86155ce0d66b5b0cabd012a5eb5d7b656f | [49303838898 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49303838898) | [49303838932 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49303838932) | OPEN / DRAFT / unmerged; manual-only plus local built-SHA preflight |
+| #31 | 6edbbd6fbee9db0210919f502eec52f4fd8e2bef | [49350727595 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49350727595) | [49350727773 SUCCESS](https://github.com/takatakca/cubafoodca/actions/runs/49350727773) | OPEN / DRAFT / unmerged; headless Chrome fixture QA, mocked media API |
+
+Tous les couples CI + sitemap ci-dessus sont SUCCESS sur les SHA exacts. Cela prouve les contrôles candidats seulement, pas un build servi ou un déploiement LIVE. Pour main, les runs push exact-SHA CI 38951431302, sitemap 38951431292 et déploiement MochaHost 38951431325 sont SUCCESS sur le SHA actuel, mais datent du 16 octobre 2026; ils sont historiques et ne prouvent pas le runtime public actuel.
+
+### PR #30 — reconciliation du déploiement
+- Le workflow dans le HEAD #30 a workflow_dispatch uniquement. Il ne s'exécute pas sur push. Le préflight démarre le serveur Nitro construit en local et vérifie /healthz.release_sha === $RELEASE_SHA avant toute mutation distante; les tests de sécurité du workflow, build, TypeScript, lint et récupération manuelle ont tous réussi dans CI #30.
+- Le seul accès distant pré-préflight est le SCP média remote-to-local documenté, destiné à lire les dix médias depuis l'ancien répertoire actif. La préparation de dossiers, l'upload et l'activation restent après le préflight local.
+- Aucun run de déploiement #30 n'a été dispatché. La recherche de runs workflow_dispatch renvoie seulement un ancien run du 2 octobre sur un SHA main sans lien avec le HEAD #30.
+- Contraste important : workflow actuel de main conserve push: branches: [main]; la branche candidate #17 conserve aussi push main. Le workflow de #19 est manuel mais ne comporte pas encore le préflight SHA du #30. Ne pas fusionner #17/#18 ou fusionner le stack #19 sans réconcilier ces voies; aucun déclenchement accidentel n'est autorisé.
+
+### Production publique — dernier log public connu et sondes de cette session
+- Dernière campagne complète connue : [run 49018774221, tentative 18](https://github.com/takatakca/cubafoodca/actions/runs/49018774221), job logs relus. public-health : apex et www HTTP 200, ok:true, mais release_sha:null des deux côtés contre SHA attendu main 028cdce1...; job FAILURE. public-pages : 56 anomalies, 28 pages avec deux landmarks main et 28 canonicals absentes/non conformes; job FAILURE. public-media : 0/10, les dix MP4/JPG retournent HTTP 404 ou URL/MIME invalide; job FAILURE. public-source : 7/7 fichiers JS/CSS clients compatibles, mais le log indique explicitement « Server release not assessed »; ce n'est pas une attestation SHA serveur.
+- Cinq nouveaux GET distincts tentés : https://cubafood.ca/healthz, https://www.cubafood.ca/healthz, https://cubafood.ca/robots.txt, https://cubafood.ca/sitemap.xml, https://cubafood.ca/. Tous ont échoué avant HTTP, code curl 6 « Could not resolve host »; HTTP=000, aucune IP distante. L'outil Web a également marqué ces URLs inaccessibles. **Ceci est une limite DNS du runtime de vérification, pas une preuve que le site est en panne ou accessible.** Aucun GET réussi frais n'est revendiqué.
+
+### Portes encore fermées
+1. Matt doit décider explicitement sur #22 : A = initiative agricole Canada–Cuba à Matanzas dans ce dépôt; B = entreprise/restaurant distinct avec identité légale, domaine et dépôt canonique vérifiés. Le code supporte A, mais l'audit ne choisit pas pour Matt. Aucun menu, prix, panier, checkout, paiement, pickup/livraison ou promesse de commande ne doit être ajouté avant choix B et sources approuvées.
+2. Opérateur autorisé : fournir des preuves de lecture seule de la vraie application/origine (Coolify/Contabo vs MochaHost), repo/ref, SHA build/servi, déclencheur unique, image de rollback et volume médias. Aucun accès opérateur exploitable depuis cette session.
+3. Fournir 5 vidéos MP4 + 5 affiches JPG originaux avec provenance, droits, crédits, dates et consentements; vérifier 10/10 SHA-256 avec le manifeste PR #20. CI offline ne fournit aucun média.
+4. Autorisations distinctes de Matt : merge du stack désigné puis publication seulement après origine/rollback/media prêts. Le succès CI ne vaut pas autorisation.
+5. PR #17/#21 restent un chantier distinct : vraie staging PostgreSQL/RLS/grants, SMTP contrôlé, avis/consentement légal FR/EN/ES, trusted-edge/direct-origin, limitation abus et contrat TAKATAK #161. Tests synthétiques seuls.
+6. Après publication autorisée seulement : nouvelle campagne publique fraîche 4/4, SHA exact apex + www, 29/29 pages avec canonical correcte et un seul main, 10/10 médias HTTP/MIME/SHA, puis lecture/seek/accessibilité réelle 5/5 vidéos.
+
+**Handoff :** NON FINALISÉ. Reprendre uniquement sur un delta vérifiable (décision Matt #22, accès opérateur read-only, réception autorisée des originaux, approbations distinctes). Ne pas ouvrir de fil parallèle; poursuivre la branche de continuité existante.
 # CUBAFOOD successor audit — 2026-12-14
 
 Status: NOT COMPLETE — production is not certified. Read-only audit plus documentation only; no merge, deploy, DNS, Coolify, database, SMTP, form submission, payment, purchase, email, or external customer contact.
