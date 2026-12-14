@@ -4,7 +4,7 @@
 
 - PR #30 latest head 54995e86155ce0d66b5b0cabd012a5eb5d7b656f, OPEN/DRAFT/NON-MERGED; CI 49303838898 + sitemap 49303838932 SUCCESS. Workflow dispatch only; local built Nitro SHA preflight occurs before remote deployment mutation; no dispatch/deploy occurred. Main and PR #17 still have push-main deploy triggers; PR #19 is manual-only but lacks the #30 preflight.
 - Issue #22 OPEN with 22 comments; Matt's explicit A/B product-scope decision remains absent.
-- Latest full public campaign 49018774221 attempt 18 remains failed 3/4: release_sha null both hosts, 56 findings across 29 pages (28 duplicate main + 28 canonical failures), 0/10 media. Public-source 7/7 checks client assets only, not server identity. Five GETs this session were attempted but DNS failed before HTTP (curl code 6); no fresh HTTP status can be claimed.
+- Latest full public campaign 49018774221 attempt 25 remains failed 3/4: release_sha null both hosts, 56 findings across 29 pages (28 duplicate main + 28 canonical failures), 0/10 media. Public-source 7/7 checks client assets only, not server identity. Five GETs this session were attempted but DNS failed before HTTP (curl code 6); no fresh HTTP status can be claimed.
 
 P0 gates: owner A/B #22; read-only serving origin/source/build-SHA/trigger/active rollback/media volume; ten original media plus rights/provenance/consent; separate merge/deploy authorization; fresh 4/4 public proof after an authorized release. Keep #17/#21 staging PostgreSQL/RLS/grants, SMTP, FR/EN/ES consent, trusted-edge and TAKATAK #161 separate. See docs/SUCCESSOR_AUDIT_2026-12-14.md for the per-PR SHA table and exact logs.
 
@@ -26,7 +26,7 @@ Next gates: owner A/B; ten authentic media with rights/provenance/consent; autho
 
 ## Current snapshot — 2026-12-14 07:15 HNE
 
-**NOT COMPLETE — NOT CERTIFIED 100% LIVE.** Main SHA `028cdce1a4874e24e93baca764ba188f346e3435`. Fresh public run 49018774221 attempt 18: health HTTP 200 but SHA null on apex/www; 56 findings across 29 pages; 0/10 authentic media. No deployment.
+**NOT COMPLETE — NOT CERTIFIED 100% LIVE.** Main SHA `028cdce1a4874e24e93baca764ba188f346e3435`. Fresh public run 49018774221 attempt 25: health HTTP 200 but SHA null on apex/www; 56 findings across 29 pages; 0/10 authentic media. No deployment.
 
 PR #29 head `33493eeda8a18e67adc1d093fd60bad6dcc06f02` and PR #30 head `8b21cd550ebb629bbaafba3e66b3851992512302` remain OPEN/DRAFT, exact-head CI/sitemap SUCCESS. #30 reconciles PR18's preflight with PR19's manual-only trigger. Main and production unchanged.
 
