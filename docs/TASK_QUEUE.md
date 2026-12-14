@@ -12,7 +12,7 @@ Read alongside `PROJECT_STATUS.md` and `AGENT_HANDOFF.md`. Choose the first **un
 | P1 | DONE — code SHA 398cb40f | Browser storage-denied FR/EN/ES selection guarded and tested with 5 Bun regression cases; [CI](https://github.com/takatakca/cubafoodca/actions/runs/38623971204) and [MochaHost](https://github.com/takatakca/cubafoodca/actions/runs/38623971248) verified. |
 | P1 | DONE (read-only subset) | Chrome browser QA verifies language, keyboard focus, mobile overflow, and first-step form validation without submitting [run 38625309171](https://github.com/takatakca/cubafoodca/actions/runs/38625309171). Staging-backed end-to-end submission still requires approved environment. |
 | P1 | NEXT EXECUTABLE | Verify public `robots.txt`, `sitemap.xml`, article/404 HTTP status and canonical tags after release; Search Console requires owner credentials. |
-| P1 | EXECUTABLE | Review media performance and responsive image/video loading while keeping original field documentation. |
+| P1 | CANDIDATE — PR #28, exact-head CI pending | Handle rejected manual `play()` promises in `VideoPlayer` and `MediaStage`, preserve `preload="none"`, and provide accessible localized retry status; no media originals changed. |
 | P2 | OWNER EVIDENCE | Add verified land area, institutional approvals, partner identities, operational reports or crop/aid figures only when documented. |
 
 Do not equate UI checks with server-side abuse controls; #14 remains a gate until the approved migration is independently proven.
