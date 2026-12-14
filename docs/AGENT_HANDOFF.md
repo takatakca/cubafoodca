@@ -1,14 +1,17 @@
-## 14 décembre 2026, 06 h 03 HNE — média décoratif et réduction des mouvements (suivi indépendant de PR #17)
+## 14 décembre 2026, 06 h 10 HNE — média décoratif et réduction des mouvements (PR #25, CI verte)
 
-- Dépôt/branche : `takatakca/cubafoodca`, `fix/cubafood-reduced-motion-media-20261214`.
+- Dépôt/branche : `takatakca/cubafoodca`, `fix/cubafood-reduced-motion-media-20261214`; PR #25 OPEN/DRAFT, empilée sur PR #17 (`fix/cubafood-finalisation-20261207`).
 - Base exacte : PR #17, commit `d80c534a30b82d0ad2ad3cf420b0a866db1ba16e`; `main` reste `028cdce1a4874e24e93baca764ba188f346e3435`.
-- Périmètre déjà couvert par PR #17 : médias sûrs (fallback si fichier absent), vérification de disponibilité, `preload="none"` des lecteurs manuels et tests de fallback. Ne pas dupliquer ces changements.
-- Lacune isolée : les vidéos décoratives `SafeVideo` héritent encore de `autoPlay` sans consulter `prefers-reduced-motion`. La feuille CSS coupe les animations, mais ne stoppe pas le média.
-- Correctif candidat : attendre la lecture de `matchMedia("(prefers-reduced-motion: reduce)")` avant d'ajouter l'attribut autoplay; mettre en pause immédiatement si la préférence devient « reduce »; reprendre seulement si l'utilisateur repasse à « no-preference ». Si `matchMedia` est absent, conserver le repli normal après hydratation. Les lecteurs manuels ne changent pas.
-- Commits : `edf26cd1afdadaba5369acfff2190ac370e820af` (SafeVideo) et `c35dd8087e24a53f318331d4307c109202102c5e` (tests). Tests ajoutés : helper des quatre états et SSR sans attribut autoplay avant détection de préférence.
-- Vérification : CI et sitemap exact-head à obtenir; aucun test local revendiqué. Cette branche ne déclenche pas le workflow de déploiement (base PR #17, pas main); aucune fusion, activation ou modification de production.
-- Blocages séparés : issue #22 reste ouverte sans décision A/B de Matt; origine publique non accessible via l'outil Web/navigateur connecté; accès Google Docs a renvoyé 429 à la tentative de lecture de cette passe. Ces limites ne sont pas interprétées comme une panne du site.
-- Suite : confirmer les runs CI/sitemap sur le HEAD final; créer un PR draft empilé sur #17; actualiser et relire les deux journaux Drive avec contrôle de révision; garder tout non fusionné/non déployé.
+- Périmètre déjà couvert par PR #17 : médias sûrs (fallback si fichier absent), vérification de disponibilité, `preload="none"` des lecteurs manuels et tests de fallback. Ce suivi ne duplique pas ces changements.
+- Lacune isolée : les vidéos décoratives `SafeVideo` héritaient encore de `autoPlay` sans consulter `prefers-reduced-motion`. Le CSS reduced-motion ne stoppait pas le média.
+- Correctif : attendre la préférence `matchMedia("(prefers-reduced-motion: reduce)")` avant d'ajouter l'attribut autoplay; mettre en pause immédiatement si « reduce » devient actif; reprendre seulement si l'utilisateur revient à « no-preference ». Les lecteurs manuels ne changent pas.
+- Commits applicatifs : `edf26cd1afdadaba5369acfff2190ac370e820af` (SafeVideo) et `c35dd8087e24a53f318331d4307c109202102c5e` (tests). Tests ajoutés : helper des états de préférence et SSR sans attribut autoplay avant détection.
+- Preuve exacte HEAD `665c5359b8f9f28c64bd9ae38ce630982a131d4b` : [CI 49272567695](https://github.com/takatakca/cubafoodca/actions/runs/49272567695) SUCCESS, job verify 151594338182; [Sitemap 49272567682](https://github.com/takatakca/cubafoodca/actions/runs/49272567682) SUCCESS, job sitemap 151594337734. Build Nitro, tests média, typecheck, lint, rollback simulé et recovery hors production : SUCCESS dans CI.
+- Aucun test local revendiqué. PR #25 reste Draft; aucune fusion, activation ou modification de production.
+- Blocages séparés : issue #22 reste ouverte sans décision A/B de Matt; origine publique non accessible via l'outil Web/navigateur connecté; cela ne prouve pas une panne du site.
+- Les deux journaux Drive ont reçu une relève avec révision contrôlée; relecture après écriture requise pour fermer la boucle documentaire.
+- Suite : relecture GitHub/Drive, maintenir PR #25 empilée sur #17 et non fusionnée; conserver toutes les gates owner/live.
+
 
 ## 11 décembre 2026, 00 h 21 HNE — reprise de preuve LIVE sans action production
 
