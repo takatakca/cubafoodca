@@ -190,6 +190,12 @@ export function EditorialHero({
             aria-busy={heroVideoStarting}
             disabled={heroVideoStarting}
             onClick={toggleHeroVideo}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                toggleHeroVideo();
+              }
+            }}
             className="eyebrow mt-8 inline-flex min-h-11 items-center justify-center rounded-full border border-cream/40 bg-charcoal/40 px-5 py-3 text-cream transition-colors hover:bg-cream/10 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-70"
           >
             {t(
