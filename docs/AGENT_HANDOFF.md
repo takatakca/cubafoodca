@@ -10,7 +10,7 @@
 - Aucun test local revendiqué. PR #25 reste Draft; aucune fusion, activation ou modification de production.
 - Blocages séparés : issue #22 reste ouverte sans décision A/B de Matt; origine publique non accessible via l'outil Web/navigateur connecté; cela ne prouve pas une panne du site.
 - Les deux journaux Drive ont reçu une relève avec révision contrôlée; relecture après écriture requise pour fermer la boucle documentaire.
-- Suite : relecture GitHub/Drive, maintenir PR #25 empilée sur #17 et non fusionnée; conserver toutes les gates owner/live.
+- Suite : revue propriétaire de PR #25; la maintenir empilée sur #17 et en Draft, sans fusion ni déploiement; conserver toutes les gates owner/live.
 
 
 ## 11 décembre 2026, 00 h 21 HNE — reprise de preuve LIVE sans action production
