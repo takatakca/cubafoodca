@@ -72,10 +72,11 @@ await withChrome(async ({ send, evaluate }) => {
   const navigation = await send("Page.navigate", { url: targetUrl });
   assert.ok(!navigation.errorText, `Cannot open playback fixture: ${navigation.errorText}`);
   await send("Page.bringToFront");
+  await send("Emulation.setFocusEmulationEnabled", { enabled: true });
   await until(
     evaluate,
-    'document.readyState === "complete" && document.querySelector("#fixture-ready")?.textContent.includes("READY") && window.__cubafoodVideo instanceof HTMLVideoElement',
-    "fixture and patched video element",
+    'document.readyState === "complete" && document.hasFocus() && document.querySelector("#fixture-ready")?.textContent.includes("READY") && window.__cubafoodVideo instanceof HTMLVideoElement',
+    "focused fixture and patched video element",
   );
   assert.equal(await evaluate(`${button}?.type`), "button");
   assert.equal(await evaluate(`${button}?.getAttribute("aria-pressed")`), "false");
