@@ -10,7 +10,7 @@ import { scanPublishedMedia } from "../src/lib/published-media-scan";
 import { FIELD_MEDIA, VIDEOS } from "../src/content/media";
 import { SafeImage, SafeVideo } from "../src/components/site/safe-media";
 import { BackgroundVideo, BeforeAfter, VideoPlayer } from "../src/components/site/media";
-import { MediaStage } from "../src/components/site/editorial";
+import { EditorialHero, MediaStage } from "../src/components/site/editorial";
 import { FieldMosaic } from "../src/components/site/field-mosaic";
 
 const render = (node: ReactNode) => renderToStaticMarkup(<I18nProvider>{node}</I18nProvider>);
@@ -56,6 +56,33 @@ test("SafeVideo renders no <video> and no missing URL when the file is not publi
   expect(html).not.toContain("<video");
   expect(html).not.toContain("/media/cubafood/");
   expect(html).toContain('data-media-fallback="notice"');
+});
+
+test("editorial hero footage stays paused until the visitor starts it", () => {
+  setPublishedMedia(ALL_TEN);
+  const html = render(
+    <EditorialHero
+      title="Hero"
+      media={{ video: FIELD_MEDIA.clip1.src, poster: FIELD_MEDIA.clip1.poster }}
+    />,
+  );
+  expect(html).toContain("<video");
+  expect(html).not.toContain("autoplay");
+  expect(html).toContain('preload="none"');
+  expect(html).toContain('aria-pressed="false"');
+  expect(html).toContain("Play background video");
+});
+
+test("editorial hero omits its play control when the field video is unpublished", () => {
+  const html = render(
+    <EditorialHero
+      title="Hero"
+      media={{ video: FIELD_MEDIA.clip1.src, poster: FIELD_MEDIA.clip1.poster }}
+    />,
+  );
+  expect(html).not.toContain("<video");
+  expect(html).not.toContain("Play background video");
+  expect(html).toContain('data-media-fallback="blank"');
 });
 
 test("decorative background media renders nothing visible and no request", () => {
