@@ -159,3 +159,25 @@ The public evidence workflow is read-only (`contents: read`; GET checks only). T
 6. Keep PR #17/#21 intake work separate until approved FR/EN/ES privacy/consent, staging PostgreSQL/SMTP, trusted-edge/origin isolation, RLS/grants, and TAKATAK #161 contract evidence exist.
 
 No merge, deployment, DNS change, database/SMTP action, secret change, form submission, order, payment, purchase, email, external message, reset, or disconnect was performed. Only GitHub reads, read-only GET workflow reruns, public-source research, and documentation updates were used.
+
+
+## 2026-12-14 06:16 HNE — successor revalidation and accessible video controls
+
+- Published `main` remains `028cdce1a4874e24e93baca764ba188f346e3435`; no merge or deployment occurred.
+- Issue #22 remains OPEN (17 comments); no explicit owner A/B decision was found. Keep the agricultural initiative scope; do not add restaurant commerce, menu, cart, checkout, payment, pickup or delivery.
+- Read the latest recorded public-evidence run `49018774221`, attempt 14, including job logs: 1/4 jobs passed. Both health endpoints returned HTTP 200 with `ok=true` and `release_sha=null`; pages failed with 56 findings across 29 pages (two main landmarks and no canonical link per page); media failed 0/10 (five posters and five MP4s returned 404 or incorrect MIME/URL). The source fingerprint result is not server-release evidence. Direct web opens remain unavailable from this tool; that is not proof of an outage. No redundant public workflow rerun was started without a production change.
+- PR #25 is OPEN/DRAFT/UNMERGED, stacked on PR #17, current head `15ad1e974776682025a372b5089abc46a1e212b1`. Exact-head CI `49273070677` and Sitemap Integrity `49273070715` both SUCCESS. It gates decorative autoplay on a confirmed `no-preference` result and pauses on `reduce`; its tests cover preference states and SSR.
+- PR #26 is OPEN/DRAFT/UNMERGED, stacked on PR #25, head `edb9ae039af86750b419a95dc3de9bca1d9b8dfc`. Exact-head CI `49273641108` SUCCESS (verify job `151598030300`); Sitemap Integrity `49273641216` SUCCESS (job `151598030317`). It keeps the `EditorialHero` video paused by default, provides a keyboard-operable EN/ES/FR play/pause toggle, uses `preload="none"`, and omits the control for unpublished/failed media. The full CI build, media fallback suite, TypeScript, lint, simulated rollback and manual recovery checks passed.
+- PR #24 was closed UNMERGED as a duplicate/superseded draft; its manual-control work was carried into PR #26 on top of PR #25 to avoid parallel competing branches.
+- Neither PR #25 nor #26 proves real browser playback, public media availability, public release SHA, or production deployment. The ten original media files and rights/provenance remain unavailable; no 10/10 media proof exists.
+
+### Exact remaining blockers
+
+1. Owner decision: explicit A/B product identity on issue #22.
+2. Media custodian: ten authentic originals plus rights, provenance and consent, then PR #20 verifier 10/10 SHA-256.
+3. Authorized operator: read-only proof of actual serving origin, repository/ref, full build SHA, single trigger, rollback image and served media volume (MochaHost vs Coolify/Contabo remains unresolved).
+4. Separate owner approvals for PR #19 merge and production deployment.
+5. After an authorized release: fresh public 4/4, exact SHA on apex/www, 29/29 one-main/canonical, 10/10 HTTP/MIME/SHA-256 and 5/5 video playback/browser checks.
+6. Keep PR #17/#21 intake separate pending staging PostgreSQL/SMTP, FR/EN/ES legal consent, trusted-edge/origin isolation, RLS/grants and TAKATAK #161 evidence.
+
+No email, purchase, payment, reset, DNS, secret, database, SMTP, real form submission, external customer contact, merge or deployment was performed.
