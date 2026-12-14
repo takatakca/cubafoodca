@@ -49,3 +49,6 @@ Production status: NOT LIVE / NOT CERTIFIED. Remaining gates: operator-confirmed
 PR #21 adds a strict HTTP envelope parser and offline tests for body-proof/header smuggling, direct-origin requests without edge-injected proof, and alternate client header names. Code HEAD 93a3a40e passed CI 49204507086 and sitemap 49204507030. The follow-up WORKLOG-only HEAD is c07a17f; exact-head sitemap 49204701352 passed and exact-head CI 49204701470 was queued at last check.
 
 This is not production edge certification. The proxy must strip client-supplied proof headers, inject its own secret, and be the only ingress. Production main's legacy direct Supabase intake path and browser-role grants remain until an authorized migration; the disposable PostgreSQL test is not remote proof. Keep intake disabled in PR17/21 until legal consent, trusted-edge, RLS/grants and authorized staging PostgreSQL/SMTP gates pass.
+
+
+**PR #21 exact-head result:** c07a17f765fb947551af99ebf67c6c133af73334 now has CI 49204701470 SUCCESS and sitemap 49204701352 SUCCESS. The new strict-envelope/body-spoof/direct-origin/alternate-header tests pass. This remains offline application evidence only; production edge stripping, only-ingress enforcement and Supabase grant revocation remain unverified and blocked.
