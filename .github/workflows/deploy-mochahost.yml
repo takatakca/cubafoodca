@@ -691,6 +691,24 @@ jobs:
           cat > /tmp/cubafood-rollback.sh <<'REMOTE'
           set -euo pipefail
 
+          TARGET_RELEASE="$APP_ROOT/releases/$RELEASE_ID"
+          CURRENT_RELEASE=""
+
+          if [ -L "$APP_ROOT/current" ]; then
+            CURRENT_RELEASE="$(readlink -f "$APP_ROOT/current" || true)"
+          fi
+
+          if [ -z "$CURRENT_RELEASE" ]; then
+            echo "No active current release exists; nothing to roll back."
+            exit 0
+          fi
+
+          if [ "$CURRENT_RELEASE" != "$TARGET_RELEASE" ]; then
+            echo "Failed deployment never became current; leaving the active release unchanged."
+            echo "Current release: $CURRENT_RELEASE"
+            exit 0
+          fi
+
           if [ -L "$APP_ROOT/previous" ]; then
             PREVIOUS_RELEASE="$(readlink -f "$APP_ROOT/previous")"
 
@@ -727,7 +745,7 @@ jobs:
             if timeout 300 ssh -4 \
               -p "$CUBAFOOD_PORT" \
               "$CUBAFOOD_USER@$CUBAFOOD_HOST" \
-              "APP_ROOT='$CUBAFOOD_APP_ROOT' bash -s" \
+              "APP_ROOT='$CUBAFOOD_APP_ROOT' RELEASE_ID='$RELEASE_ID' bash -s" \
               < /tmp/cubafood-rollback.sh; then
 
               rolled_back=1
