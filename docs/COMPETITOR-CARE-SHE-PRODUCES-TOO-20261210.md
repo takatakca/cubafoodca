@@ -79,3 +79,8 @@ CARE's strengths are an established local-partner model, a multi-year institutio
 - PR #20 adds a local, offline prepublication gate for the ten authentic media files. It passed CI and sitemap on its exact HEAD, but no original media has been recovered.
 
 No CARE figures, partner claims, funding, approvals, beneficiary totals or outcomes were added to public CUBAFOOD content. No new website code was needed from this benchmark; copying a comparator's programme statistics would be misleading.
+
+
+### Scope condition — issue #22
+
+This CARE benchmark applies only if the owner confirms that this repository remains the agricultural initiative described by its default-branch README and routes. The separate Montréal “Cuba Food” fast-food listing has not been shown to be the same legal/business entity or product. If a restaurant was intended, CARE is not its direct commercial competitor; first identify the authoritative restaurant repository/domain and approved menu. Do not reuse the BMBD listing's menu, prices, contact details or location as CUBAFOOD.CA facts. Scope gate: https://github.com/takatakca/cubafoodca/issues/22.
