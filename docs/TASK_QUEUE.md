@@ -33,3 +33,6 @@ No paid Supabase plan, no email, no external send, no purchase/payment, no DNS c
 
 
 | P0 | PR #21 OPEN/DRAFT; code HEAD CI/sitemap passed, WORKLOG-only successor CI pending | Strict envelope and 3 added boundary regressions pass on code HEAD 93a3a40e. Verify exact HEAD c07a17f CI; then obtain operator proof that the real edge strips client proof headers, is the only ingress, and direct Supabase writes are denied in authorized staging. No live edge/RLS claim. |
+
+
+**PR #21 update:** exact HEAD c07a17f765fb947551af99ebf67c6c133af73334 is now CI 49204701470 SUCCESS + sitemap 49204701352 SUCCESS. Keep OPEN/DRAFT. Next acceptance remains operator-approved edge stripping/only-ingress and remote staging RLS/grants; do not treat offline tests as production security proof.
