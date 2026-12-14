@@ -1,3 +1,15 @@
+## Current successor checkpoint — 2026-12-14 14:34 HNE
+
+**NON FINALISÉ — LIVE NOT CERTIFIED.** Current main is 028cdce1a4874e24e93baca764ba188f346e3435. The API currently shows **14**, not 13, OPEN/DRAFT/UNMERGED PRs: #16/#17/#18/#19/#20/#21/#23/#25/#26/#27/#28/#29/#30/#31. All 14 heads have exact-SHA CUBAFOOD CI and sitemap SUCCESS; PR #17 additionally has service-lock validation SUCCESS. See the 14:34 evidence table in docs/SUCCESSOR_AUDIT_2026-12-14.md.
+
+PR #30 is current HEAD 54995e86155ce0d66b5b0cabd012a5eb5d7b656f, OPEN/DRAFT/NON-MERGED, based on #19 head d8516d7b012d010f2bcb69db6b86969c57186ed7; CI 49303838898 and sitemap 49303838932 SUCCESS. Its candidate MochaHost workflow is workflow_dispatch only and now has a local Nitro built-SHA preflight before any remote deployment mutation. No dispatch occurred. Main and PR #17 still have a push-to-main deployment trigger; PR #19 is manual but lacks #30's preflight. Do not merge a workflow branch independently.
+
+Issue #22 remains OPEN (22 comments), without owner A/B decision. The latest full public workflow evidence remains run 49018774221 attempt 18: apex/www /healthz HTTP 200 but release_sha:null; 56 page findings across 29 pages (28 duplicate main landmarks and 28 missing/nonconforming canonicals); public media 0/10; 7/7 client assets do not prove server SHA. Five separate fresh GET attempts in this session failed before HTTP with curl code 6 DNS resolution; this is an observation-context limit, not proof of site outage.
+
+Blockers: Matt A/B decision on #22; authorized read-only origin/repo/ref/build-SHA/trigger/active-image/rollback/media-volume evidence (Coolify/Contabo vs MochaHost); ten original media files with rights/provenance/consent; separate merge then deploy approval; real staging PostgreSQL/RLS/grants/SMTP/legal/edge and TAKATAK #161 gates for #17/#21. No email, merge, deployment, DNS, DB, secret, payment, order, form submission, reset or logout. Drive note read/sync unavailable in this session; no Drive sync is claimed.
+
+---
+
 ## Current successor snapshot — 2026-12-14 (exact-head review)
 
 **Status: NOT COMPLETE — NOT CERTIFIED 100% LIVE.** Main remains `028cdce1a4874e24e93baca764ba188f346e3435`; no merge or deployment.
