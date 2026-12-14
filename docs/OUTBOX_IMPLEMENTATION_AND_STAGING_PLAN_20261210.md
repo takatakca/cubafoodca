@@ -1,5 +1,55 @@
 # Durable intake confirmation outbox — implementation and activation plan
 
+## 2026-12-14 01:59 EST — fresh continuation audit (PRs #16–#21, latest public attempt 11)
+
+**Project status: NOT 100% finalized / NOT LIVE-certified.** Main is unchanged and the latest public production proof remains 1/4 green. No merge, deployment or production mutation was made.
+
+### Current published main and release evidence
+- `main` = `028cdce1a4874e24e93baca764ba188f346e3435`, unchanged. GitHub branch metadata: `protected=false`, no required status checks. Same-SHA main CI [38951431302](https://github.com/takatakca/cubafoodca/actions/runs/38951431302), Sitemap [38951431292](https://github.com/takatakca/cubafoodca/actions/runs/38951431292), and MochaHost deployment [38951431325](https://github.com/takatakca/cubafoodca/actions/runs/38951431325) are historical 2026-10-16 runs, not a current deployment. No later same-SHA main deployment run was found in Actions.
+- Main's `.github/workflows/deploy-mochahost.yml` still triggers on push to `main` plus manual dispatch. PR #19's candidate version changes that secondary workflow to manual-only. Actual Coolify auto-deploy/webhook behavior is unverified.
+- Direct public opens of `https://cubafood.ca/healthz`, `https://www.cubafood.ca/healthz`, and `/sitemap.xml` remain inaccessible from this web runtime; local container DNS also could not resolve the hostnames. These are tool/runtime access limitations, not proof that the website is offline. Use the fresh GitHub runner GET evidence below.
+
+### PRs and exact-head CI
+- PR #16 documentation: OPEN / DRAFT / UNMERGED at `7511e02aee598ae42272a9b4fc4eb95196811c6c`, based on main. Its exact-head CI [48894772509](https://github.com/takatakca/cubafoodca/actions/runs/48894772509) and Sitemap [48894772515](https://github.com/takatakca/cubafoodca/actions/runs/48894772515) SUCCESS.
+- PR #17 application/intake: OPEN / DRAFT / UNMERGED at `d80c534a30b82d0ad2ad3cf420b0a866db1ba16e`, based on main. Its exact-head CI [48720287324](https://github.com/takatakca/cubafoodca/actions/runs/48720287324), Sitemap [48720287438](https://github.com/takatakca/cubafoodca/actions/runs/48720287438), and service-lock [48720287449](https://github.com/takatakca/cubafoodca/actions/runs/48720287449) SUCCESS. Keep `INTAKE_SERVER_ENABLED=false`.
+- PR #18 isolated release SHA: OPEN / DRAFT / UNMERGED at `b80bf7f3b2dc5eaff42046cb35c43bdc407da8b6`; exact-head CI [48673113101](https://github.com/takatakca/cubafoodca/actions/runs/48673113101) and Sitemap [48673113166](https://github.com/takatakca/cubafoodca/actions/runs/48673113166) SUCCESS; no exact-head public proof.
+- PR #19 public hotfix: OPEN / DRAFT / UNMERGED at `d8516d7b012d010f2bcb69db6b86969c57186ed7`, based on main. Exact-head CI [49018780518](https://github.com/takatakca/cubafoodca/actions/runs/49018780518) and Sitemap [49018780525](https://github.com/takatakca/cubafoodca/actions/runs/49018780525) SUCCESS.
+- PR #20 staged-media integrity: OPEN / DRAFT / UNMERGED at `b14c87988671620ce0a30b8b3980b63df2512ce6`, stacked on PR #19 head `d8516d7b012d010f2bcb69db6b86969c57186ed7`. Exact-head CI [49201585729](https://github.com/takatakca/cubafoodca/actions/runs/49201585729) and Sitemap [49201585718](https://github.com/takatakca/cubafoodca/actions/runs/49201585718) SUCCESS. Adds an offline local file checker for the pinned ten-media manifest; it rejects missing/altered/symlink/non-regular files and uses synthetic fixtures. It does not download/copy/restore originals, upload assets, or deploy. Run it only against an owner-approved, controlled staging/build/served directory after authentic originals are supplied.
+- PR #21 intake request-gate follow-up: OPEN / DRAFT / UNMERGED at `c07a17f765fb947551af99ebf67c6c133af73334`, stacked on PR #17 head `d80c534a30b82d0ad2ad3cf420b0a866db1ba16e`. Exact-head CI [49204701470](https://github.com/takatakca/cubafoodca/actions/runs/49204701470) and Sitemap [49204701352](https://github.com/takatakca/cubafoodca/actions/runs/49204701352) SUCCESS. It tests activation/consent/row/trusted-header validation before lazy service creation, rejects body proof/header smuggling and alternate client headers; tests are offline with synthetic requests/fake services, plus the disposable PostgreSQL regression step. No real edge, database, SMTP or production traffic was exercised.
+- Review submissions on PRs #19, #20 and #21 are empty. Neither stacked PR is merged; do not treat stacked test success as release or production evidence.
+
+### Latest public LIVE proof — PR #19 run 49018774221, attempt 11
+Latest attempt completed 2026-12-14 02:49:49 UTC (2026-12-13 21:49:49 EST). Exact jobs:
+- `public-health` **FAIL**: both `cubafood.ca` and `www.cubafood.ca` return HTTP 200 but `release_sha:null`; expected main `028cdce1a4874e24e93baca764ba188f346e3435`.
+- `public-pages` **FAIL**: aggregate result **56 findings across 29 pages** — 28 pages have two `<main>` landmarks and 28 are missing the expected canonical link. The candidate code's offline SSR gate passes, but it is not published.
+- `public-media` **FAIL**: all 10 `field-1..5.mp4` / `field-1..5-poster.jpg` URLs fail HTTP/MIME/URL checks; **0/10**.
+- `public-source` **SUCCESS, freshly run in this attempt**: 7/7 client assets match `main` exactly or after normalization; the log explicitly says the server release is not assessed.
+Thus the live proof remains **1/4**, with three failures. No rerun is justified until origin/build/media state changes.
+
+### Media source and artifacts
+- Read-only metadata lookup returned **no GitHub Actions artifacts** for historical media inventory run `48657318062`, media hash run `48657703659`, or latest public proof `49018774221`. GitHub therefore has no downloadable original-media archive from those runs.
+- The ten-file source of truth is `deploy/cubafood-media.sha256`; the public URLs remain 0/10. Historic notes report copies on MochaHost, but this pass did not re-enter that server or retrieve them. Matt/operator must identify and approve the actual original-media source and transfer path. PR #20's offline verifier can then check exact bytes in the controlled target directory.
+
+### Coolify source-SHA build requirement — current official documentation
+Coolify documentation currently confirms `SOURCE_COMMIT` identifies the deployed Git commit but is excluded from the build by default. If CUBAFOOD relies on it for the Vite-embedded `/healthz.release_sha`, the operator must inspect the actual app and set **Advanced → Build → Source commit availability → Available during build**, then create a new build. Alternative: explicitly provide `VITE_CUBAFOOD_RELEASE_SHA` as a build-time value equal to the full commit being built. Do not use a guessed or runtime-only SHA.
+Sources: https://coolify.io/docs/applications/configuration/advanced and https://coolify.io/docs/applications/configuration/environment-variables.
+
+### Exact owner/operator blockers and next actions
+1. Inspect, read-only, Coolify project **CUBAFOOD**, app UUID `azuneijc8tgcpodlva3ps0vd`, historically identified host `209.145.49.63`: confirm this is the resource actually serving apex/www; repo `takatakca/cubafoodca`, branch `main`, deployed commit/image, build pack/base directory/build command, build-time SHA source, webhook/auto-deploy, actual media volume/path, active/previous release and an available rollback target. Do not expose secrets.
+2. Obtain the ten **authentic** originals from an approved source; do not substitute or fabricate. Put them into the actual build path `public/media/cubafood/` or the verified served volume. Run PR #20's `node scripts/verify-staged-field-media.mjs <directory>`; require 10/10 exact manifest hashes, then verify the same bytes and MIME in the built/served output.
+3. Reconcile the deployment route: current main still push-triggers MochaHost; PR #19 makes that workflow manual-only; Coolify webhook remains unknown. Select one release route and document rollback before any merge likely to trigger auto-deploy.
+4. Apply the standing Matt/TAKATAK operational mandate only to the verified application and release path. The PR #19 description records the delegated operational mandate, but this session still cannot inspect the Coolify control plane or independently prove the live rollback; no deployment or merge was performed.
+5. After the authorized release, run a fresh public evidence campaign: both apex and www health exact SHA; all 29 routes with exactly one canonical and one `main`; all 10 media HTTP 200, expected MIME and SHA-256; fresh client-source fingerprint. Require all 4 jobs green before LIVE certification.
+
+### PR #17 / #21 independent intake gates
+- PR #21's offline request gate tests do not prove the real edge strips client-supplied proof headers, blocks direct-origin traffic, or enforces rate/bot policy. Operator must verify proxy is sole ingress, strips inbound proof values, injects its own secret proof and enforces policy.
+- Legal/controller/privacy notice and consent approvals FR/EN/ES, retention/deletion/transfers, real isolated staging PostgreSQL schema/RLS/grants/migrations, SMTP test-mailbox receipt, worker scheduling/monitoring and TAKATAK #161 contract remain unverified external gates. Keep `INTAKE_SERVER_ENABLED=false`.
+
+### Drive and communications
+- Google Drive connector: `DISABLED_BY_ADMIN`, `installation_policy=NOT_AVAILABLE`, `installed=false`. Library root listing returns zero files; no prior CUBAFOOD Drive notes can be read back or updated through this session. **No Drive sync/read-back is claimed.**
+- Targeted Gmail search since 2026-12-11 for CUBAFOOD/cubafood.ca/Coolify/Contabo/PR #19–#21 returned zero threads. No review approvals are recorded.
+- No merge, review approval, deployment, Coolify/Contabo/MochaHost mutation, DNS change, media transfer, secrets access, database/RLS/migration, SMTP/form/worker action, purchase/payment, personal-data sharing or email was performed. Status remains **NOT COMPLETE / NOT LIVE-certified**.
+
 ## 2026-12-11 18:02 EST — continuation re-audit (fresh main, PR and public proof)
 
 **Overall result: NOT 100% finalized / NOT LIVE-certified.** No production deployment was authorized or performed.
