@@ -5,7 +5,6 @@ import { useI18n, type T } from "@/i18n";
 import type { SourceRef, CropEntry } from "@/content/research";
 import { SOIL_LAYERS } from "@/content/research";
 import { isMediaPublished } from "@/lib/media-availability";
-import { isMediaPublished } from "@/lib/media-availability";
 import { MediaUnavailable, SafeImage, SafeVideo } from "@/components/site/safe-media";
 
 /* ------------------------------------------------------------------ */
