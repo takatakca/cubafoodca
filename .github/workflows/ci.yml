@@ -35,7 +35,7 @@ jobs:
         run: |
           set -euo pipefail
           env -u VITE_CUBAFOOD_RELEASE_SHA bun scripts/verify-release-sha-fallback.ts
-          bun test tests/release-sha-build.test.ts
+          bun test tests/release-sha-build.test.ts tests/release-checkout.test.ts
 
       # Build first so functional/build failures are visible even if existing style-only lint findings remain.
       # The TanStack file-route plugin regenerates routeTree.gen.ts during build.
