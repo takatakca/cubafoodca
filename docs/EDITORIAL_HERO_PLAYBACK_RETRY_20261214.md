@@ -23,9 +23,13 @@ PR #26 already made the editorial hero video manual-only and caught a rejected `
 - SSR still renders the manual-only hero with `aria-pressed=false`, `aria-busy=false`, no autoplay, and no premature failure message.
 - Existing unpublished-media fallback coverage remains.
 
-## Verification
+## Exact-head verification
 
-Exact-head CI and sitemap are pending. No local test run is claimed. This PR is a code/test candidate, not public playback or deployment proof.
+Code/docs head `236ba3dbc36d851077cce7a01c81b6e63c0f697f` passed:
+- [CUBAFOOD CI 49280861903](https://github.com/takatakca/cubafoodca/actions/runs/49280861903) SUCCESS, verify job `151623024552`.
+- [Sitemap Integrity 49280861949](https://github.com/takatakca/cubafoodca/actions/runs/49280861949) SUCCESS, sitemap job `151623024419`.
+
+All CI steps passed: production build, built-Nitro release identity, simulated confirmation and disposable PostgreSQL checks without SMTP, field mapping without submission, offline health/fingerprint/media/public-smoke checks, language-storage tests, consent/abuse-gate tests, media fallback/loading, browser smoke syntax, TypeScript, lint, simulated rollback and manual recovery. No local test run is claimed. This is candidate validation, not public playback or deployment proof.
 
 ## Release boundary and blockers
 
