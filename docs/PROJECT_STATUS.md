@@ -1,3 +1,11 @@
+## 2026-12-14 03:24 EST — cycle 2/3: CI and LIVE distinction
+
+All seven PRs #16–#21 and #23 remain OPEN / DRAFT / UNMERGED. Exact-head candidate CI and sitemap checks are green for the reviewed commits; PR17's service-lock check is green too. These are branch validation results only, not production releases.
+
+PR19's latest public evidence attempt 14, run [49018774221](https://github.com/takatakca/cubafoodca/actions/runs/49018774221), is **FAILURE (1/4)**: health responds 200 but apex/www `release_sha:null`; page smoke reports 56 findings across 29 pages (28 duplicate main landmarks, 28 missing canonical links); media verification is 0/10; source fingerprint is 7/7 client assets and does not attest server SHA. The failed job logs were reviewed. PR19 remains draft and unmerged.
+
+The separate owner scope issue [#22](https://github.com/takatakca/cubafoodca/issues/22) is OPEN with no explicit A/B decision in its latest state. CUBAFOOD #14 and TAKATAK #161 are CLOSED / `not_planned`, not approved or technically implemented. No menu/order, intake activation, legal consent, DB/RLS, SMTP or master API readiness is claimed.
+
 ## 2026-12-14 03:21 EST — cycle 1/3: repository and release baseline
 
 Current repository: `takatakca/cubafoodca`, public and unarchived, default branch `main`. Current published HEAD is `028cdce1a4874e24e93baca764ba188f346e3435`.

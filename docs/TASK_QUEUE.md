@@ -1,3 +1,19 @@
+## 2026-12-14 03:24 EST — cycle 2/3: candidate gates
+
+| PR | Exact-head CI / sitemap | Interpretation |
+|---|---|---|
+| #16 `e224fb4` | #49243880288 / #49243880254 SUCCESS | Notes branch only |
+| #17 `d80c534` | #48720287324 / #48720287438 SUCCESS; service-lock #48720287449 SUCCESS | Candidate; separate public proof failed |
+| #18 `b80bf7f` | #48673113101 / #48673113166 SUCCESS | No LIVE proof |
+| #19 `d8516d7` | #49018780518 / #49018780525 SUCCESS | Public proof #49018774221 FAILED 1/4 |
+| #20 `b14c879` | #49201585729 / #49201585718 SUCCESS | Offline staged-media fixtures only |
+| #21 `c07a17f` | #49204701470 / #49204701352 SUCCESS | Offline/synthetic intake tests only |
+| #23 `0c31c65` | #49231965668 / #49231965729 SUCCESS | Offline source-attestation fixtures only |
+
+All seven PRs remain OPEN/DRAFT/UNMERGED. PR19 public terminal evidence: apex+www SHA is null; 56 findings on 29 pages (28 duplicate main landmarks and 28 missing canonicals); media 0/10; client source fingerprint 7/7 is not server SHA. No public campaign repeat absent material change.
+
+CUBAFOOD #22 remains OPEN without an explicit A/B product-scope choice. CUBAFOOD #14 and TAKATAK #161 are CLOSED / `not_planned`; closure is not approval or implementation. Keep intake and master integration disabled; no commerce work without the owner gate.
+
 ## 2026-12-14 03:21 EST — cycle 1/3: latest release baseline
 
 | Gate | Current evidence | Queue state |

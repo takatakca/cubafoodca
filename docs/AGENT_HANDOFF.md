@@ -1,3 +1,21 @@
+## 2026-12-14 03:24 EST — cycle 2/3: candidate PR matrix and scope gates
+
+**Result: candidate automation is green where tested, but no candidate is a production release; owner/product gates remain unresolved.**
+
+- All seven PRs #16, #17, #18, #19, #20, #21 and #23 remain OPEN / DRAFT / UNMERGED. No merge, approval, branch promotion or deployment was performed.
+- PR #16 documentation head `e224fb4bad9d7d47c0b5fa908132c67861a3b783`: exact-head CI [49243880288](https://github.com/takatakca/cubafoodca/actions/runs/49243880288) SUCCESS and sitemap [49243880254](https://github.com/takatakca/cubafoodca/actions/runs/49243880254), both completed 2026-12-14 08:25 UTC. This validates only its docs branch.
+- PR #17 head `d80c534a30b82d0ad2ad3cf420b0a866db1ba16e`: CI [48720287324](https://github.com/takatakca/cubafoodca/actions/runs/48720287324), sitemap [48720287438](https://github.com/takatakca/cubafoodca/actions/runs/48720287438) and service-lock [48720287449](https://github.com/takatakca/cubafoodca/actions/runs/48720287449) SUCCESS. Its public proof [48720282886](https://github.com/takatakca/cubafoodca/actions/runs/48720282886) FAILED; no real staging DB/RLS/SMTP or legal/edge approval is inferred.
+- PR #18 head `b80bf7f3b2dc5eaff42046cb35c43bdc407da8b6`: CI [48673113101](https://github.com/takatakca/cubafoodca/actions/runs/48673113101) and sitemap [48673113166](https://github.com/takatakca/cubafoodca/actions/runs/48673113166) SUCCESS; no live proof or release.
+- PR #19 head `d8516d7b012d010f2bcb69db6b86969c57186ed7`: CI [49018780518](https://github.com/takatakca/cubafoodca/actions/runs/49018780518) and sitemap [49018780525](https://github.com/takatakca/cubafoodca/actions/runs/49018780525) SUCCESS; candidate remains draft. Its latest public proof [49018774221](https://github.com/takatakca/cubafoodca/actions/runs/49018774221), terminal attempt 14, FAILED 1/4: apex + www /healthz HTTP 200 but `release_sha:null`; public pages 56 findings across 29 routes (28 duplicate `<main>`, 28 missing canonical); media 0/10; client source fingerprint 7/7 only. The source fingerprint is not server SHA.
+- PR #20 head `b14c87988671620ce0a30b8b3980b63df2512ce6`: CI [49201585729](https://github.com/takatakca/cubafoodca/actions/runs/49201585729) and sitemap [49201585718](https://github.com/takatakca/cubafoodca/actions/runs/49201585718) SUCCESS. This is an offline staged-media verifier fixture, not recovered original assets.
+- PR #21 head `c07a17f765fb947551af99ebf67c6c133af73334`: CI [49204701470](https://github.com/takatakca/cubafoodca/actions/runs/49204701470) and sitemap [49204701352](https://github.com/takatakca/cubafoodca/actions/runs/49204701352) SUCCESS. Synthetic/offline request-gate tests are not proof of live proxy, DB/RLS, SMTP, consent or activation.
+- PR #23 head `0c31c65e54638ddac0b365a75ad1cf326f0fc3c3`: CI [49231965668](https://github.com/takatakca/cubafoodca/actions/runs/49231965668) and sitemap [49231965729](https://github.com/takatakca/cubafoodca/actions/runs/49231965729) SUCCESS. Offline dirty/unverified-checkout source attestation fixtures only; not cryptographic release provenance.
+- Scope/approval reread: CUBAFOOD issue #22 remains OPEN; no explicit owner A/B product decision has been recorded. Issue #14 and TAKATAK #161 are CLOSED with reason `not_planned`, which does not grant privacy/legal approval, staging/migration authorization or a master integration contract.
+- Do not rerun the public evidence campaign until actual serving origin/build SHA or media availability materially changes. Keep commerce, live intake activation, master API integration and all production release actions fail-closed.
+
+### Next independent action
+Perform the remaining metadata-only checks for artifacts/media, Drive connection policy and deployment trigger/origin dependency; then record their exact blockers in cycle 3. No PR merge or production operation is authorized by these results.
+
 ## 2026-12-14 03:21 EST — cycle 1/3: main HEAD and release-evidence recheck
 
 **Result: repository access is healthy; current LIVE identity remains unverified from this session. This is a documentation-only checkpoint, not a release.**
