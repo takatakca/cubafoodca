@@ -20,7 +20,11 @@ This carries forward PR #18's safety concept without its automatic main-branch d
 
 ## Verification
 
-Exact-head CI and sitemap pending. No local test run or deployment run is claimed. The preflight is part of the manual deployment workflow but will only execute if a human explicitly dispatches that workflow; this PR does not dispatch it.
+Exact-head verification on code/docs head `57edffcbd0b52b55a6f2477de1ef4a057c72aa9f` passed:
+- [CUBAFOOD CI 49283357931](https://github.com/takatakca/cubafoodca/actions/runs/49283357931) SUCCESS, verify job `151631589507`.
+- [Sitemap Integrity 49283357914](https://github.com/takatakca/cubafoodca/actions/runs/49283357914) SUCCESS, sitemap job `151631589020`.
+
+All CI steps passed, including the new manual-only/local-SHA-preflight regression test, production build, built-Nitro release identity, SSR canonical QA, media/public-smoke offline tests, TypeScript, lint and manual recovery checks. No local test run or deployment run is claimed. The preflight is part of the manual deployment workflow but will only execute if a human explicitly dispatches that workflow; this PR does not dispatch it.
 
 ## Release boundary
 
