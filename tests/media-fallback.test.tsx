@@ -70,7 +70,7 @@ test("editorial hero footage stays paused until the visitor starts it", () => {
   expect(html).not.toContain("autoplay");
   expect(html).toContain('preload="none"');
   expect(html).toContain('aria-pressed="false"');
-  expect(html).toContain("Play background video");
+  expect(html).toContain("Lire la vidéo d’arrière-plan");
 });
 
 test("editorial hero omits its play control when the field video is unpublished", () => {
