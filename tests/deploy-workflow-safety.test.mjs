@@ -6,8 +6,7 @@ const workflow = readFileSync(new URL("../.github/workflows/deploy-mochahost.yml
 const trigger = workflow.match(/^on:\n([\s\S]*?)^permissions:/m)?.[1] ?? "";
 const preflight = workflow.match(/      - name: Verify built release identity before remote deployment mutation\n([\s\S]*?)(?=\n      - name:|\n      # Build|$)/)?.[0] ?? "";
 const mediaSeed = workflow.match(/      - name: Seed CUBAFOOD media before Nitro build\n([\s\S]*?)(?=\n      - name:|\n      # Build|$)/)?.[0] ?? "";
-const rollback = workflow.match(/      - name: Roll back failed activation\\n([\\s\\S]*?)(?=\\n      - name: Verify rollback health|$)/)?.[0] ?? "";\n
-test("MochaHost production workflow remains manual-only", () => {
+const rollback = workflow.match(/      - name: Roll back failed activation\n([\s\S]*?)(?=\n      - name: Verify rollback health|$)/)?.[0] ?? "";test("MochaHost production workflow remains manual-only", () => {
   assert.match(trigger, /^\s+workflow_dispatch:\s*$/m);
   assert.doesNotMatch(trigger, /^\s+push:/m);
 });
