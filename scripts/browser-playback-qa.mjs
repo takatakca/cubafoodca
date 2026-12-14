@@ -35,9 +35,13 @@ async function clickSelector(evaluate, selector, label) {
   assert.ok(clicked, `Browser action unavailable: ${label}`);
 }
 
-async function pressKey(send, key, code, virtualKey) {
+async function pressKey(send, key, code, virtualKey, text = "") {
   const event = { key, code, windowsVirtualKeyCode: virtualKey, nativeVirtualKeyCode: virtualKey };
-  await send("Input.dispatchKeyEvent", { type: "keyDown", ...event });
+  await send("Input.dispatchKeyEvent", {
+    type: text ? "keyDown" : "rawKeyDown",
+    ...event,
+    ...(text ? { text, unmodifiedText: text } : {}),
+  });
   await send("Input.dispatchKeyEvent", { type: "keyUp", ...event });
 }
 
@@ -68,7 +72,7 @@ await withChrome(async ({ send, evaluate }) => {
 
   await chooseLanguage(evaluate, "en", "Play background video");
   await evaluate(`window.__cubafoodPlaybackMode = "pending"; ${button}?.focus(); true`);
-  await pressKey(send, "Enter", "Enter", 13);
+  await pressKey(send, "Enter", "Enter", 13, "\\r");
   await until(
     evaluate,
     `${button}?.getAttribute("aria-busy") === "true" && ${button}?.disabled === true`,
@@ -85,7 +89,7 @@ await withChrome(async ({ send, evaluate }) => {
   assert.equal(await evaluate(`${button}?.textContent.trim()`), "Pause background video");
   assert.equal(await evaluate('document.querySelector("header video")?.paused'), false);
 
-  await pressKey(send, " ", "Space", 32);
+  await pressKey(send, " ", "Space", 32, " ");
   await until(
     evaluate,
     `${button}?.getAttribute("aria-pressed") === "false" && ${button}?.getAttribute("aria-busy") === "false"`,
