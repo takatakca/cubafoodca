@@ -1,3 +1,15 @@
+## Current P0/P1 queue — 2026-12-14 14:34 HNE
+
+| Priority | Status | Acceptance / next action |
+|---|---|---|
+| P0 | BLOCKED — Matt decision | Resolve #22 explicitly: A = Canada–Cuba agricultural initiative in Matanzas, or B = distinct restaurant/business with legal identity, canonical domain/repository and approved offer. No inferred choice or commerce implementation. |
+| P0 | BLOCKED — operator | Authorized read-only proof of actual serving origin, app/repo/ref, build/served SHA, unique trigger, active image, rollback and media volume; Coolify/Contabo vs MochaHost remains unresolved. |
+| P0 | BLOCKED — source/rights | Obtain five authentic MP4s and five JPG posters with rights/provenance/credits/date/consent; run PR #20 manifest verifier for 10/10 SHA-256. Public evidence remains 0/10. |
+| P0 | BLOCKED — authorization | Separate approval for merge and then publication after source/rollback/media readiness. Main and PR #17 still carry push-main deployment paths. PR #30 is a manual-only + built-SHA-preflight candidate, not authorization. |
+| P0 | FAILED — public LIVE | Run 49018774221 attempt 18: health 200 but SHA null both hosts; 56 page findings across 29 routes; media 0/10. New direct GET attempts this session hit runtime DNS code 6 before HTTP. Require fresh post-release 4/4, exact SHA both hosts, 29/29 one-main/canonical, 10/10 HTTP/MIME/SHA, 5/5 real video playback. |
+| P1 | CANDIDATE — PRs #16–#31 | 14 open drafts; current exact-head CI/sitemap are green. Review stacked dependencies and do not equate candidate tests with deployed UX/real media. Full head/run table in docs/SUCCESSOR_AUDIT_2026-12-14.md. |
+| P1 | BLOCKED — intake #17/#21 | Keep separate: approved FR/EN/ES notice/consent, staging PostgreSQL/RLS/grants, controlled SMTP, trusted-edge/direct-origin proof, anti-abuse controls and TAKATAK #161 contract. Synthetic tests only. |
+
 ## Current P0/P1 queue — 2026-12-14 (exact-head review)
 
 | Priority | Status | Next action / acceptance |
