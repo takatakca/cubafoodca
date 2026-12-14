@@ -181,3 +181,36 @@ No merge, deployment, DNS change, database/SMTP action, secret change, form subm
 6. Keep PR #17/#21 intake separate pending staging PostgreSQL/SMTP, FR/EN/ES legal consent, trusted-edge/origin isolation, RLS/grants and TAKATAK #161 evidence.
 
 No email, purchase, payment, reset, DNS, secret, database, SMTP, real form submission, external customer contact, merge or deployment was performed.
+
+
+## 2026-12-14 07:15 HNE — déploiement repris, PR #29/#30 et revalidation publique
+
+**Verdict : NOT COMPLETE — NOT CERTIFIED 100% LIVE.** Main reste `028cdce1a4874e24e93baca764ba188f346e3435`; aucune fusion ni publication.
+
+### Preuve publique fraîche
+
+Run read-only `49018774221`, tentative 18, sur candidat PR #19 head `d8516d7b012d010f2bcb69db6b86969c57186ed7`, résultat FAILURE :
+- Health job `151627265714` : apex + www HTTP 200, mais `release_sha=null` sur les deux; SHA main attendu non prouvé.
+- Pages job `151627259336` : 56 constats sur 29 pages (28 pages avec deux landmarks main et 28 canonicals absentes/non conformes).
+- Media job `151627170420` : 0/10, cinq MP4 et cinq posters JPG 404 ou URL/MIME incorrect.
+- Source job `151627174481` SUCCESS historique; le fingerprint client ne prouve pas le SHA serveur.
+- Recherche Drive sur les dix noms exacts `field-1.mp4`…`field-5-poster.jpg` et sur les images « CUBAFOOD Matanzas field photos » n'a retourné aucun original source; seuls les journaux et un patch texte. Cela n'exclut pas une copie renommée ailleurs.
+
+### Volets indépendants terminés côté candidat
+
+- PR #29 OPEN/DRAFT, base PR #26, head `33493eeda8a18e67adc1d093fd60bad6dcc06f02`: retour accessible EN/ES/FR, état de démarrage, retry manuel pour EditorialHero. CI `49281121990` SUCCESS (job `151623945426`), sitemap `49281121741` SUCCESS (job `151623944535`).
+- PR #30 OPEN/DRAFT, base PR #19, head `8b21cd550ebb629bbaafba3e66b3851992512302`: préflight Nitro /healthz local comparant le SHA exact avant SSH/activation; workflow MochaHost reste workflow_dispatch seulement. CI `49283524225` SUCCESS (job `151632156970`), sitemap `49283524158` SUCCESS (job `151632156450`). Le contrôle statique garantit qu'aucun push main n'est réintroduit.
+- PR #18 reste ouverte et non fusionnée; son préflight est porté dans #30 pour éviter de fusionner séparément son ancien workflow qui gardait push main. PR #19 body corrigé : aucune note/CI n'accorde d'autorisation de production.
+- PR #25/#26/#27/#28 restent OPEN/DRAFT, non fusionnées; les CI/sitemap candidats sont verts sur leurs têtes documentées.
+- Les deux journaux Drive canoniques contiennent le delta public, PR #29/#30 et ont été relus avec succès.
+
+### Blocages exacts
+
+1. Issue #22 OPEN sans décision A/B explicite du propriétaire; pas de commerce/menus/commandes inférés.
+2. Dix originaux authentiques et droits/provenance/consentements non trouvés dans les recherches Drive ciblées; le vérificateur #20 exige 10/10 SHA-256.
+3. Pas d'accès opérateur Coolify/Contabo read-only démontré pour confirmer application, origine, dépôt/ref, SHA build, déclencheur, rollback image et volume média; runbook main et PR #19 divergent MochaHost vs Coolify.
+4. Autorisations distinctes de merge et de déploiement absentes; aucune note de dépôt ne les remplace.
+5. Browser connector exige le contexte navigateur d'origine; Web et curl de ce runtime ne résolvent pas le domaine. Les Actions publiques, elles, ont retourné HTTP 200 sur health mais sans SHA.
+6. PR #17/#21 intake reste séparée : staging PostgreSQL/SMTP, consentement légal FR/EN/ES, trusted-edge/origin isolation, RLS/grants et TAKATAK #161.
+
+Aucun courriel, envoi externe, achat, paiement, reset, logout, DNS, secret, DB, SMTP, formulaire réel, merge ou déploiement. Verdict NO-GO.
