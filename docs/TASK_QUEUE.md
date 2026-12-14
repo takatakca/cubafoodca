@@ -1,4 +1,18 @@
-## 2026-12-14 02:35 EST — cycle 2: product-scope and release-path gate verified
+## 2026-12-14 03:06 EST — cycle 3: authentic media availability and Drive connector
+
+**Result: media restoration and Drive synchronization remain blocked by missing inputs/access; no files or production assets were changed.**
+
+- Direct GitHub artifact inventory returned **0 artifacts** for media inventory run `48657318062`, media hash run `48657703659`, and latest public proof run `49018774221`. No original media archive is downloadable from those Actions runs.
+- The release candidate manifest `deploy/cubafood-media.sha256` on PR #19 specifies exactly 10 files: five `field-1..5-poster.jpg` images and five `field-1..5.mp4` videos, each pinned by SHA-256. This is the required integrity source, not a substitute for the files.
+- PR #20 remains **OPEN / DRAFT / UNMERGED**, head `b14c87988671620ce0a30b8b3980b63df2512ce6`, based on PR #19 `d8516d7b012d010f2bcb69db6b86969c57186ed7`. Its `scripts/verify-staged-field-media.mjs` accepts a local controlled directory, rejects symlinks/non-regular or changing files, and checks each exact manifest SHA-256. Command after originals are delivered through an approved source: `node scripts/verify-staged-field-media.mjs <media-directory>`. Its green CI fixtures do not prove that any original has been recovered; no staged-media run is possible until the ten files exist.
+- Google Drive: no callable Google Drive connector/tool is exposed to this session (`ALL_TOOLS` search returned no Drive action). Existing continuity evidence records the exact connector blocker as `DISABLED_BY_ADMIN`, `installation_policy=NOT_AVAILABLE`, `installed=false`; therefore no Drive documents were read back or synchronized. **No Drive sync is claimed.** No reconnect, installation request or workaround was attempted.
+- Cycle 2 documentation publication: PR #16 branch commit `fe9d831c618cc6b8bec684a79bd3ca67f02c0c55`; exact-SHA CI [49240916463](https://github.com/takatakca/cubafoodca/actions/runs/49240916463) **SUCCESS** and sitemap [49240916515](https://github.com/takatakca/cubafoodca/actions/runs/49240916515) **SUCCESS**. These validate only the notes branch; no production deployment is implied.
+- Google Drive note synchronization is the specific unavailable action; GitHub continuity notes are the available record and are being kept current on PR #16 only.
+
+### Next executable action when owner inputs become available
+Provide the ten authentic originals, together with source/provenance/publication rights, in an approved controlled staging directory. Run the PR #20 verifier above and require **10/10** exact SHA-256 matches. Then validate the same files in the actual build/served volume (correct MIME and public HTTP/SHA checks) only after the serving origin/build/rollback path has been verified. Until those owner inputs/access exist, avoid repeating the public campaign. No merge, deployment, DNS, host, secret, database, form, payment, purchase or email action.
+
+## 2026-12-14 03:05 EST — cycle 2: product-scope and release-path gate verified
 
 **Result: NO-GO for release or commerce; no owner decision or hosting change was inferred.**
 
