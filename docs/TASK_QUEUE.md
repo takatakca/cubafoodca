@@ -16,3 +16,17 @@ Read alongside `PROJECT_STATUS.md` and `AGENT_HANDOFF.md`. Choose the first **un
 | P2 | OWNER EVIDENCE | Add verified land area, institutional approvals, partner identities, operational reports or crop/aid figures only when documented. |
 
 Do not equate UI checks with server-side abuse controls; #14 remains a gate until the approved migration is independently proven.
+
+
+## Current release gates — 2026-12-13 (supersedes stale pre-December rows above)
+
+| Priority | Current status | Acceptance / next action |
+|---|---|---|
+| P0 | PR #19 OPEN/DRAFT; code CI + sitemap green, public proof 1/4 | Do not merge/deploy. Operator must confirm the actual Coolify origin, source/branch, build-time SHA, trigger, rollback and media volume; obtain explicit merge approval and separate deployment approval. |
+| P0 | PR #20 OPEN/DRAFT; CI + sitemap green; 6/6 media-verifier tests pass | Recover the ten authentic files from an approved source, run node scripts/verify-staged-field-media.mjs <directory>, require 10/10 SHA-256. Do not fabricate, substitute or pull from public 404 URLs. |
+| P0 | PR #17 OPEN/DRAFT; exact-SHA CI, sitemap and service-lock green; disposable PostgreSQL tests pass | Still blocked on approved privacy/consent policy FR/EN/ES, trusted-edge anti-abuse, actual staging schema/RLS/grants, authorized staging PostgreSQL/SMTP, and TAKATAK #161. No real SMTP or production form submission. |
+| P1 | Public acceptance blocked pending authorized release | After deployment only: fresh 4/4 public jobs, exact release SHA on apex and www, 29 pages with one main and compliant canonical, and 10/10 authentic media HTTP 200/MIME/SHA-256. |
+| P1 | Media performance review pending originals | Review responsive image/video loading only after the authentic files are recovered; keep original field documentation. |
+| P2 | Owner evidence | Add verified land area, approvals, partners, reports or crop/aid outcomes only with source records. |
+
+No paid Supabase plan, no email, no external send, no purchase/payment, no DNS change, no merge/deploy, no remote SQL or form POST without separate authorization.
