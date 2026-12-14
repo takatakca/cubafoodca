@@ -1,3 +1,24 @@
+## 2026-12-14 03:27 EST — cycle 3/3: assets, Drive and release-path blockers
+
+**Result: independent technical checks are exhausted within this session's access. CUBAFOOD remains NOT LIVE-certified; documentation updates only.**
+
+- Media/Actions artifacts: queried run artifacts for inventory `48657318062`, manifest/hash run `48657703659` and public proof `49018774221`; each returned **0 artifacts**. No original asset archive is available from those runs. The PR19 `deploy/cubafood-media.sha256` manifest has exactly ten pinned files (five `field-1..5-poster.jpg` and five `field-1..5.mp4`). These expected hashes identify required originals but do not supply their bytes. PR20's exact-head CI verifies synthetic/offline fixtures only; no 10/10 original-file check has been executed.
+- Google Drive has no callable Drive action in this session. Re-querying plugin status returned exact blocker `status=DISABLED_BY_ADMIN`, `installation_policy=NOT_AVAILABLE`, `installed=false`. No Drive documents could be read or synchronized. No installation/reconnect/workaround was attempted; **Drive sync not done**.
+- Release-path contradiction remains in GitHub source: `main` `.github/workflows/deploy-mochahost.yml` triggers on `push: branches: [main]` and `workflow_dispatch`; PR19's candidate version of the same workflow is `workflow_dispatch` only. No Coolify, Contabo, MochaHost or cPanel action is exposed to this session. The actual Coolify resource `CUBAFOOD / azuneijc8tgcpodlva3ps0vd` (historically associated with `209.145.49.63`) has not been inspected; active repo/ref/SHA, build context, webhook, media mount/volume and rollback target are NOT confirmed.
+- Current published `main` remains `028cdce1a4874e24e93baca764ba188f346e3435`. The cycle-2 notes commit `46f8359cb74f0b2e7726539d32e86c535e38cc91` has exact-head CI [49244097040](https://github.com/takatakca/cubafoodca/actions/runs/49244097040) SUCCESS (including build, offline contract/smoke/i18n tests, TypeScript, lint and manual recovery checks) and sitemap [49244097001](https://github.com/takatakca/cubafoodca/actions/runs/49244097001) SUCCESS. This is docs-branch validation, not production.
+- No fresh public campaign was repeated: no origin, build SHA, DNS, or media availability changed. The latest terminal candidate public proof remains [49018774221](https://github.com/takatakca/cubafoodca/actions/runs/49018774221), FAILED 1/4 (apex/www release SHA null; 56 route findings; media 0/10; 7/7 source fingerprint client-only). Separately, direct DNS in this Chat session failed `curl: (6) Could not resolve host`; this is a session/network limitation and not a fresh assertion that the public site is down.
+- Product/authorization gates: issue #22 remains OPEN; no explicit owner A/B product-scope choice is present. #14 and TAKATAK #161 are CLOSED / `not_planned`; closure is not a legal approval, staging authorization or signed CUBAFOOD API contract. No commerce, intake enablement or master API activity was undertaken.
+
+### Exact next actions (owner/operator dependencies)
+1. Owner records A or B explicitly in [CUBAFOOD #22](https://github.com/takatakca/cubafoodca/issues/22). Do not add restaurant ordering to this repository from the name alone.
+2. Owner supplies all ten authentic originals with provenance, publication rights and approved transfer path; run PR20 `node scripts/verify-staged-field-media.mjs <media-directory>` and obtain 10/10 exact SHA-256 matches.
+3. Authorized operator inspects Coolify app `azuneijc8tgcpodlva3ps0vd` read-only: prove app/domain association, source repo/ref and active commit, build SHA source, webhook/autodeploy, served media volume, active/previous release and a usable rollback target. Reconcile this with the main MochaHost push trigger; select exactly one controlled deployment path.
+4. Matt explicitly authorizes PR19-only merge and publication separately, after origin/build/rollback/media preconditions. Do not merge PR19 or push main merely to test a deployment.
+5. After an authorized release, run a new public campaign requiring 4/4 jobs green, exact `/healthz.release_sha` on apex and www, 29 pages with one canonical and one main landmark each, and 10/10 media with correct MIME and SHA-256.
+6. Separately obtain actual privacy/consent approval, trusted-edge/direct-origin protections, isolated PostgreSQL/RLS/grant staging acceptance, SMTP test-mailbox/worker acceptance and an implemented/tested TAKATAK CUBAFOOD contract before enabling server intake or master integration.
+
+No email, payment, purchase, order, real form submission, reset, secret, DNS, merge, deployment or production/database mutation was performed. No claim of 100% completion or LIVE certification.
+
 ## 2026-12-14 03:24 EST — cycle 2/3: candidate PR matrix and scope gates
 
 **Result: candidate automation is green where tested, but no candidate is a production release; owner/product gates remain unresolved.**

@@ -1,3 +1,16 @@
+## 2026-12-14 03:27 EST — cycle 3/3: remaining gates / handoff
+
+| Gate | Verified result | Next dependency |
+|---|---|---|
+| Original media | 0 artifacts in each of runs 48657318062, 48657703659, 49018774221; manifest has 10 file hashes | Owner supplies authentic originals + provenance/rights; PR20 verifier must pass 10/10 |
+| Google Drive | `DISABLED_BY_ADMIN`; `NOT_AVAILABLE`; `installed=false`; no action available | Admin must enable/allow Drive; no sync currently possible |
+| Release path | main workflow push-to-main + manual; PR19 manual only | Operator inspects serving Coolify app, reconciles webhook and MochaHost workflow, proves rollback |
+| Live SHA / public compliance | latest PR19 public proof #49018774221 = 1/4; SHA null, pages 56 findings, media 0/10 | Authorized correct release, then fresh 4/4 public campaign |
+| Product scope | #22 OPEN, explicit A/B choice missing | Owner records decision; no commerce implementation before it |
+| Intake / master API | #14 and #161 closed `not_planned`; underlying approvals/contracts remain unproven | Legal/privacy, trusted-edge, isolated staging PG/RLS, SMTP and master API contract acceptance |
+
+No public campaign repeat without a material origin/build/media change. No merge, deployment, DNS, secret, reset, database, intake, payment, order or email.
+
 ## 2026-12-14 03:24 EST — cycle 2/3: candidate gates
 
 | PR | Exact-head CI / sitemap | Interpretation |

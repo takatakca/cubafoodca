@@ -1,3 +1,11 @@
+## 2026-12-14 03:27 EST — cycle 3/3: external dependencies and exact next actions
+
+Google Drive remains unavailable: connector `DISABLED_BY_ADMIN`, installation policy `NOT_AVAILABLE`, `installed=false`; no Drive tool is callable here, so no Drive sync is claimed. Actions artifact inventory for runs 48657318062, 48657703659 and 49018774221 returned 0 artifacts. PR19 manifest contains 10 pinned media files, but the original bytes/provenance/rights are not supplied; PR20 only validates local files against the manifest with offline fixture CI.
+
+Deployment path remains unresolved: main's MochaHost workflow is triggered by push to main plus manual dispatch, while PR19's candidate makes that workflow manual-only. No Coolify/Contabo/MochaHost/cPanel tool or live control-plane access is available in this session; the actual serving app, build SHA, webhook, media volume and rollback are unverified. Main remains `028cdce1...`. No public proof was repeated without origin/build/media change. Current latest public proof is still #49018774221 failure 1/4.
+
+Exact next steps: owner records A/B in #22; supplies ten authentic files plus provenance/rights; authorized operator inspects the actual Coolify app and confirms repo/ref/active SHA/build SHA/webhook/media mount/rollback; reconcile to one deployment path; Matt separately authorizes PR19-only merge and publication; after release, require fresh 4/4 public evidence and 10/10 SHA/MIME assets. Intake and TAKATAK integration remain separately gated by real legal, trusted-edge, staging DB/RLS, SMTP and implemented contract tests. No production, DNS, secret, reset, email, order, purchase or payment changes.
+
 ## 2026-12-14 03:24 EST — cycle 2/3: CI and LIVE distinction
 
 All seven PRs #16–#21 and #23 remain OPEN / DRAFT / UNMERGED. Exact-head candidate CI and sitemap checks are green for the reviewed commits; PR17's service-lock check is green too. These are branch validation results only, not production releases.
