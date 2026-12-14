@@ -10,7 +10,7 @@ import { scanPublishedMedia } from "../src/lib/published-media-scan";
 import { FIELD_MEDIA, VIDEOS } from "../src/content/media";
 import { SafeImage, SafeVideo, shouldAutoplayVideo } from "../src/components/site/safe-media";
 import { BackgroundVideo, BeforeAfter, VideoPlayer } from "../src/components/site/media";
-import { MediaStage } from "../src/components/site/editorial";
+import { EditorialHero, MediaStage } from "../src/components/site/editorial";
 import { FieldMosaic } from "../src/components/site/field-mosaic";
 
 const render = (node: ReactNode) => renderToStaticMarkup(<I18nProvider>{node}</I18nProvider>);
@@ -77,6 +77,33 @@ test("SSR omits decorative autoplay until the browser preference is checked", ()
   const html = render(<BackgroundVideo src={FIELD_MEDIA.clip2.src} poster={FIELD_MEDIA.clip2.poster} label="Decorative field footage" />);
   expect(html).toContain("<video");
   expect(html).not.toContain("autoplay");
+});
+
+test("editorial hero footage stays paused until the visitor starts it", () => {
+  setPublishedMedia(ALL_TEN);
+  const html = render(
+    <EditorialHero
+      title="Hero"
+      media={{ video: FIELD_MEDIA.clip1.src, poster: FIELD_MEDIA.clip1.poster }}
+    />,
+  );
+  expect(html).toContain("<video");
+  expect(html).not.toContain("autoplay");
+  expect(html).toContain('preload="none"');
+  expect(html).toContain('aria-pressed="false"');
+  expect(html).toContain("Lire la vidéo d’arrière-plan");
+});
+
+test("editorial hero omits its play control when the field video is unpublished", () => {
+  const html = render(
+    <EditorialHero
+      title="Hero"
+      media={{ video: FIELD_MEDIA.clip1.src, poster: FIELD_MEDIA.clip1.poster }}
+    />,
+  );
+  expect(html).not.toContain("<video");
+  expect(html).not.toContain("Lire la vidéo d’arrière-plan");
+  expect(html).toContain('data-media-fallback="blank"');
 });
 
 test("published video renders; an unpublished poster is dropped instead of 404ing", () => {
