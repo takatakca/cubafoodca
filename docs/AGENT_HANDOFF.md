@@ -1,3 +1,15 @@
+## 14 décembre 2026, 06 h 23 HNE — rejet de lecture vidéo manuelle (suivi indépendant de PR #27)
+
+- Branche : `fix/cubafood-video-playback-rejections-20261214`, créée depuis la tête finale PR #27 `bb00a4bbb7b8fddaa74e4d48450ac1132578bbaa`. PR #27 reste OPEN/DRAFT et non fusionnée.
+- Lacune isolée : les composants `VideoPlayer` et `MediaStage` appelaient `HTMLMediaElement.play()` sans traiter la promesse rejetée. Une politique du navigateur ou un échec de décodage pouvait donc créer une promesse non gérée et laisser l'interface dans un état incohérent.
+- Correctif candidat : helper `attemptVideoPlayback` retourne un résultat booléen et capture les rejets; les deux composants conservent leur démarrage manuel et leur preload actuel, affichent un état `role=status` traduit EN/ES/FR et conservent les commandes natives pour réessayer. `MediaStage` désactive le bouton de démarrage pendant la tentative et suit les événements `play/pause`.
+- Tests : succès de lecture, rejet `NotAllowedError` simulé et élément vidéo absent. Les tests existants couvrent toujours les fallbacks, l'absence de vidéo non publiée, les commandes manuelles et `preload="none"`.
+- Fichiers : `src/lib/video-playback.ts`, `src/components/site/media.tsx`, `src/components/site/editorial.tsx`, `tests/media-fallback.test.tsx`.
+- Commits : `655092c898269bba18483b127444e2822e023ee2` (helper), `4492521063bfd919190660c88fbf566b69adfc41` (VideoPlayer), `2218d90440b157d38c57b637fb9e19255eacdb8f` (MediaStage), `bd67ee5cc85b3c1a5a9a154b05718e877f725cdf` (tests).
+- Aucun test local revendiqué. CI exact-head et sitemap en attente. Pas de média original, poster, URL, manifeste, DNS, DB, SMTP, formulaire, secret, production, merge ou déploiement modifié.
+- Blocage propriétaire : issue #22 reste OPEN, sans décision A/B explicite de Matt; aucun menu/commerce/commande n'est déduit. Les GET publics `/robots.txt`, `/sitemap.xml` et `/healthz` apex/www ne sont pas accessibles via l'outil Web; cela ne prouve pas une panne de l'origine.
+- Suite : ouvrir un PR Draft empilé sur #27, lire CI et sitemap sur le HEAD final, mettre à jour les deux journaux Drive et les relire. Maintenir les gates production #19/#20/#17/#21 sans fusion/déploiement.
+
 ## 14 décembre 2026, 06 h 17 HNE — décodage des images différées (PR #27, CI verte)
 
 - Dépôt/branche : `takatakca/cubafoodca`, `perf/cubafood-lazy-image-decoding-20261214`; PR #27 OPEN/DRAFT, empilée sur PR #25, elle-même empilée sur PR #17.
