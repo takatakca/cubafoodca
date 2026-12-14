@@ -1,3 +1,8 @@
+## 14 décembre 2026 — delta de seconde re-vérification PR #30
+- Après la première mise à jour des notes, la branche documentaire a été relue : `WORKLOG.md`, `AGENT_HANDOFF.md`, `PROJECT_STATUS.md`, `TASK_QUEUE.md` contiennent bien les marqueurs et SHA attendus. HEAD de la branche de notes à ce point : `ca1ee70c31755b89c0c66fcfdabced399a9a1951`. Main n'a pas bougé : `028cdce1a4874e24e93baca764ba188f346e3435`; issue #22 toujours OPEN; 13 PR toujours OPEN/DRAFT/non fusionnées.
+- Le contrôle en direct de la PR #30 a détecté des commits concurrents postérieurs à la première lecture. HEAD précédent `17f32878b8654ca63b99a9309cbcd5b0cc5e6d3c` (CI 49300020333 + Sitemap 49300020297 SUCCESS) est obsolète. La tête intermédiaire `563836ec77d73543708985059eb2ab9a77b125b9` a CI 49303792386 CANCELLED et Sitemap 49303792389 SUCCESS. HEAD courant au dernier contrôle : `54995e86155ce0d66b5b0cabd012a5eb5d7b656f`, PR #30 OPEN/DRAFT, base #19 `d8516d7b012d010f2bcb69db6b86969c57186ed7`; CI `49303838898` et Sitemap `49303838932` sont IN_PROGRESS. Aucun succès exact-head actuel n'est encore prouvé. Ne pas attribuer le vert antérieur à ce HEAD, et ne pas fusionner/déployer.
+- Statut : cette nouvelle observation corrige l'état PR #30 dans la présente relève. Aucun autre état applicatif, PR ou production modifié par cette reprise.
+
 ## 14 décembre 2026 — reprise successeur Chat, vérification indépendante — NON FINALIZED
 
 ### Conclusion d'ensemble
