@@ -1,5 +1,10 @@
 # CUBAFOOD.CA — task queue
 
+## PR #30 re-verification delta — 2026-12-14
+| Priority | Status | Acceptance / next action |
+|---|---|---|
+| P0 | PR #30 OPEN/DRAFT; current HEAD `54995e86155ce0d66b5b0cabd012a5eb5d7b656f`; CI 49303838898 + Sitemap 49303838932 IN_PROGRESS | Wait for exact-head results and inspect the final changed files; previous green `17f328...` results are superseded. Intermediate `563836...` CI 49303792386 was CANCELLED. No merge or deployment. |
+
 ## Current decision-ready queue — 2026-12-14 (supersedes older rows where they conflict)
 
 | Priority | Status | Acceptance / next action |
