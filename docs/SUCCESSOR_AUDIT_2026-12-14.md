@@ -243,3 +243,22 @@ Issue #22 remains OPEN. Latest issue comment read in this pass was 2026-12-14 09
 6. Keep PR #17/#21 intake separate pending real staging PostgreSQL/SMTP, approved FR/EN/ES privacy/consent, trusted-edge/origin isolation, RLS/grants and TAKATAK #161 evidence.
 
 No code or main branch change, merge, deployment, SSH, DNS, upload, database, SMTP, secret, form, order, payment, email, external message, reset, logout or purchase was performed. Only read-only GitHub/public checks and project-note updates were made.
+
+## 2026-12-14 07:42 HNE — PR #30 latest exact-head hardening verified
+
+PR #30 advanced after the previous checkpoint. The current exact head is `81f12dc676a9f58c058170b56fd263c9bedd6780`, based on PR #19 head `d8516d7b012d010f2bcb69db6b86969c57186ed7`. It remains OPEN/DRAFT/unmerged.
+
+Fresh exact-head checks:
+- [CUBAFOOD CI 49288569349](https://github.com/takatakca/cubafoodca/actions/runs/49288569349) SUCCESS; verify job `151649704555`, all steps SUCCESS including the new deployment-workflow safety regression.
+- [Sitemap Integrity 49288569335](https://github.com/takatakca/cubafoodca/actions/runs/49288569335) SUCCESS; sitemap job `151649670220`, all steps SUCCESS.
+
+Independent read of `.github/workflows/deploy-mochahost.yml` at this head confirms:
+- `workflow_dispatch` only; no `push main`; `permissions: contents: read`.
+- Pre-build media fallback may use public GETs and remote-to-local SCP from the old MochaHost release only. No SSH shell or remote application-root mutation is part of that media retrieval step.
+- After Nitro build, a local server on `127.0.0.1:18765` must return `/healthz.release_sha === $RELEASE_SHA`.
+- SSH verification, remote folder preparation, archive upload and activation are all ordered after that local SHA preflight.
+- New `tests/deploy-workflow-safety.test.mjs` checks the manual-only trigger, exact build SHA inputs, read-only media retrieval, and ordering before remote deployment mutations.
+
+This corrects the earlier broad wording “before any SSH”: the safe boundary is **before any remote deployment mutation**; a read-only remote-to-local media copy is permitted by the candidate workflow. It does not prove that the old MochaHost release is the current origin, that Coolify/Contabo is correctly configured, or that the original files have current rights/provenance/consent. The manual workflow was not dispatched. No merge, SSH, upload, activation, deployment or production change occurred.
+
+The public run `49018774221` attempts 20–21 remains FAILURE: health SHA null on both hosts, 56 findings across 29 pages, 0/10 public media; the fresh 7/7 client fingerprint does not assess the server. Main remains `028cdce1a4874e24e93baca764ba188f346e3435`. Issue #22 remains OPEN without an explicit owner A/B decision. The owner/operator, authentic-media and separate merge/deploy gates remain unchanged.
