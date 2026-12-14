@@ -1,15 +1,17 @@
-## Current P0/P1 queue — 2026-12-14 07:15 HNE
+## Current P0/P1 queue — 2026-12-14 (exact-head review)
 
 | Priority | Status | Next action / acceptance |
 |---|---|---|
-| P0 | BLOCKED — owner | Resolve issue #22 explicitly: A = Matanzas agricultural initiative or B = distinct restaurant identity. No inferred commerce. |
-| P0 | BLOCKED — source/rights | Obtain five authentic MP4s and five JPG posters with provenance, rights and consent; run PR #20 verifier for 10/10 SHA-256. Drive exact-name/image searches returned no originals. |
-| P0 | BLOCKED — operator | Authorized read-only proof of serving origin, repo/ref, build SHA, trigger, rollback image and media volume; MochaHost vs Coolify/Contabo unresolved. |
-| P0 | BLOCKED — authorization | PR #19 and #23 remain Draft; require separate owner approvals to merge and deploy. PR #30 is a safe manual-only preflight candidate, not permission. |
-| P0 | FAILED — public LIVE | Run 49018774221 attempt 18: health apex/www HTTP 200 but SHA null; pages 56/29 findings; media 0/10. After authorized release require fresh 4/4, exact SHA both hosts, 29/29 one-main/canonical, 10/10 HTTP/MIME/SHA and 5/5 video playback. |
-| P1 | CANDIDATE — PR #29 | Hero video accessible retry feedback, EN/ES/FR; exact CI/sitemap SUCCESS; remain Draft until review. |
-| P1 | CANDIDATE — PR #30 | Manual-only workflow + local Nitro SHA preflight before SSH; exact CI/sitemap SUCCESS; no dispatch/production action. |
-| P1 | BLOCKED — intake #17/#21 | Separate staging PostgreSQL/SMTP, FR/EN/ES legal consent, trusted-edge/origin isolation, RLS/grants and TAKATAK #161 evidence. |
+| P0 | BLOCKED — owner | Resolve issue #22 explicitly: A = Matanzas agricultural initiative, or B = separate Montréal restaurant with distinct legal identity, canonical domain/repository and owner-approved offer. No inferred choice or copied menu. |
+| P0 | BLOCKED — source/rights | Obtain five authentic MP4s and five JPG posters with rights, provenance and consent; run the existing PR #20 manifest verifier for 10/10 SHA-256. Latest Drive checkpoint: 0/10 originals located. |
+| P0 | BLOCKED — operator | Authorized read-only proof of serving app/origin, repo/ref, build SHA, unique trigger, active image, rollback and media volume; MochaHost vs Coolify/Contabo remains unresolved. |
+| P0 | BLOCKED — authorization | No merge/deploy authorization. #21 is stacked on #17; #31 is stacked on #28. PR #17's candidate deploy workflow still triggers on push to main. |
+| P0 | FAILED — public LIVE (latest recorded, not rerun here) | Run 49018774221 remains 1/4: apex/www HTTP 200 but release_sha null; 56 findings across 29 routes; media 0/10. After authorized publication require fresh 4/4, exact SHA on both hosts, 29/29 one-main/canonical, 10/10 HTTP/MIME/SHA and 5/5 playback. |
+| P1 | CANDIDATE — PR #17 | Exact-head CI, sitemap and lockfile SUCCESS; broad 95-file candidate. Real staging PostgreSQL/TLS/RLS/grants, SMTP, legal consent, trusted-edge and serving-origin/trigger proof remain outstanding. |
+| P1 | CANDIDATE — PR #21 | Exact-head CI and sitemap SUCCESS; synthetic request-gate composition tests only. Keep disabled until real proxy isolation, rate/bot policy, staging RLS/grants, SMTP and legal approval. |
+| P1 | CANDIDATE — PR #31 | Exact-head CI and sitemap SUCCESS; manual hero playback/accessibility change stacked on PR #28. Browser E2E and authentic media remain unproven. |
+
+# CUBAFOOD.CA — task queue
 
 # CUBAFOOD.CA — task queue
 
