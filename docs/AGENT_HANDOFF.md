@@ -1,3 +1,15 @@
+## 14 décembre 2026, 06 h 17 HNE — décodage des images différées (PR #27, CI verte)
+
+- Dépôt/branche : `takatakca/cubafoodca`, `perf/cubafood-lazy-image-decoding-20261214`; PR #27 OPEN/DRAFT, empilée sur PR #25, elle-même empilée sur PR #17.
+- Base exacte : PR #25 head `15ad1e974776682025a372b5089abc46a1e212b1`; `main` reste `028cdce1a4874e24e93baca764ba188f346e3435`.
+- Correctif : `SafeImage` utilise `decoding="async"` par défaut uniquement pour `loading="lazy"`; les hints explicites restent intacts et les images eager ne changent pas.
+- Aucun média original, poster, URL, dimension, manifeste, compression, vidéo, DNS ou configuration de production modifié.
+- Commits : `9a8d7528dc1475725235138f71d8b8269ab71a01` (code) et `4786bcbc31500bde9244497fc81a5529d4e08add` (tests).
+- Preuve sur la tête code initiale `432bb5beced424dc5dda8cf04e1acc746a783c5e` : [CI 49273800939](https://github.com/takatakca/cubafoodca/actions/runs/49273800939) SUCCESS, verify job 151598579891; [Sitemap 49273800982](https://github.com/takatakca/cubafoodca/actions/runs/49273800982) SUCCESS, sitemap job 151598580587. Build, test média, TypeScript, lint, rollback et recovery simulés : SUCCESS.
+- Aucun test local revendiqué; PR #27 reste Draft, sans fusion ni déploiement. La preuve doit être répétée sur la tête finale après la mise à jour documentaire.
+- Blocage propriétaire : issue #22 toujours OPEN sans décision A/B explicite de Matt; le site public n'est pas accessible via l'outil Web/navigateur connecté, sans preuve que l'origine soit en panne.
+- Suite : finir la relève GitHub/Drive, vérifier CI+sitemap exact-head final, maintenir PR #27 empilée sur #25 sans merge/deploy.
+
 ## 14 décembre 2026, 06 h 16 HNE — décodage des images différées (suivi indépendant de PR #25)
 
 - Branche : `perf/cubafood-lazy-image-decoding-20261214`, créée depuis la tête vérifiée PR #25 `15ad1e974776682025a372b5089abc46a1e212b1`; PR #25 reste Draft et empilée sur #17.
