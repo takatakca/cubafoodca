@@ -1,3 +1,15 @@
+## Current snapshot — 2026-12-14 14:34 HNE
+
+**NON FINALISÉ — NOT CERTIFIED 100% LIVE.** main remains 028cdce1a4874e24e93baca764ba188f346e3435. Current open PR count is **14**, not 13: #16, #17, #18, #19, #20, #21, #23, #25, #26, #27, #28, #29, #30, #31. All exact-head CI/sitemap runs passed, but all are candidate evidence, not production release proof. Main same-SHA CI/sitemap/MochaHost runs 38951431302/38951431292/38951431325 are successful but dated 2026-10-16 and historical.
+
+- PR #30 latest head 54995e86155ce0d66b5b0cabd012a5eb5d7b656f, OPEN/DRAFT/NON-MERGED; CI 49303838898 + sitemap 49303838932 SUCCESS. Workflow dispatch only; local built Nitro SHA preflight occurs before remote deployment mutation; no dispatch/deploy occurred. Main and PR #17 still have push-main deploy triggers; PR #19 is manual-only but lacks the #30 preflight.
+- Issue #22 OPEN with 22 comments; Matt's explicit A/B product-scope decision remains absent.
+- Latest full public campaign 49018774221 attempt 18 remains failed 3/4: release_sha null both hosts, 56 findings across 29 pages (28 duplicate main + 28 canonical failures), 0/10 media. Public-source 7/7 checks client assets only, not server identity. Five GETs this session were attempted but DNS failed before HTTP (curl code 6); no fresh HTTP status can be claimed.
+
+P0 gates: owner A/B #22; read-only serving origin/source/build-SHA/trigger/active rollback/media volume; ten original media plus rights/provenance/consent; separate merge/deploy authorization; fresh 4/4 public proof after an authorized release. Keep #17/#21 staging PostgreSQL/RLS/grants, SMTP, FR/EN/ES consent, trusted-edge and TAKATAK #161 separate. See docs/SUCCESSOR_AUDIT_2026-12-14.md for the per-PR SHA table and exact logs.
+
+---
+
 ## Current snapshot — 2026-12-14 (exact-head review)
 
 **NOT COMPLETE — NOT CERTIFIED 100% LIVE.** Main remains `028cdce1a4874e24e93baca764ba188f346e3435`; no merge or deployment.
