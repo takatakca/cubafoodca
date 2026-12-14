@@ -35,6 +35,18 @@ async function clickSelector(evaluate, selector, label) {
   assert.ok(clicked, `Browser action unavailable: ${label}`);
 }
 
+async function focusSelector(send, evaluate, selector, label) {
+  const { root } = await send("DOM.getDocument", { depth: 0 });
+  const { nodeId } = await send("DOM.querySelector", { nodeId: root.nodeId, selector });
+  assert.ok(nodeId, `Browser focus target unavailable: ${label}`);
+  await send("DOM.focus", { nodeId });
+  await until(
+    evaluate,
+    `document.activeElement === document.querySelector(${JSON.stringify(selector)})`,
+    `focus ${label}`,
+  );
+}
+
 async function pressKey(send, key, code, virtualKey, text = "") {
   const down = {
     type: text ? "keyDown" : "rawKeyDown",
@@ -87,13 +99,43 @@ await withChrome(async ({ send, evaluate }) => {
   assert.equal(await evaluate('document.querySelector("header video")?.paused'), true);
 
   await chooseLanguage(evaluate, "en", "Play background video");
-  await evaluate(`window.__cubafoodPlaybackMode = "pending"; ${button}?.focus(); true`);
+  await evaluate(`(() => {
+    window.__cubafoodPlaybackMode = "pending";
+    window.__cubafoodInputEvents = [];
+    for (const type of ["keydown", "keypress", "keyup", "click"]) {
+      document.addEventListener(type, (event) => {
+        if (event.target === document.querySelector("header button[aria-pressed]")) {
+          window.__cubafoodInputEvents.push({
+            type,
+            key: event.key ?? null,
+            code: event.code ?? null,
+            isTrusted: event.isTrusted,
+          });
+        }
+      }, { capture: true });
+    }
+    return true;
+  })()`);
+  await focusSelector(send, evaluate, buttonSelector, "editorial hero play button");
   await pressKey(send, "Enter", "Enter", 13, "\\r");
-  await until(
-    evaluate,
-    `${button}?.getAttribute("aria-busy") === "true" && ${button}?.disabled === true`,
-    "pending accessible state",
-  );
+  try {
+    await until(
+      evaluate,
+      `${button}?.getAttribute("aria-busy") === "true" && ${button}?.disabled === true`,
+      "pending accessible state",
+    );
+  } catch (error) {
+    const state = await evaluate(`JSON.stringify({
+      hasFocus: document.hasFocus(),
+      activeTag: document.activeElement?.tagName ?? null,
+      activeText: document.activeElement?.textContent?.trim() ?? null,
+      ariaBusy: ${button}?.getAttribute("aria-busy") ?? null,
+      disabled: ${button}?.disabled ?? null,
+      playCalls: window.__cubafoodPlayCalls,
+      events: window.__cubafoodInputEvents,
+    })`);
+    throw new Error(`${error.message}; keyboard state: ${state}`);
+  }
   assert.equal(await evaluate(`${button}?.textContent.trim()`), "Starting background video");
   assert.equal(await evaluate(`document.activeElement === ${button}`), true);
   await evaluate("window.__cubafoodResolvePlayback?.(); true");
