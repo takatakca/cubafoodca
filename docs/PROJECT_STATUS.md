@@ -30,3 +30,15 @@
 **Not 100% complete.** See `TASK_QUEUE.md` and `AGENT_HANDOFF.md`.
 
 **Verification update — 2026-10-16:** `e3f766012d1184b7945539001d750acebe741ccb` has same-SHA successful CI [38625132202](https://github.com/takatakca/cubafoodca/actions/runs/38625132202), sitemap [38625132229](https://github.com/takatakca/cubafoodca/actions/runs/38625132229), MochaHost deploy [38625132193](https://github.com/takatakca/cubafoodca/actions/runs/38625132193), and headless Browser QA rerun [38625309171](https://github.com/takatakca/cubafoodca/actions/runs/38625309171). This update is a historical baseline, not proof of any subsequent commit.
+
+
+## Verification update — 2026-12-13 (current; supersedes older snapshot)
+
+- main remains 028cdce1a4874e24e93baca764ba188f346e3435.
+- PR #17 remains OPEN/DRAFT at d80c534a30b82d0ad2ad3cf420b0a866db1ba16e. Exact-SHA CI 48720287324, sitemap 48720287438 and service-lock validation 48720287449 passed. CI logs confirm disposable PostgreSQL acceptance and simulated SMTP failure/retry cases; no remote staging or real mail.
+- PR #19 remains OPEN/DRAFT at d8516d7b012d010f2bcb69db6b86969c57186ed7; CI 49018780518 and sitemap 49018780525 passed. Latest public evidence 49018774221 (attempt 11) is 1/4: release SHA null on apex/www, 56 page anomalies, 0/10 media; client asset comparison 7/7 does not assess server SHA.
+- PR #20 remains OPEN/DRAFT at b14c87988671620ce0a30b8b3980b63df2512ce6, stacked on PR #19. CI 49201585729 and sitemap 49201585718 passed; 6/6 media verifier tests passed, including four new local-file cases. No original media staged.
+- Google Drive search did not locate any of the ten original media files. Historically documented MochaHost storage is not currently accessible/confirmed; Coolify app azuneijc8tgcpodlva3ps0vd was not inspected in this session.
+- Competitor benchmark refreshed against CARE Canada and Global Affairs Canada. See docs/COMPETITOR-CARE-SHE-PRODUCES-TOO-20261210.md; no third-party statistics were added to CUBAFOOD public content.
+
+Production status: NOT LIVE / NOT CERTIFIED. Remaining gates: operator-confirmed host/source/build SHA/webhook/rollback/volume; ten authentic media files and 10/10 SHA; explicit approval to merge PR #19 and separately deploy; then fresh 4/4 public proof, exact SHA at both hosts, 29 canonical/main checks, and 10/10 HTTP/MIME/SHA checks. PR #17 additionally needs approved privacy/consent wording, trusted-edge anti-abuse, RLS/grants review, authorized PostgreSQL/SMTP staging, and TAKATAK #161. No DNS, merge, deploy, remote SQL, form POST, SMTP, purchase, payment, secret access or production mutation performed. Supabase free tier only; no paid plan.
