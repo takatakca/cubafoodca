@@ -297,3 +297,10 @@ The application gate reads the configured proof from the server request header a
 Production main still has the historical browser-to-Supabase intake path and anonymous/authenticated INSERT grants documented in PROJECT_STATUS. PR #17/21 candidates do not change production grants. The disposable PostgreSQL CI test proves the review migration denies browser-role reads/writes in a temporary database; it does not prove any remote staging or production migration. Keep INTAKE_SERVER_ENABLED disabled in the candidate until authorized edge, legal, staging and RLS gates are proven. Do not claim the direct database bypass is closed in production.
 
 No production edge, DNS, Supabase, PostgreSQL, SMTP, form submission, migration, merge or deployment was touched. Next: obtain operator-confirmed edge configuration and authorized staging, prove header stripping/only-ingress and direct-write denial there; keep PR17/21 separate from PR19/20. Ten original media files and host/rollback access remain separate P0 release blockers.
+
+
+## 2026-12-13 — exact-head PR #21 verification completed
+
+The follow-up WORKLOG-only commit c07a17f765fb947551af99ebf67c6c133af73334 is now independently verified: CI run 49204701470 SUCCESS and sitemap run 49204701352 SUCCESS on the exact same HEAD. CI job 151370137409 confirms the three new boundary tests passed (strict body proof/header rejection, direct-origin/body-proof rejection before service creation, alternate client header ignored), all six earlier composition cases, the disposable PostgreSQL role/transaction/outbox suite, local build/SHA, SSR 29-page checks, TypeScript and lint. No real SMTP was sent.
+
+PR #21 remains OPEN/DRAFT, unmerged, stacked on PR #17. The PR description now records the exact-head runs and explicitly distinguishes offline tests from real edge proof. The trusted edge still must strip inbound client proof headers, inject its own high-entropy proof and be the only ingress. Current production main still has the legacy browser-to-Supabase write path/grants; the temporary PostgreSQL test is not proof that remote grants have been revoked. No actual edge, RLS, staging or production change was made.
