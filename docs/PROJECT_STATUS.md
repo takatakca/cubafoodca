@@ -1,5 +1,37 @@
 # CUBAFOOD.CA — project status
 
+**Latest read-only snapshot: 2026-12-14.** Repository: `takatakca/cubafoodca`; release branch: `main`; current main SHA: `028cdce1a4874e24e93baca764ba188f346e3435` (last commit 2026-10-16).
+
+## Current verification outcome — NOT FINALIZED
+- 13 open pull requests, all DRAFT/unmerged: #16, #17, #18, #19, #20, #21, #23, #25, #26, #27, #28, #29, #30. Exact-head candidate CI/Sitemap statuses are documented in `AGENT_HANDOFF.md`; they do not attest to production.
+- Main exact-SHA workflow history: CI 38951431302, Sitemap 38951431292, MochaHost Deploy 38951431325 SUCCESS on 2026-10-16 only.
+- Existing public proof run 49018774221 is 1/4: public-health and public-pages and public-media failed; public-source passed client fingerprint only. Public health returned HTTP 200 but `release_sha:null` on apex and www; route acceptance found 56 findings across 29 pages (two `<main>` landmarks and no canonical on affected pages); authentic field media 0/10 (five MP4 + five JPG HTTP 404 or invalid URL/MIME).
+- This session's direct DNS lookup failed with `Could not resolve host: cubafood.ca` / HTTP 000. No current direct HTTP status and no Coolify 503 were observed; do not interpret the runtime DNS failure as a site outage.
+- Issue #22 remains OPEN; no explicit owner A/B identity decision. No commerce work is authorized.
+- Issue #14 and master issue #161 are CLOSED administratively, but their bodies still define incomplete/legal/security/integration acceptance gates. Closure does not prove remediation.
+- Google Drive is `DISABLED_BY_ADMIN` / `NOT_AVAILABLE`, Library search returned no project notes; no Drive update/read-back was possible in this session.
+- No code release, merge, DNS, Coolify, database, SMTP, form submission, secret or production action was performed.
+
+## Latest technical review
+- The existing main sitemap generator enumerates static routes and published journal posts only, deduplicates output, and generates 29 current URLs; robots.txt allows crawlers and points to the sitemap. Localized FR/EN/ES variants share the same URL. Production public-pages proof nevertheless fails the canonical/landmark checks.
+- Main `EditorialHero` still has autoplay/muted/loop video without a visible pause control or reduced-motion gate; main `VideoPlayer` does not explicitly catch a rejected `play()` promise. PR #25–#29 propose fixes but remain drafts. PR #27 async lazy-image decoding is likewise not merged. No Lighthouse/Core Web Vitals or live playback/performance results are available.
+- Supabase public intake security is not certified: issue #14 body reports browser-side anonymous/authenticated INSERT with `WITH CHECK (true)`, no public SELECT, which does not prevent spam. Trusted-edge, legal consent, RLS/grants migration and staging proof remain unresolved.
+- The TAKATAK contract remains unimplemented for `cubafood`; master #161 body says existing integration is scoped to `1lv`. Do not reuse it.
+
+## Decision queue
+1. Owner confirms #22 A/B product identity.
+2. Operator provides authorized read-only proof of actual production origin, source/ref, build SHA, deployment trigger, rollback and media volume.
+3. Supply ten authentic originals with provenance/rights/consents; require 10/10 manifest SHA-256 verification.
+4. Obtain separate owner approvals for PR #19 merge and deployment.
+5. Keep PR #17/#21 blocked pending approved legal/consent, trusted-edge anti-abuse, RLS/grants and actual staging PostgreSQL/SMTP tests.
+6. Reconcile overlapping #28/#29 video files before any review/merge.
+7. After an authorized release, repeat public proof requiring 4/4 jobs, exact SHA on both hosts, 29 good canonicals/one main, 10/10 verified media and accessible video playback.
+
+**Drive sync:** unavailable in this session; no sync claimed.  
+**Verdict:** NON FINALIZED / NO-GO LIVE.
+
+---
+
 **Snapshot:** 2026-10-14. Repository: `takatakca/cubafoodca`; published branch: `main`.
 
 ## Last independently confirmed production baseline
