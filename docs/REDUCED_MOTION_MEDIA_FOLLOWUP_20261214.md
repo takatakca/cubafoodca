@@ -34,6 +34,6 @@ The remaining accessibility/performance defect is narrower: decorative backgroun
 
 ## Verification and release boundary
 
-CI/sitemap must pass on the final exact branch HEAD before this follow-up is considered technically validated. No local test execution is claimed. This is a draft-only branch stacked on PR #17. Do not merge or deploy without separate owner authorization and the existing CUBAFOOD release gates.
+Exact-head verification passed: CUBAFOOD CI run 49272567695 SUCCESS (job 151594338182) and Sitemap Integrity run 49272567682 SUCCESS (job 151594337734), both on 665c5359b8f9f28c64bd9ae38ce630982a131d4b. Nitro build, media fallback suite, TypeScript, lint and simulated rollback/manual recovery all passed in CI. No local test execution is claimed. This is a draft-only branch stacked on PR #17. Do not merge or deploy without separate owner authorization and the existing CUBAFOOD release gates.
 
 The current public domain could not be opened through the available read-only web tool in this pass; the connected browser context was unavailable. This is not evidence that the origin is down. Issue #22 remains open without a post-issue owner A/B decision. Google Docs read returned HTTP 429 in this pass; the Drive journals must be updated with revision control and re-read before claiming Drive verification.
