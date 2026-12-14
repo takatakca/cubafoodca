@@ -279,3 +279,21 @@ CARE est un comparateur direct de programme et de visibilité institutionnelle, 
 5. PR #17 reste séparée: approbation juridique des notices/consentements FR/EN/ES, anti-abus trusted-edge, revue RLS/grants, staging PostgreSQL/SMTP réel autorisé et contrat TAKATAK #161. Les tests jetables CI ne remplacent pas ces validations. Supabase gratuit seulement; aucun plan payé.
 
 Aucun achat, paiement, courriel, envoi externe, secret, reset, changement DNS, merge, deploy, SQL distant, POST de formulaire, migration distante ou modification de production. Résultat: NON TERMINÉ, LIVE NON CERTIFIÉ. Ne pas envoyer « TERMINÉ — Cuba Food ».
+
+
+## 2026-12-13 — PR #21 trusted-edge boundary regressions / latest status
+
+A parallel follow-up PR #21 was created after the previous handoff. It is a separate stacked review against PR #17, not a production release.
+
+- PR #21: OPEN/DRAFT, branch taktak/cubafood-intake-request-gate-20261213, HEAD c07a17f765fb947551af99ebf67c6c133af73334, base PR #17 at d80c534a. It changes five files: strict request-envelope parser, server request handler integration, abuse tests, review note and WORKLOG. It does not change main, PR #17, PR #19 or PR #20.
+- Code HEAD 93a3a40e65958ebfdca49e72b3bb6710ba666adf: CI 49204507086 SUCCESS and sitemap 49204507030 SUCCESS. Logs explicitly pass three added boundary tests: strict HTTP body rejects proof/header smuggling; direct-origin composition with body proof but no trusted edge header fails before service creation; alternate client header name is ignored. The earlier six composition tests also pass. This gives nine new offline tests total (six composition plus three boundary cases).
+- A subsequent WORKLOG-only commit advanced the branch to c07a17f765fb947551af99ebf67c6c133af73334. Exact-head sitemap 49204701352 SUCCESS; exact-head CI 49204701470 was QUEUED at last check. Do not claim exact-head CI complete until it finishes.
+- PR #21 remains draft and unmerged. The PR body now explicitly says the tests do not prove real proxy header stripping, direct-origin network denial, rate/bot policy, or revocation of existing Supabase direct-write grants.
+
+### Security boundary that remains open
+
+The application gate reads the configured proof from the server request header and rejects missing/wrong/unconfigured proof before creating database services. The strict body envelope rejects body-supplied proof values and header containers. Offline tests cannot prove the real edge removes a client-supplied copy of the configured proof header, injects its own high-entropy value, or blocks direct origin access. The actual edge must be configured and tested separately.
+
+Production main still has the historical browser-to-Supabase intake path and anonymous/authenticated INSERT grants documented in PROJECT_STATUS. PR #17/21 candidates do not change production grants. The disposable PostgreSQL CI test proves the review migration denies browser-role reads/writes in a temporary database; it does not prove any remote staging or production migration. Keep INTAKE_SERVER_ENABLED disabled in the candidate until authorized edge, legal, staging and RLS gates are proven. Do not claim the direct database bypass is closed in production.
+
+No production edge, DNS, Supabase, PostgreSQL, SMTP, form submission, migration, merge or deployment was touched. Next: obtain operator-confirmed edge configuration and authorized staging, prove header stripping/only-ingress and direct-write denial there; keep PR17/21 separate from PR19/20. Ten original media files and host/rollback access remain separate P0 release blockers.
