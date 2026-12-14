@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactNode } from "react";
 import { I18nProvider } from "../src/i18n";
 import { isMediaPublished, setPublishedMedia, parsePublishedMedia } from "../src/lib/media-availability";
+import { attemptVideoPlayback } from "../src/lib/video-playback";
 import { scanPublishedMedia } from "../src/lib/published-media-scan";
 import { FIELD_MEDIA, VIDEOS } from "../src/content/media";
 import { SafeImage, SafeVideo, shouldAutoplayVideo } from "../src/components/site/safe-media";
@@ -79,6 +80,10 @@ test("SSR omits decorative autoplay until the browser preference is checked", ()
   expect(html).not.toContain("autoplay");
 });
 
+test("editorial hero playback helper converts a rejected play request into a retryable failure", async () => {
+  expect(await attemptVideoPlayback({ play: () => Promise.reject(new Error("NotAllowedError")) })).toBe(false);
+});
+
 test("editorial hero footage stays paused until the visitor starts it", () => {
   setPublishedMedia(ALL_TEN);
   const html = render(
@@ -91,6 +96,8 @@ test("editorial hero footage stays paused until the visitor starts it", () => {
   expect(html).not.toContain("autoplay");
   expect(html).toContain('preload="none"');
   expect(html).toContain('aria-pressed="false"');
+  expect(html).toContain('aria-busy="false"');
+  expect(html).not.toContain("Playback did not start");
   expect(html).toContain("Lire la vidéo d’arrière-plan");
 });
 
