@@ -1,3 +1,17 @@
+## Current successor snapshot — 2026-12-14 (exact-head review)
+
+**Status: NOT COMPLETE — NOT CERTIFIED 100% LIVE.** Main remains `028cdce1a4874e24e93baca764ba188f346e3435`; no merge or deployment.
+
+- PR #17 OPEN/DRAFT at `d80c534a30b82d0ad2ad3cf420b0a866db1ba16e`: CI 48720287324, Sitemap 48720287438 and service-lockfile 48720287449 SUCCESS. Broad 95-file candidate; its deployment workflow still triggers on push to main. Real staging/legal/origin proof remains absent.
+- PR #21 OPEN/DRAFT at `c07a17f765fb947551af99ebf67c6c133af73334`, stacked on #17's exact head: CI 49204701470 and Sitemap 49204701352 SUCCESS. Synthetic fail-closed request-gate tests only; real edge, PostgreSQL/RLS/grants, SMTP and legal approval remain unproven.
+- PR #31 OPEN/DRAFT at `dd8e3ef67c84e51be96859311c3220cd6c7f0184`, stacked on PR #28 head `d7bfa1be119724ae6828b84c5e91f01a213192f4`: CI 49323222171 and Sitemap 49323222165 SUCCESS. SSR/fixture video tests only; no browser E2E or 10/10 original media proof.
+- No review submissions or inline review threads on #17/#21/#31. Exact-head workflow success is not deployment evidence.
+- Issue #22 remains OPEN with 17 comments and no explicit owner A/B decision. The matrix is recorded in `docs/SUCCESSOR_AUDIT_2026-12-14.md`; no choice is made for Matt.
+
+Blockers: owner A/B decision; ten authentic media files plus rights/provenance/consent; authorized read-only serving-origin/build/trigger/rollback/volume evidence; real staging PostgreSQL/RLS/trusted-edge/SMTP/legal proof; separate merge and deployment approvals. Latest recorded public campaign 49018774221 remains 1/4 (apex/www release_sha null, 56 page findings/29 routes, media 0/10); no fresh public rerun in this review. No email, purchase, reset, logout, merge or deployment.
+
+---
+
 ## Current successor snapshot — 2026-12-14 07:15 HNE
 
 **Status: NOT COMPLETE — NOT CERTIFIED 100% LIVE.** Main `028cdce1a4874e24e93baca764ba188f346e3435`; no merge/deployment.
