@@ -1,3 +1,13 @@
+## 14 décembre 2026, 06 h 16 HNE — décodage des images différées (suivi indépendant de PR #25)
+
+- Branche : `perf/cubafood-lazy-image-decoding-20261214`, créée depuis la tête vérifiée PR #25 `15ad1e974776682025a372b5089abc46a1e212b1`; PR #25 reste Draft et empilée sur #17.
+- Scope : `SafeImage` ajoute `decoding="async"` par défaut seulement lorsque `loading="lazy"`; une valeur explicite (`sync`, `async`, `auto`) est préservée et les images eager ne reçoivent pas de changement implicite.
+- Aucun fichier original, poster, URL, manifeste, dimensions, qualité, compression, route ou comportement vidéo modifié.
+- Commits code/tests : `9a8d7528dc1475725235138f71d8b8269ab71a01` et `4786bcbc31500bde9244497fc81a5529d4e08add`.
+- Tests ajoutés : lazy -> async, override explicite conservé, eager non modifié. CI exact-head/sitemap en attente.
+- Aucun test local revendiqué; aucun merge, déploiement, formulaire, DB, SMTP, DNS, achat, paiement, reset ou email.
+- Suite : ouvrir un PR Draft empilé sur PR #25 après vérification des commits, lire CI/sitemap sur la tête exacte, puis consigner la preuve GitHub et Drive. Ne pas fusionner ou déployer.
+
 ## 14 décembre 2026, 06 h 10 HNE — média décoratif et réduction des mouvements (PR #25, CI verte)
 
 - Dépôt/branche : `takatakca/cubafoodca`, `fix/cubafood-reduced-motion-media-20261214`; PR #25 OPEN/DRAFT, empilée sur PR #17 (`fix/cubafood-finalisation-20261207`).
