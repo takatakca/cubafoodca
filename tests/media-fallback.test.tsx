@@ -140,6 +140,19 @@ test("manual video players defer network loading until interaction", () => {
   expect(html).toContain('poster="/media/cubafood/field-1-poster.jpg"');
 });
 
+test("SafeImage defaults lazy images to async decoding without overriding explicit or eager hints", () => {
+  setPublishedMedia([FIELD_MEDIA.clip4.poster]);
+  const lazy = render(<SafeImage src={FIELD_MEDIA.clip4.poster} alt="Field frame" loading="lazy" />);
+  expect(lazy).toContain('loading="lazy"');
+  expect(lazy).toContain('decoding="async"');
+
+  const explicit = render(<SafeImage src={FIELD_MEDIA.clip4.poster} alt="Field frame" loading="lazy" decoding="sync" />);
+  expect(explicit).toContain('decoding="sync"');
+
+  const eager = render(<SafeImage src={FIELD_MEDIA.clip4.poster} alt="Hero frame" loading="eager" />);
+  expect(eager).not.toContain('decoding="async"');
+});
+
 test("BeforeAfter routes managed images through SafeImage", () => {
   const missing = render(<BeforeAfter title="Compare" before={FIELD_MEDIA.clip1.poster} />);
   expect(missing).not.toContain("<img");
