@@ -37,6 +37,9 @@ jobs:
           env -u VITE_CUBAFOOD_RELEASE_SHA bun scripts/verify-release-sha-fallback.ts
           bun test tests/release-sha-build.test.ts
 
+      - name: Verify MochaHost deploy stays manual and preflights the built SHA
+        run: node --test tests/deploy-workflow-safety.test.mjs
+
       # Build first so functional/build failures are visible even if existing style-only lint findings remain.
       # The TanStack file-route plugin regenerates routeTree.gen.ts during build.
       # Build before TypeScript validation whenever routes are added or removed.
