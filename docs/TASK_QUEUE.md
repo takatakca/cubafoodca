@@ -36,3 +36,6 @@ No paid Supabase plan, no email, no external send, no purchase/payment, no DNS c
 
 
 **PR #21 update:** exact HEAD c07a17f765fb947551af99ebf67c6c133af73334 is now CI 49204701470 SUCCESS + sitemap 49204701352 SUCCESS. Keep OPEN/DRAFT. Next acceptance remains operator-approved edge stripping/only-ingress and remote staging RLS/grants; do not treat offline tests as production security proof.
+
+
+| P0 | OPEN — owner product-scope confirmation (#22) | Confirm this repository is the CUBAFOOD.CA agricultural initiative (current README/routes) or a separate Montréal restaurant. Until confirmed, no menu, pricing, cart, checkout, payment, pickup/delivery or menu-derived competitor work. Do not copy the unrelated BMBD Cuba Food listing. |
