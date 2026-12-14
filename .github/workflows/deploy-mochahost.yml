@@ -145,9 +145,9 @@ jobs:
 
           # The ten field media are not stored in Git. deploy/cubafood-media.sha256
           # pins their exact content. Try the public site first, then the active
-          # MochaHost release over SSH (read-only copy), so a deployment does not
-          # depend on the public domain serving them. Every file must match the
-          # manifest before the build continues.
+          # MochaHost release over SSH (read-only remote-to-local copy only), so a
+          # deployment does not depend on the public domain serving them. Every file
+          # must match the manifest before the build continues.
           mkdir -p public/media/cubafood
           MANIFEST="$GITHUB_WORKSPACE/deploy/cubafood-media.sha256"
           node scripts/verify-field-media.mjs --manifest
@@ -196,7 +196,7 @@ jobs:
       - name: Build Node.js Nitro release
         run: bun run build
 
-      - name: Verify built release identity before any SSH or activation
+      - name: Verify built release identity before remote deployment mutation
         shell: bash
         run: |
           set -euo pipefail
