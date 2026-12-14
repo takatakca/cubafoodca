@@ -352,3 +352,7 @@ No application code, main branch, production, DNS, database, SMTP, secret, workf
 - Do not merge or dispatch the production workflow. No public campaign was rerun because production did not change; no PR #31 browser/media work was repeated.
 
 **This task is complete at the documentation level only.** PR #17 description is corrected and read back; real staging, legal, trusted-edge, TAKATAK and operator/owner gates remain blocking. No merge, deployment, workflow dispatch, DNS, database, SMTP, secret change, payment, purchase, email, external send, reset or logout was performed.
+
+
+### Follow-up read-only public probe — 14 December 2026, 13:55 HNE
+After the PR/documentation readbacks, a single direct GET was attempted for `https://cubafood.ca/healthz` and `https://www.cubafood.ca/healthz`. The web reader reported both URLs inaccessible; runtime `curl` returned exit code **6** for both hosts (`Could not resolve host`). This is a DNS-resolution limitation in this runtime, **not** an HTTP response and not proof that the public service is down or up. No public GitHub Actions campaign was rerun because production had not changed. No fresh served SHA or HTTP status is available from this pass.
