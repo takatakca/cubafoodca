@@ -35,13 +35,42 @@ type SafeVideoProps = Omit<VideoHTMLAttributes<HTMLVideoElement>, "src" | "poste
   videoRef?: Ref<HTMLVideoElement>;
 };
 
-export function SafeVideo({ src, poster, decorative, videoRef, className, onError, ...rest }: SafeVideoProps) {
+export function SafeVideo({ src, poster, decorative, videoRef, className, onError, autoPlay = false, ...rest }: SafeVideoProps) {
   const [failed, setFailed] = useState(false);
+  const [motionPreferenceReady, setMotionPreferenceReady] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(true);
   const local = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
     if (local.current?.error) setFailed(true);
   }, []);
+
+  useEffect(() => {
+    if (!autoPlay) return;
+
+    const mediaQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!mediaQuery) {
+      setPrefersReducedMotion(false);
+      setMotionPreferenceReady(true);
+      return;
+    }
+
+    const synchronizeMotionPreference = () => {
+      const reduced = mediaQuery.matches;
+      setPrefersReducedMotion(reduced);
+      setMotionPreferenceReady(true);
+
+      if (reduced) {
+        local.current?.pause();
+      } else if (local.current) {
+        void local.current.play().catch(() => undefined);
+      }
+    };
+
+    synchronizeMotionPreference();
+    mediaQuery.addEventListener("change", synchronizeMotionPreference);
+    return () => mediaQuery.removeEventListener("change", synchronizeMotionPreference);
+  }, [autoPlay]);
 
   if (!src || !isMediaPublished(src) || failed) {
     return decorative ? <BlankMedia className={className} /> : <MediaUnavailable className={className} />;
@@ -50,6 +79,7 @@ export function SafeVideo({ src, poster, decorative, videoRef, className, onErro
   return (
     <video
       {...rest}
+      autoPlay={shouldAutoplayVideo(autoPlay, motionPreferenceReady, prefersReducedMotion)}
       ref={(node) => {
         local.current = node;
         if (typeof videoRef === "function") videoRef(node);
@@ -64,6 +94,11 @@ export function SafeVideo({ src, poster, decorative, videoRef, className, onErro
       }}
     />
   );
+}
+
+/** Autoplay is enabled only after the browser confirms reduced motion is not requested. */
+export function shouldAutoplayVideo(autoPlay: boolean, preferenceReady: boolean, prefersReducedMotion: boolean): boolean {
+  return autoPlay && preferenceReady && !prefersReducedMotion;
 }
 
 type SafeImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & {
