@@ -5,6 +5,7 @@ import { useI18n, type T } from "@/i18n";
 import type { SourceRef, CropEntry } from "@/content/research";
 import { SOIL_LAYERS } from "@/content/research";
 import { isMediaPublished } from "@/lib/media-availability";
+import { attemptVideoPlayback } from "@/lib/video-playback";
 import { MediaUnavailable, SafeImage, SafeVideo } from "@/components/site/safe-media";
 
 /* ------------------------------------------------------------------ */
@@ -91,12 +92,22 @@ export function EditorialHero({
   const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const [heroVideoPlaying, setHeroVideoPlaying] = useState(false);
   const [heroVideoFailed, setHeroVideoFailed] = useState(false);
+  const [heroVideoPlaybackFailed, setHeroVideoPlaybackFailed] = useState(false);
+  const [heroVideoStarting, setHeroVideoStarting] = useState(false);
   const canPlayHeroVideo = Boolean(media?.video && isMediaPublished(media.video) && !heroVideoFailed);
   const toggleHeroVideo = () => {
     const video = heroVideoRef.current;
     if (!video) return;
     if (video.paused) {
-      void video.play().catch(() => setHeroVideoPlaying(false));
+      setHeroVideoPlaybackFailed(false);
+      setHeroVideoStarting(true);
+      void attemptVideoPlayback(video).then((started) => {
+        setHeroVideoStarting(false);
+        if (!started) {
+          setHeroVideoPlaying(false);
+          setHeroVideoPlaybackFailed(true);
+        }
+      });
     } else {
       video.pause();
     }
@@ -131,10 +142,18 @@ export function EditorialHero({
               playsInline
               preload="none"
               aria-hidden
-              onPlay={() => setHeroVideoPlaying(true)}
-              onPause={() => setHeroVideoPlaying(false)}
+              onPlay={() => {
+                setHeroVideoPlaying(true);
+                setHeroVideoPlaybackFailed(false);
+                setHeroVideoStarting(false);
+              }}
+              onPause={() => {
+                setHeroVideoPlaying(false);
+                setHeroVideoStarting(false);
+              }}
               onError={() => {
                 setHeroVideoPlaying(false);
+                setHeroVideoStarting(false);
                 setHeroVideoFailed(true);
               }}
             />
@@ -168,23 +187,40 @@ export function EditorialHero({
           <button
             type="button"
             aria-pressed={heroVideoPlaying}
+            aria-busy={heroVideoStarting}
+            disabled={heroVideoStarting}
             onClick={toggleHeroVideo}
-            className="eyebrow mt-8 inline-flex min-h-11 items-center justify-center rounded-full border border-cream/40 bg-charcoal/40 px-5 py-3 text-cream transition-colors hover:bg-cream/10 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="eyebrow mt-8 inline-flex min-h-11 items-center justify-center rounded-full border border-cream/40 bg-charcoal/40 px-5 py-3 text-cream transition-colors hover:bg-cream/10 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-70"
           >
             {t(
-              heroVideoPlaying
+              heroVideoStarting
                 ? {
-                    en: "Pause background video",
-                    es: "Pausar video de fondo",
-                    fr: "Mettre la vidéo d’arrière-plan en pause",
+                    en: "Starting background video",
+                    es: "Iniciando el video de fondo",
+                    fr: "Démarrage de la vidéo d’arrière-plan",
                   }
-                : {
-                    en: "Play background video",
-                    es: "Reproducir video de fondo",
-                    fr: "Lire la vidéo d’arrière-plan",
-                  },
+                : heroVideoPlaying
+                  ? {
+                      en: "Pause background video",
+                      es: "Pausar video de fondo",
+                      fr: "Mettre la vidéo d’arrière-plan en pause",
+                    }
+                  : {
+                      en: "Play background video",
+                      es: "Reproducir video de fondo",
+                      fr: "Lire la vidéo d’arrière-plan",
+                    },
             )}
           </button>
+        ) : null}
+        {heroVideoPlaybackFailed ? (
+          <p role="status" aria-live="polite" className="eyebrow mt-3 max-w-xl text-cream/85">
+            {t({
+              en: "Playback did not start. Check the browser's media settings and try again.",
+              es: "La reproducción no comenzó. Comprueba la configuración multimedia del navegador e inténtalo de nuevo.",
+              fr: "La lecture n'a pas démarré. Vérifiez les réglages multimédias du navigateur et réessayez.",
+            })}
+          </p>
         ) : null}
         {children ? <div className="mt-10 flex flex-wrap gap-3">{children}</div> : null}
         {metrics?.length ? (
