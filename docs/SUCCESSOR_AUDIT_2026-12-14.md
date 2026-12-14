@@ -279,7 +279,7 @@ The public run `49018774221` attempts 20–21 remains FAILURE: health SHA null o
 - Review findings: `.github/workflows/deploy-mochahost.yml` in this PR still has `push: branches: [main]` plus `workflow_dispatch` and a `production` environment. Merging it to main would trigger a production workflow; this is not authorized here, and the actual serving origin / trigger remains unresolved between the documented MochaHost path and the reported Coolify/Contabo path.
 - The new intake path is fail-closed behind exact `INTAKE_SERVER_ENABLED === "true"` and a configured trusted-edge proof. PostgreSQL URL validation requires `sslmode=verify-full`; the candidate separates app and worker roles and records consent/outbox events. The confirmation worker contains SMTP transport code but is documented as candidate-only with no scheduler/production entry point.
 - CI's PostgreSQL path is a disposable local cluster (the fixture uses a local Unix socket with `ssl: false`) and an in-memory/simulated mail transport. The staging SQL files are explicitly review-only; the direct-intake revoke is a separate cutover step. No real staging TLS/RLS/grants, proxy, SMTP receipt or legal approval is proven.
-- Documentation drift: the PR body still lists CI and lockfile regeneration as outstanding even though the exact-head CI, sitemap and lockfile workflows above are green. Legal, real staging, origin and LIVE gates remain open.
+- Documentation drift was corrected on 14 December 2026: the PR #17 body now records the exact-head CI, sitemap and lockfile SUCCESS runs. Legal, real staging, trusted-edge, serving-origin, release-trigger and LIVE gates remain open.
 
 **PR #21 — [Fail-closed server intake gate with offline composition tests](https://github.com/takatakca/cubafoodca/pull/21)**
 - OPEN / DRAFT / not merged; head `c07a17f765fb947551af99ebf67c6c133af73334`; base branch is PR #17's branch at exact SHA `d80c534a30b82d0ad2ad3cf420b0a866db1ba16e`.
@@ -319,3 +319,36 @@ No review submissions or inline review threads were present on PR #17, #21 or #3
 6. Latest recorded public campaign remains run 49018774221 at 1/4: health returned HTTP 200 but `release_sha=null` on apex and www; pages reported 56 findings across 29 routes; public media 0/10. This review did not rerun the public campaign, and no fresh LIVE proof is claimed.
 
 No application code, main branch, production, DNS, database, SMTP, secret, workflow dispatch, merge, deployment, payment, email, external send, reset or logout was changed or performed.
+
+
+## Independent PR #17 description correction — 14 December 2026, 13:53 HNE
+
+### Re-read and exact evidence
+- Re-read repository `AGENTS.md`, `docs/AGENT_HANDOFF.md`, `WORKLOG.md`, `docs/ISOLATED_SERVICE_ACCEPTANCE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, the PR #17 implementation files and staging review SQL; re-read the latest canonical Drive project log and successor audit, PR #17 discussion, issue #22, and the issue bodies for CUBAFOOD #14 and TAKATAK #161.
+- PR #17 remains OPEN / DRAFT / NOT MERGED; base `main` = `028cdce1a4874e24e93baca764ba188f346e3435`; head `fix/cubafood-finalisation-20261207` = `d80c534a30b82d0ad2ad3cf420b0a866db1ba16e`.
+- Exact-head Actions: CUBAFOOD CI `48720287324` SUCCESS; Sitemap `48720287438` SUCCESS; service-lock PR `48720287449` SUCCESS; service-lock push `48720282875` SUCCESS. These certify candidate checks only.
+- The original PR description was stale: it said lockfile regeneration and CI remained outstanding and pointed only to #14. The exact-head workflows above disprove the first two statements; issue #14 is closed as `not_planned`, not approved.
+- Rechecked `.github/workflows/deploy-mochahost.yml` at the PR #17 head: it is configured for `push: branches: [main]` and `workflow_dispatch`, with a `production` environment. A merge can trigger the production workflow. `docs/DEPLOYMENT.md` separately says the public site answers from a different address than the configured MochaHost host and requires operator confirmation of the actual serving app, source, branch, trigger, rollback and origin.
+
+### Independent action completed
+- Updated the PR #17 description to remove the false outstanding-CI/lockfile statements and to state exact-head run IDs, current acceptance gates, fail-closed activation, and the production-trigger/origin risk.
+- GitHub readback at `2026-12-14T18:53:42Z`: PR #17 remains OPEN / DRAFT / not merged; head SHA unchanged at `d80c534a30b82d0ad2ad3cf420b0a866db1ba16e`; updated body contains the staging, TAKATAK, and production-trigger gates.
+- No code, PR head, base branch, draft state or workflow was changed.
+
+### Actual blockers verified from code and acceptance records
+1. **PostgreSQL/RLS:** `docs/ISOLATED_SERVICE_ACCEPTANCE.md` requires an owner-approved isolated staging database, TLS `sslmode=verify-full`, actual schema/constraint/RLS/grant and role checks, synthetic application-path tests and rollback. CI uses a disposable local PostgreSQL fixture (local Unix socket, `ssl: false`); `docs/staging/*.review.sql` remains review-only. No real staging TLS/RLS/grants or production migration is certified.
+2. **SMTP:** acceptance requires protected staging configuration, TLS verification, `transport.verify()`, one explicitly authorized test mailbox, and separate evidence of SMTP acceptance and mailbox receipt. CI uses an in-memory/simulated transport; no real staging send or mailbox receipt is certified. No email was sent in this pass.
+3. **Trusted edge / abuse controls:** `src/lib/intake-abuse.server.ts` requires configured proof, while its own comments assign bot/rate policy to the trusted edge. No real proxy header-stripping, trusted-proof injection, rate/bot enforcement or direct-origin isolation is proven.
+4. **Fail-closed intake / worker:** `src/lib/intake.functions.ts` returns disabled unless `INTAKE_SERVER_ENABLED=true`; keep it disabled until all gates pass. `src/lib/confirmation-worker.server.ts` documents the worker as candidate-only with no scheduler or production entry point.
+5. **Legal:** CUBAFOOD #14 is closed `not_planned`, but its issue body still states the privacy, consent, trusted-edge and staging requirements are BLOCKED. Existing FR/EN/ES UI copy and unit tests are not owner/legal approval.
+6. **TAKATAK:** `takatak-v1#161` is closed `not_planned`; its issue body says the current master API is restricted to `1lv` and requires a future CUBAFOOD-specific contract. No endpoint or credential may be invented or borrowed.
+7. **Product identity / release:** issue #22 remains OPEN with no owner A/B choice; no choice was made. The project remains NO-GO / not certified 100% LIVE. No owner authorization for merge or deployment was found.
+
+### Next steps and limits
+- Owner/legal: approve the responsible controller, FR/EN/ES privacy and consent terms, purposes, retention/deletion, processors/transfers and purpose separation.
+- Authorized operator: provide an isolated staging PostgreSQL/SMTP environment and evidence of the actual trusted edge and serving-origin topology; never place credentials in chat or notes.
+- TAKATAK owner/team: either maintain independent CUBAFOOD operation or deliver and authorize a CUBAFOOD-specific master contract; do not infer implementation from issue closure.
+- Matt: resolve issue #22 A/B without an agent choosing; provide separate explicit merge/deploy authorization only after the origin, trigger and rollback are verified.
+- Do not merge or dispatch the production workflow. No public campaign was rerun because production did not change; no PR #31 browser/media work was repeated.
+
+**This task is complete at the documentation level only.** PR #17 description is corrected and read back; real staging, legal, trusted-edge, TAKATAK and operator/owner gates remain blocking. No merge, deployment, workflow dispatch, DNS, database, SMTP, secret change, payment, purchase, email, external send, reset or logout was performed.
