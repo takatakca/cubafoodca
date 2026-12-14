@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactNode } from "react";
 import { I18nProvider } from "../src/i18n";
 import { isMediaPublished, setPublishedMedia, parsePublishedMedia } from "../src/lib/media-availability";
+import { attemptVideoPlayback } from "../src/lib/video-playback";
 import { scanPublishedMedia } from "../src/lib/published-media-scan";
 import { FIELD_MEDIA, VIDEOS } from "../src/content/media";
 import { SafeImage, SafeVideo, shouldAutoplayVideo } from "../src/components/site/safe-media";
@@ -17,6 +18,12 @@ const render = (node: ReactNode) => renderToStaticMarkup(<I18nProvider>{node}</I
 const ALL_TEN = Object.values(FIELD_MEDIA).flatMap((clip) => [clip.src, clip.poster]);
 
 beforeEach(() => setPublishedMedia([]));
+
+test("manual video playback catches rejected play promises", async () => {
+  expect(await attemptVideoPlayback({ play: () => Promise.resolve() })).toBe(true);
+  expect(await attemptVideoPlayback({ play: () => Promise.reject(new Error("NotAllowedError")) })).toBe(false);
+  expect(await attemptVideoPlayback(null)).toBe(false);
+});
 
 test("the 10 field files are all referenced by the site content", () => {
   expect(ALL_TEN).toHaveLength(10);
