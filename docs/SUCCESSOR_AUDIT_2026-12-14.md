@@ -214,3 +214,32 @@ Run read-only `49018774221`, tentative 18, sur candidat PR #19 head `d8516d7b012
 6. PR #17/#21 intake reste séparée : staging PostgreSQL/SMTP, consentement légal FR/EN/ES, trusted-edge/origin isolation, RLS/grants et TAKATAK #161.
 
 Aucun courriel, envoi externe, achat, paiement, reset, logout, DNS, secret, DB, SMTP, formulaire réel, merge ou déploiement. Verdict NO-GO.
+
+
+## 2026-12-14 07:35 HNE — fresh GET-only production recheck, attempts 19–21
+
+**Verdict: NO-GO — production remains NOT CERTIFIED 100% LIVE.** Main remains `028cdce1a4874e24e93baca764ba188f346e3435`; PR #19 remains OPEN/DRAFT and unmerged.
+
+### Safe workflow scope
+Re-read `.github/workflows/public-assets.yml` from PR #19 before rerunning. It declares `permissions: contents: read`, uses checkout with `persist-credentials: false`, and performs `git ls-remote`, public HTTP GETs, local Node validation and a local main build/fingerprint. No deploy, SSH, POST, secret, database, SMTP, purchase or customer contact is present in this workflow.
+
+### Corrected and fresh public evidence
+- **Attempt 19:** only `public-health` was actually re-run (job `151643028694`, 2026-12-14 12:30:46–48Z / 07:30:46–48 HNE). Both `https://cubafood.ca/healthz` and `https://www.cubafood.ca/healthz` returned HTTP 200, `ok:true`, `service:cubafood-web`, but `release_sha:null`; expected main SHA is `028cdce1a4874e24e93baca764ba188f346e3435`. The page/media/source logs shown alongside that attempt were not new executions and must not be described as fresh attempt-19 results.
+- **Attempt 20:** the failed public jobs were re-run with fresh logs on 2026-12-14 12:33:07–24Z / 07:33:07–24 HNE. `public-health` job `151644548548` failed: both hosts HTTP 200 but `release_sha:null`. `public-pages` job `151644547546` failed: **56 findings across 29 pages**; each affected page has two `main` landmarks and no canonical link. `public-media` job `151644548268` failed: **0/10**; all five MP4s and five poster JPGs returned 404 or incorrect URL/MIME.
+- **Attempt 21:** `public-source` was freshly re-run (job `151645617589`, 12:34:50–35:02Z / 07:34:50–35:02 HNE) and passed: **7/7 client assets** matched exactly or after normalization. Its own log explicitly says the server release was not assessed. The three public failures remained from attempt 20; run `49018774221` attempt 21 therefore remains FAILURE.
+- Thus the four gate types have fresh observations across attempts 20–21, but there is **no 4/4 passing attempt** and no server-release SHA proof. Do not turn the client fingerprint success into a production-release claim.
+
+### Candidate branches and scope
+Exact-head CI and Sitemap Integrity both remain SUCCESS for PR #23, #25, #26, #27, #28, #29 and #30; PR #20 and #21 also retain their exact-head CI/sitemap successes. All remain OPEN/DRAFT/unmerged. PR #30 is only a manual preflight safeguard; PR #23 is only a build-SHA attestation safeguard. Neither changes production. Main is unchanged.
+
+Issue #22 remains OPEN. Latest issue comment read in this pass was 2026-12-14 09:23:30Z / 04:23:30 HNE; it does not contain an explicit owner A/B decision. The targeted Drive search for CUBAFOOD/Matanzas field photos, media and video returned only the two canonical CUBAFOOD note documents, not any authentic original media file. No new source, rights, provenance or consent evidence was found.
+
+### Exact blockers and next safe action
+1. Explicit owner A/B product-identity decision on #22; historical project wording supports the agricultural initiative but does not replace the requested decision. Do not infer restaurant commerce.
+2. Ten authentic original media files with rights, provenance and consent, then the existing PR #20 manifest verifier must pass 10/10 SHA-256.
+3. Authorized operator read-only evidence for the actual serving app/origin, repository/ref, build SHA, single deploy trigger, rollback image and media volume (MochaHost vs Coolify/Contabo remains unresolved).
+4. Separate explicit approvals for PR #19 merge and production deployment.
+5. Only after authorized publication: fresh exact SHA on apex/www, 29/29 pages with one main/canonical, 10/10 HTTP/MIME/SHA-256 media, and 5/5 actual video playback checks.
+6. Keep PR #17/#21 intake separate pending real staging PostgreSQL/SMTP, approved FR/EN/ES privacy/consent, trusted-edge/origin isolation, RLS/grants and TAKATAK #161 evidence.
+
+No code or main branch change, merge, deployment, SSH, DNS, upload, database, SMTP, secret, form, order, payment, email, external message, reset, logout or purchase was performed. Only read-only GitHub/public checks and project-note updates were made.
