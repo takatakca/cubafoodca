@@ -51,3 +51,34 @@ NON CERTIFIÉ 100 % LIVE. Vérifications directes GitHub de cette passe :
 CARE She Produces Too, programme sectoriel directement comparable à Matanzas (pas partenaire ni concurrent marchand établi) : https://www.care.org/our-work/where-we-work/cuba/ et https://w05.international.gc.ca/projectbrowser-banqueprojets/project-projet/details/p009805001 . Le profil public sépare objectifs, activités et résultats ; CARE publie des résultats attribués. Critères P1 de recette à conserver : chaque résultat chiffré CUBAFOOD doit avoir date, territoire, source et statut vérifié ; distinguer objectifs et résultats, conserver les statuts prospectifs FR/EN/ES, rendre les parcours participation/farmer/partenaire accessibles sans prétendre qu'un formulaire a été envoyé ; publier les photos/vidéos seulement avec origine/droits vérifiés. Le benchmark commercial Katapulk/IRACUBA reste conditionnel à #22 B et n'autorise aucun commerce. Aucune affiliation CARE affirmée.
 Ordre : #22 décision explicite ; récupérer dix originaux avec provenance/droits et vérifier #20 10/10 SHA-256 ; vérifier source/origine, rollback, routage/volumes en accès autorisé ; autorisation séparée de merge/deploy ; 4/4 preuves publiques fraîches, SHA attendu sur les deux domaines, 29/29 canonicals et un main, 10/10 HTTP/MIME/hash et 5/5 lecture vidéo. #17/#21 restent séparés jusqu'aux preuves staging PG/SMTP, consentement, trusted-edge/origin isolation, RLS et contrat #161. Aucun code applicatif nouveau ni run déclenché : les lots existants couvrent déjà le correctif et le travail ne doit pas être dupliqué.
 Aucun courriel, ordre, achat, paiement, formulaire réel, reset, secret, merge, déploiement, DNS ou modification de production. Notes uniquement sur branche de relève et Drive.
+
+
+## Independent competitor and source-integrity refresh — 2026-12-14
+
+### Scope gate
+Issue #22 remains OPEN (16 comments; latest checkpoint 2026-12-14 01:13 HNE). No explicit owner A/B selection was present in the latest issue state. The repository's current offer remains the Canada–Cuba agricultural initiative in Matanzas; the field-to-family route is future-state. Keep restaurant/menu/checkout/delivery out of scope until an explicit decision and, if B, separate legal identity, canonical domain/repository and approved current menu are supplied.
+
+### Fresh sector/commercial benchmark
+- CARE's current Cuba page describes She Produces Too in Matanzas as support for 80 women farmers through solar irrigation, tools, seeds and technical training; CARE says many participants quadrupled production: https://www.care.org/our-work/where-we-work/cuba/
+- Global Affairs Canada's official project profile P009805001 describes the broader CARE Canada project as operational from 2022-09-07 to 2027-03-02, with 6,400 direct beneficiaries (4,280 women, 2,120 men), while its public “Results achieved” field is N/A: https://w05.international.gc.ca/projectbrowser-banqueprojets/project-projet/details/P009805001 . Keep the 80 women-farmer programme figure separate from the 6,400 project-wide beneficiary target/population; do not aggregate them or present the government page as having published achieved results.
+- IRACUBA + Alimentos Cuba is a commercial e-commerce/distribution benchmark, not a direct competitor to the agricultural initiative: its official site advertises 13+ regional delivery points in 9 provinces, selection by province/municipality/store, online purchase/payment, local distribution and producer/vendor onboarding: https://iracuba.ca/
+- Mandao is another commerce/fulfilment reference, not a direct agricultural-development competitor: its public site advertises grocery categories, delivery in under 48 hours and pay-on-delivery in Las Tunas: https://mandao.shop/
+- Finding: no direct commercial competitor is established for the current agricultural/participation scope. CARE is a peer/sector comparator; IRACUBA and Mandao become relevant only if the owner selects a separate commerce scope. Do not copy their products, prices, delivery claims or operational promises into CUBAFOOD.
+
+### Evidence and production state
+- Current main remains 028cdce1a4874e24e93baca764ba188f346e3435. Six PRs #16–#21 remain OPEN/DRAFT/unmerged. Main push CI/sitemap/MochaHost runs 38951431302, 38951431292 and 38951431325 are historical; they do not establish the current public release.
+- Public site and both /healthz URLs were inaccessible through the available web check in this pass. No fresh HTTP status, HTML, canonical count or served SHA is claimed. Coolify was not re-probed; the earlier 503 is not a new observation.
+- Deployment documentation still describes MochaHost, while PR #19's candidate release notes describe Coolify/Contabo. The intended origin, deployed commit, trigger, immutable image/release, rollback and media volume remain unverified.
+- PR #19 remains a draft candidate; PR #20 is offline manifest/integrity validation only; PR #21 is synthetic request-boundary validation only. None is a live release.
+- Issues #14 and takatak-v1#161 are CLOSED as NOT_PLANNED; closure is not legal/privacy approval, a production edge/RLS proof, or an implemented CUBAFOOD integration contract. Their requirements remain unresolved gates.
+- No fresh authentic media/provenance/rightsholder evidence or 10/10 public SHA-256 proof was obtained in this pass. Keep the ten original media files and rights/provenance gate; no new public claim.
+
+### Next actions
+1. Owner records an explicit A/B answer on #22.
+2. Obtain the ten authentic originals with source, date, rights/consent and SHA-256 matching the PR #19 manifest; run the existing PR #20 verifier, do not duplicate it.
+3. Obtain authorized read-only origin evidence resolving MochaHost vs Coolify/Contabo, repo/ref/full SHA, deployment trigger, active release/image, rollback and mounted media volume.
+4. Obtain separate authorization for PR #19 review/merge and production deployment; do not infer either from this request.
+5. After an authorized release, require fresh 4/4 public gates, exact release SHA on apex and www, 29/29 canonical/one-main checks, 10/10 media HTTP/MIME/SHA-256 and 5/5 actual video playback checks.
+6. Keep PR #17/#21 intake work separate until legal FR/EN/ES consent, trusted-edge/direct-origin isolation, PostgreSQL RLS/grants, real staging E2E and SMTP/outbox evidence exist.
+
+No application code, PR state, production, DNS, database, SMTP, form, order, payment, secret, reset, purchase, email or external message was changed.
