@@ -2,6 +2,9 @@
 
 **Latest read-only snapshot: 2026-12-14.** Repository: `takatakca/cubafoodca`; release branch: `main`; current main SHA: `028cdce1a4874e24e93baca764ba188f346e3435` (last commit 2026-10-16).
 
+## Latest re-verification delta — PR #30 (2026-12-14)
+The first notes commit was read back on the existing documentation branch; all four files contained the expected new sections. During the second GitHub re-check, PR #30 received concurrent commits: old HEAD `17f32878...` (CI 49300020333 + Sitemap 49300020297 SUCCESS) was superseded by `563836ec...` (CI 49303792386 CANCELLED; Sitemap 49303792389 SUCCESS), then by current HEAD `54995e86155ce0d66b5b0cabd012a5eb5d7b656f`. The current PR remains OPEN/DRAFT, based on PR #19; CI 49303838898 and Sitemap 49303838932 are IN_PROGRESS. Do not call PR #30 green on its current HEAD. Main remains unchanged at `028cdce1a4874e24e93baca764ba188f346e3435`; #22 remains OPEN.
+
 ## Current verification outcome — NOT FINALIZED
 - 13 open pull requests, all DRAFT/unmerged: #16, #17, #18, #19, #20, #21, #23, #25, #26, #27, #28, #29, #30. Exact-head candidate CI/Sitemap statuses are documented in `AGENT_HANDOFF.md`; they do not attest to production.
 - Main exact-SHA workflow history: CI 38951431302, Sitemap 38951431292, MochaHost Deploy 38951431325 SUCCESS on 2026-10-16 only.
