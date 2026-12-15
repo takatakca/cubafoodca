@@ -145,9 +145,9 @@ jobs:
 
           # The ten field media are not stored in Git. deploy/cubafood-media.sha256
           # pins their exact content. Try the public site first, then the active
-          # MochaHost release over SSH (read-only copy), so a deployment does not
-          # depend on the public domain serving them. Every file must match the
-          # manifest before the build continues.
+          # MochaHost release over SSH (read-only remote-to-local copy only), so a
+          # deployment does not depend on the public domain serving them. Every file
+          # must match the manifest before the build continues.
           mkdir -p public/media/cubafood
           MANIFEST="$GITHUB_WORKSPACE/deploy/cubafood-media.sha256"
           node scripts/verify-field-media.mjs --manifest
@@ -195,6 +195,16 @@ jobs:
       # Build regenerates the TanStack route tree before TypeScript checks.
       - name: Build Node.js Nitro release
         run: bun run build
+
+      - name: Verify built release identity before remote deployment mutation
+        shell: bash
+        run: |
+          set -euo pipefail
+          PORT=18765 HOST=127.0.0.1 node .output/server/index.mjs > /tmp/cubafood-release-preflight.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; rm -f /tmp/cubafood-release-preflight.log /tmp/cubafood-release-health.json' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 5 http://127.0.0.1:18765/healthz -o /tmp/cubafood-release-health.json
+          node scripts/verify-release-health.mjs /tmp/cubafood-release-health.json "$RELEASE_SHA"
 
       - name: TypeScript check
         run: bunx tsc --noEmit
@@ -681,6 +691,24 @@ jobs:
           cat > /tmp/cubafood-rollback.sh <<'REMOTE'
           set -euo pipefail
 
+          TARGET_RELEASE="$APP_ROOT/releases/$RELEASE_ID"
+          CURRENT_RELEASE=""
+
+          if [ -L "$APP_ROOT/current" ]; then
+            CURRENT_RELEASE="$(readlink -f "$APP_ROOT/current" || true)"
+          fi
+
+          if [ -z "$CURRENT_RELEASE" ]; then
+            echo "No active current release exists; nothing to roll back."
+            exit 0
+          fi
+
+          if [ "$CURRENT_RELEASE" != "$TARGET_RELEASE" ]; then
+            echo "Failed deployment never became current; leaving the active release unchanged."
+            echo "Current release: $CURRENT_RELEASE"
+            exit 0
+          fi
+
           if [ -L "$APP_ROOT/previous" ]; then
             PREVIOUS_RELEASE="$(readlink -f "$APP_ROOT/previous")"
 
@@ -717,7 +745,7 @@ jobs:
             if timeout 300 ssh -4 \
               -p "$CUBAFOOD_PORT" \
               "$CUBAFOOD_USER@$CUBAFOOD_HOST" \
-              "APP_ROOT='$CUBAFOOD_APP_ROOT' bash -s" \
+              "APP_ROOT='$CUBAFOOD_APP_ROOT' RELEASE_ID='$RELEASE_ID' bash -s" \
               < /tmp/cubafood-rollback.sh; then
 
               rolled_back=1
