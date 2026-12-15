@@ -30,17 +30,45 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Verify release SHA fallback contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          env -u VITE_CUBAFOOD_RELEASE_SHA bun scripts/verify-release-sha-fallback.ts
+          bun test tests/release-sha-build.test.ts
+
       # Build first so functional/build failures are visible even if existing style-only lint findings remain.
       # The TanStack file-route plugin regenerates routeTree.gen.ts during build.
       # Build before TypeScript validation whenever routes are added or removed.
       - name: Production build
         run: bun run build
 
+      - name: Verify built release identity and SSR canonicals locally
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="$(git rev-parse HEAD)"
+          [[ "$expected" =~ ^[a-f0-9]{40}$ ]]
+          PORT=18765 HOST=127.0.0.1 node .output/server/index.mjs > /tmp/cubafood-hotfix-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/cubafood-hotfix-server.log' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 5 http://127.0.0.1:18765/healthz -o /tmp/cubafood-hotfix-health.json
+          node scripts/verify-release-health.mjs /tmp/cubafood-hotfix-health.json "$expected"
+          node scripts/canonical-ssr-qa.mjs
+
       - name: Verify exact-release health contract (offline)
         run: node --test scripts/verify-release-health.test.mjs
 
       - name: Verify public read-only smoke rules (offline)
         run: node --test scripts/smoke-public-site.test.mjs
+
+      - name: Verify public build fingerprint rules (offline)
+        run: node --test scripts/fingerprint-public-build.test.mjs
+
+      - name: Verify field media completeness and integrity rules offline
+        run: |
+          node scripts/verify-field-media.mjs --manifest
+          node --test scripts/verify-field-media.test.mjs
 
       - name: Verify language preferences under blocked storage
         run: bun test scripts/i18n-preferences.test.mjs

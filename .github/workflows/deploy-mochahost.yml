@@ -1,8 +1,8 @@
 name: Deploy CUBAFOOD to MochaHost
 
+# The verified public origin is currently Coolify/Contabo. Keep this
+# secondary MochaHost path manual-only until an explicit owner cutover decision.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -90,115 +90,6 @@ jobs:
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
 
-      - name: Seed CUBAFOOD media before Nitro build
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          mkdir -p public/media/cubafood
-
-          MEDIA_MAP=(
-            "b7134a36-9e05-478d-b28b-2a87538118e3|field-1.mp4"
-            "85a0c69d-cdc5-4170-bb2b-46bd0043745d|field-1-poster.jpg"
-            "e6c0c30f-a43e-47ed-aba4-54e6b0a2d785|field-2.mp4"
-            "5864feda-e5a2-4fa8-84df-2466bef59c17|field-2-poster.jpg"
-            "70942d5e-2158-40e4-8c03-863b536e81ea|field-3.mp4"
-            "b89bdfc5-a4c3-4892-83ae-26558d2e3959|field-3-poster.jpg"
-            "714a65bf-215e-4a83-8b4c-f8d8e72b69eb|field-4.mp4"
-            "95d232e4-55ec-4b70-b0f9-171715dcf1d2|field-4-poster.jpg"
-            "f64f0b7f-8b66-4aaa-9991-d8118f514063|field-5.mp4"
-            "a27b808e-98d3-41e6-8789-a62564efeae8|field-5-poster.jpg"
-          )
-
-          for entry in "${MEDIA_MAP[@]}"; do
-            IFS='|' read -r asset_id media_file <<< "$entry"
-
-            echo "Seeding $media_file from current CUBAFOOD production..."
-            # Prefer the already-migrated CUBAFOOD-owned media path.
-            # Keep the legacy vendor path only as a first-release fallback.
-            if curl \
-              --fail \
-              --silent \
-              --show-error \
-              --location \
-              --retry 5 \
-              --retry-delay 3 \
-              --connect-timeout 15 \
-              --max-time 180 \
-              "$CUBAFOOD_PRODUCTION_URL/media/cubafood/$media_file" \
-              -o "public/media/cubafood/$media_file"; then
-              echo "Loaded $media_file from /media/cubafood/."
-            else
-              echo "Falling back to legacy public media path for $media_file..."
-              curl \
-                --fail \
-                --silent \
-                --show-error \
-                --location \
-                --retry 5 \
-                --retry-delay 3 \
-                --connect-timeout 15 \
-                --max-time 180 \
-                "$CUBAFOOD_PRODUCTION_URL/__l5e/assets-v1/$asset_id/$media_file" \
-                -o "public/media/cubafood/$media_file"
-            fi
-
-            test -s "public/media/cubafood/$media_file"
-          done
-
-          echo "All CUBAFOOD media seeded before Nitro build."
-          du -sh public/media/cubafood
-
-      # Build regenerates the TanStack route tree before TypeScript checks.
-      - name: Build Node.js Nitro release
-        run: bun run build
-
-      - name: TypeScript check
-        run: bunx tsc --noEmit
-
-      - name: Lint
-        run: bun run lint
-
-      - name: Verify language preferences under blocked storage
-        run: bun test scripts/i18n-preferences.test.mjs
-
-      - name: Verify published sitemap source
-        shell: bash
-        run: |
-          set -euo pipefail
-          bun run sitemap:check
-          test -s public/robots.txt
-          grep -Fq 'Sitemap: https://cubafood.ca/sitemap.xml' public/robots.txt
-
-      - name: Verify release artifact
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          test -f .output/server/index.mjs
-          test -d .output/public
-          # Every authentic asset has already been downloaded and checked
-          # before Nitro build. Verify all ten in the final archive instead of
-          # opening a redundant remote SSH session vulnerable to Broken pipe.
-          for media in \
-            field-1.mp4 field-1-poster.jpg \
-            field-2.mp4 field-2-poster.jpg \
-            field-3.mp4 field-3-poster.jpg \
-            field-4.mp4 field-4-poster.jpg \
-            field-5.mp4 field-5-poster.jpg
-          do
-            test -s ".output/public/media/cubafood/$media" || {
-              echo "::error::Release artifact missing media: $media"
-              exit 1
-            }
-          done
-
-          printf '%s\n' "$RELEASE_SHA" > .output/RELEASE_SHA
-
-          echo "Release artifact verified."
-          ls -lh .output/server/index.mjs
-          du -sh .output
-
       - name: Configure resilient SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.CUBAFOOD_PRODUCTION_SSH_PRIVATE_KEY }}
@@ -246,6 +137,116 @@ jobs:
           chmod 600 ~/.ssh/config
 
           echo "SSH client configured."
+
+      - name: Seed CUBAFOOD media before Nitro build
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # The ten field media are not stored in Git. deploy/cubafood-media.sha256
+          # pins their exact content. Try the public site first, then the active
+          # MochaHost release over SSH (read-only copy), so a deployment does not
+          # depend on the public domain serving them. Every file must match the
+          # manifest before the build continues.
+          mkdir -p public/media/cubafood
+          MANIFEST="$GITHUB_WORKSPACE/deploy/cubafood-media.sha256"
+          node scripts/verify-field-media.mjs --manifest
+
+          verify_media() {
+            (cd public/media/cubafood && sha256sum --check --quiet --strict "$MANIFEST")
+          }
+
+          for media_file in $(awk '{print $2}' "$MANIFEST"); do
+            curl --fail --silent --show-error --location \
+              --retry 3 --retry-delay 3 --connect-timeout 15 --max-time 180 \
+              "$CUBAFOOD_PRODUCTION_URL/media/cubafood/$media_file" \
+              -o "public/media/cubafood/$media_file" \
+              || rm -f "public/media/cubafood/$media_file"
+          done
+
+          if verify_media 2>/dev/null; then
+            echo "All ten media loaded from the public site and verified."
+          else
+            echo "Public media incomplete or altered; copying from the active MochaHost release."
+            rm -f public/media/cubafood/field-*
+            copied=0
+            for attempt in 1 2 3; do
+              if timeout 300 scp -4 -q -P "$CUBAFOOD_PORT" \
+                "$CUBAFOOD_USER@$CUBAFOOD_HOST:$CUBAFOOD_APP_ROOT/current/public/media/cubafood/field-*" \
+                public/media/cubafood/; then
+                copied=1
+                break
+              fi
+              sleep $((attempt * 5))
+            done
+            test "$copied" = "1" || {
+              echo "::error::Could not copy media from the active MochaHost release."
+              exit 1
+            }
+            verify_media || {
+              echo "::error::Media copied from MochaHost do not match deploy/cubafood-media.sha256."
+              exit 1
+            }
+            echo "All ten media copied from the active MochaHost release and verified."
+          fi
+
+          du -sh public/media/cubafood
+
+      # Build regenerates the TanStack route tree before TypeScript checks.
+      - name: Build Node.js Nitro release
+        run: bun run build
+
+      - name: TypeScript check
+        run: bunx tsc --noEmit
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Verify language preferences under blocked storage
+        run: bun test scripts/i18n-preferences.test.mjs
+
+      - name: Verify published sitemap source
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun run sitemap:check
+          test -s public/robots.txt
+          grep -Fq 'Sitemap: https://cubafood.ca/sitemap.xml' public/robots.txt
+
+      - name: Verify release artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f .output/server/index.mjs
+          test -d .output/public
+          # Every authentic asset has already been downloaded and checked
+          # before Nitro build. Verify all ten in the final archive instead of
+          # opening a redundant remote SSH session vulnerable to Broken pipe.
+          for media in \
+            field-1.mp4 field-1-poster.jpg \
+            field-2.mp4 field-2-poster.jpg \
+            field-3.mp4 field-3-poster.jpg \
+            field-4.mp4 field-4-poster.jpg \
+            field-5.mp4 field-5-poster.jpg
+          do
+            test -s ".output/public/media/cubafood/$media" || {
+              echo "::error::Release artifact missing media: $media"
+              exit 1
+            }
+          done
+
+          (cd .output/public/media/cubafood &&
+            sha256sum --check --quiet --strict "$GITHUB_WORKSPACE/deploy/cubafood-media.sha256") || {
+            echo "::error::Release artifact media do not match deploy/cubafood-media.sha256"
+            exit 1
+          }
+
+          printf '%s\n' "$RELEASE_SHA" > .output/RELEASE_SHA
+
+          echo "Release artifact verified."
+          ls -lh .output/server/index.mjs
+          du -sh .output
 
       - name: Verify SSH access
         shell: bash
@@ -664,28 +665,8 @@ jobs:
           set -euo pipefail
           node scripts/smoke-public-site.mjs "$CUBAFOOD_PRODUCTION_URL"
 
-      - name: Verify production media
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          MEDIA_URL="$CUBAFOOD_PRODUCTION_URL/media/cubafood/field-1-poster.jpg"
-
-          echo "Checking production media..."
-
-          curl \
-            --fail \
-            --silent \
-            --show-error \
-            --location \
-            --retry 5 \
-            --retry-delay 3 \
-            --connect-timeout 15 \
-            --max-time 30 \
-            -o /dev/null \
-            "$MEDIA_URL"
-
-          echo "Production media passed."
+      - name: Verify all ten public field media against the pinned manifest
+        run: node scripts/verify-field-media.mjs --public
 
       - name: Roll back failed activation
         if: ${{ failure() && env.ACTIVATION_ATTEMPTED == 'true' }}
