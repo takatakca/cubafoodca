@@ -5,6 +5,8 @@ import { VIDEOS } from "@/content/media";
 import { EditorialHero, SectionIntro, StatusBadge } from "@/components/site/editorial";
 import { ActionLink } from "@/components/site/primitives";
 import { FIELD_MEDIA } from "@/content/media";
+import { isMediaPublished } from "@/lib/media-availability";
+import { SafeImage, SafeVideo } from "@/components/site/safe-media";
 
 export const Route = createFileRoute("/watch")({
   head: () => ({
@@ -19,7 +21,7 @@ export const Route = createFileRoute("/watch")({
 
 function Page() {
   const { t } = useI18n();
-  const films = VIDEOS.filter((video) => Boolean(video.src) && !video.comingSoon);
+  const films = VIDEOS.filter((video) => Boolean(video.src) && !video.comingSoon && isMediaPublished(video.src));
   const [activeId, setActiveId] = useState(films[0]?.id ?? "");
   const active = films.find((film) => film.id === activeId) ?? films[0];
 
@@ -28,7 +30,7 @@ function Page() {
       <EditorialHero
         eyebrow={{ en: "CCC · Screening room", es: "CCC · Sala de proyección", fr: "CCC · Salle de projection" }}
         title={{ en: "Watch the land speak.", es: "Deja que la tierra cuente su historia.", fr: "Laissez le terrain raconter son histoire." }}
-        subtitle={{ en: "Five available field recordings.", es: "Cinco grabaciones de campo disponibles.", fr: "Cinq séquences de terrain disponibles." }}
+        subtitle={films.length ? { en: "Available field recordings.", es: "Grabaciones de campo disponibles.", fr: "Séquences de terrain disponibles." } : { en: "Field recordings are being prepared.", es: "Las grabaciones de campo están en preparación.", fr: "Les séquences de terrain sont en préparation." }}
         body={{
           en: "A film-first experience of documented project footage, not simulated agricultural operations. Choose a sequence below and press play.",
           es: "Una experiencia visual basada en imágenes reales del proyecto, no en operaciones agrícolas simuladas. Elige una secuencia y pulsa reproducir.",
@@ -52,7 +54,7 @@ function Page() {
           />
           {active ? (
             <div className="mt-12 border border-cream/20 bg-black">
-              <video key={active.id} className="aspect-video w-full object-contain" controls playsInline preload="none" poster={active.poster} src={active.src} aria-label={t(active.title)} />
+              <SafeVideo key={active.id} className="aspect-video w-full object-contain" controls playsInline preload="none" poster={active.poster} src={active.src} aria-label={t(active.title)} />
               <div className="flex flex-col justify-between gap-6 p-6 md:flex-row md:items-end md:p-9">
                 <div>
                   <p className="eyebrow text-secondary">{t({ en: "Now selected", es: "Selección actual", fr: "Séquence sélectionnée" })}</p>
@@ -72,7 +74,7 @@ function Page() {
                 onClick={() => setActiveId(film.id)}
                 className={"group border p-3 text-left transition-colors " + (active?.id === film.id ? "border-clay bg-cream/10" : "border-cream/15 hover:border-cream/60")}
               >
-                <img src={film.poster} alt="" className="aspect-video w-full object-cover" loading="lazy" />
+                <SafeImage src={film.poster} alt="" className="aspect-video w-full object-cover" loading="lazy" />
                 <p className="eyebrow mt-4 text-clay">{String(i + 1).padStart(2, "0")}</p>
                 <p className="mt-2 text-sm font-semibold leading-snug">{t(film.title)}</p>
               </button>

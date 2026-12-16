@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { useI18n, type T } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { isMediaPublished } from "@/lib/media-availability";
+import { MediaUnavailable, SafeVideo } from "@/components/site/safe-media";
 
 /** Autoplaying, muted background footage. Real project documentation only. */
 export function BackgroundVideo({
@@ -15,7 +17,8 @@ export function BackgroundVideo({
   label: string;
 }) {
   return (
-    <video
+    <SafeVideo
+      decorative
       className={cn("h-full w-full object-cover", className)}
       src={src}
       poster={poster}
@@ -42,13 +45,19 @@ export function VideoPlayer({
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  if (!isMediaPublished(src) || failed) {
+    return <MediaUnavailable className={cn("aspect-video rounded-lg", className)} />;
+  }
 
   return (
     <div className={cn("relative overflow-hidden rounded-lg bg-charcoal", className)}>
       <video
         ref={ref}
         src={src}
-        poster={poster}
+        {...(isMediaPublished(poster) ? { poster } : {})}
+        onError={() => setFailed(true)}
         controls={started}
         playsInline
         preload="metadata"
