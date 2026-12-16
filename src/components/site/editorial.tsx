@@ -96,6 +96,8 @@ export function EditorialHero({
   const [heroVideoStarting, setHeroVideoStarting] = useState(false);
   const canPlayHeroVideo = Boolean(media?.video && isMediaPublished(media.video) && !heroVideoFailed);
   const toggleHeroVideo = () => {
+    // Native disabled can drop keyboard focus before play() resolves.
+    if (heroVideoStarting) return;
     const video = heroVideoRef.current;
     if (!video) return;
     if (video.paused) {
@@ -188,7 +190,7 @@ export function EditorialHero({
             type="button"
             aria-pressed={heroVideoPlaying}
             aria-busy={heroVideoStarting}
-            disabled={heroVideoStarting}
+            aria-disabled={heroVideoStarting}
             onClick={toggleHeroVideo}
             onKeyDown={(event) => {
               if (event.key === "Enter" || event.key === " ") {
@@ -196,7 +198,7 @@ export function EditorialHero({
                 toggleHeroVideo();
               }
             }}
-            className="eyebrow mt-8 inline-flex min-h-11 items-center justify-center rounded-full border border-cream/40 bg-charcoal/40 px-5 py-3 text-cream transition-colors hover:bg-cream/10 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-70"
+            className="eyebrow mt-8 inline-flex min-h-11 items-center justify-center rounded-full border border-cream/40 bg-charcoal/40 px-5 py-3 text-cream transition-colors hover:bg-cream/10 focus-visible:outline-2 focus-visible:outline-offset-2 aria-disabled:cursor-wait aria-disabled:opacity-70"
           >
             {t(
               heroVideoStarting

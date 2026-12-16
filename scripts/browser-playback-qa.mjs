@@ -118,7 +118,7 @@ await withChrome(async ({ send, evaluate }) => {
   try {
     await until(
       evaluate,
-      `${button}?.getAttribute("aria-busy") === "true" && ${button}?.disabled === true`,
+      `${button}?.getAttribute("aria-busy") === "true" && ${button}?.getAttribute("aria-disabled") === "true" && !${button}?.disabled`,
       "pending accessible state",
     );
   } catch (error) {
@@ -135,10 +135,15 @@ await withChrome(async ({ send, evaluate }) => {
   }
   assert.equal(await evaluate(`${button}?.textContent.trim()`), "Starting background video");
   assert.equal(await evaluate(`document.activeElement === ${button}`), true);
+  const pendingCalls = await evaluate("window.__cubafoodPlayCalls");
+  await pressKey(send, "Enter", "Enter", 13);
+  await clickSelector(evaluate, buttonSelector, "ignore duplicate start");
+  assert.equal(await evaluate("window.__cubafoodPlayCalls"), pendingCalls);
+  assert.equal(await evaluate(`document.activeElement === ${button}`), true);
   await evaluate("window.__cubafoodResolvePlayback?.(); true");
   await until(
     evaluate,
-    `${button}?.getAttribute("aria-pressed") === "true" && ${button}?.getAttribute("aria-busy") === "false" && ${button}?.disabled === false`,
+    `${button}?.getAttribute("aria-pressed") === "true" && ${button}?.getAttribute("aria-busy") === "false" && ${button}?.getAttribute("aria-disabled") === "false" && !${button}?.disabled`,
     "manual play started",
   );
   assert.equal(await evaluate(`${button}?.textContent.trim()`), "Pause background video");
