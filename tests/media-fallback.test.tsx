@@ -6,17 +6,24 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactNode } from "react";
 import { I18nProvider } from "../src/i18n";
 import { isMediaPublished, setPublishedMedia, parsePublishedMedia } from "../src/lib/media-availability";
+import { attemptVideoPlayback } from "../src/lib/video-playback";
 import { scanPublishedMedia } from "../src/lib/published-media-scan";
 import { FIELD_MEDIA, VIDEOS } from "../src/content/media";
-import { SafeImage, SafeVideo } from "../src/components/site/safe-media";
-import { BackgroundVideo, VideoPlayer } from "../src/components/site/media";
-import { MediaStage } from "../src/components/site/editorial";
+import { SafeImage, SafeVideo, shouldAutoplayVideo } from "../src/components/site/safe-media";
+import { BackgroundVideo, BeforeAfter, VideoPlayer } from "../src/components/site/media";
+import { EditorialHero, MediaStage } from "../src/components/site/editorial";
 import { FieldMosaic } from "../src/components/site/field-mosaic";
 
 const render = (node: ReactNode) => renderToStaticMarkup(<I18nProvider>{node}</I18nProvider>);
 const ALL_TEN = Object.values(FIELD_MEDIA).flatMap((clip) => [clip.src, clip.poster]);
 
 beforeEach(() => setPublishedMedia([]));
+
+test("manual video playback catches rejected play promises", async () => {
+  expect(await attemptVideoPlayback({ play: () => Promise.resolve() })).toBe(true);
+  expect(await attemptVideoPlayback({ play: () => Promise.reject(new Error("NotAllowedError")) })).toBe(false);
+  expect(await attemptVideoPlayback(null)).toBe(false);
+});
 
 test("the 10 field files are all referenced by the site content", () => {
   expect(ALL_TEN).toHaveLength(10);
@@ -62,6 +69,53 @@ test("decorative background media renders nothing visible and no request", () =>
   const html = render(<BackgroundVideo src={FIELD_MEDIA.clip2.src} poster={FIELD_MEDIA.clip2.poster} label="x" />);
   expect(html).not.toContain("<video");
   expect(html).not.toContain("/media/cubafood/");
+  expect(html).toContain('data-media-fallback="blank"');
+});
+
+test("decorative autoplay waits until reduced-motion preference is known", () => {
+  expect(shouldAutoplayVideo(true, false, false)).toBe(false);
+  expect(shouldAutoplayVideo(true, true, true)).toBe(false);
+  expect(shouldAutoplayVideo(true, true, false)).toBe(true);
+  expect(shouldAutoplayVideo(false, true, false)).toBe(false);
+});
+
+test("SSR omits decorative autoplay until the browser preference is checked", () => {
+  setPublishedMedia([FIELD_MEDIA.clip2.src, FIELD_MEDIA.clip2.poster]);
+  const html = render(<BackgroundVideo src={FIELD_MEDIA.clip2.src} poster={FIELD_MEDIA.clip2.poster} label="Decorative field footage" />);
+  expect(html).toContain("<video");
+  expect(html).not.toContain("autoplay");
+});
+
+test("editorial hero playback helper converts a rejected play request into a retryable failure", async () => {
+  expect(await attemptVideoPlayback({ play: () => Promise.reject(new Error("NotAllowedError")) })).toBe(false);
+});
+
+test("editorial hero footage stays paused until the visitor starts it", () => {
+  setPublishedMedia(ALL_TEN);
+  const html = render(
+    <EditorialHero
+      title="Hero"
+      media={{ video: FIELD_MEDIA.clip1.src, poster: FIELD_MEDIA.clip1.poster }}
+    />,
+  );
+  expect(html).toContain("<video");
+  expect(html).not.toContain("autoplay");
+  expect(html).toContain('preload="none"');
+  expect(html).toContain('aria-pressed="false"');
+  expect(html).toContain('aria-busy="false"');
+  expect(html).not.toContain("Playback did not start");
+  expect(html).toContain("Lire la vidéo d’arrière-plan");
+});
+
+test("editorial hero omits its play control when the field video is unpublished", () => {
+  const html = render(
+    <EditorialHero
+      title="Hero"
+      media={{ video: FIELD_MEDIA.clip1.src, poster: FIELD_MEDIA.clip1.poster }}
+    />,
+  );
+  expect(html).not.toContain("<video");
+  expect(html).not.toContain("Lire la vidéo d’arrière-plan");
   expect(html).toContain('data-media-fallback="blank"');
 });
 
@@ -133,4 +187,35 @@ test("the build publishes only managed regular files, never broken or redirected
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("manual video players defer network loading until interaction", () => {
+  setPublishedMedia([FIELD_MEDIA.clip1.src, FIELD_MEDIA.clip1.poster]);
+  const html = render(<VideoPlayer src={FIELD_MEDIA.clip1.src} poster={FIELD_MEDIA.clip1.poster} title="Clip" />);
+  expect(html).toContain('preload="none"');
+  expect(html).toContain('poster="/media/cubafood/field-1-poster.jpg"');
+});
+
+test("SafeImage defaults lazy images to async decoding without overriding explicit or eager hints", () => {
+  setPublishedMedia([FIELD_MEDIA.clip4.poster]);
+  const lazy = render(<SafeImage src={FIELD_MEDIA.clip4.poster} alt="Field frame" loading="lazy" />);
+  expect(lazy).toContain('loading="lazy"');
+  expect(lazy).toContain('decoding="async"');
+
+  const explicit = render(<SafeImage src={FIELD_MEDIA.clip4.poster} alt="Field frame" loading="lazy" decoding="sync" />);
+  expect(explicit).toContain('decoding="sync"');
+
+  const eager = render(<SafeImage src={FIELD_MEDIA.clip4.poster} alt="Hero frame" loading="eager" />);
+  expect(eager).not.toContain('decoding="async"');
+});
+
+test("BeforeAfter routes managed images through SafeImage", () => {
+  const missing = render(<BeforeAfter title="Compare" before={FIELD_MEDIA.clip1.poster} />);
+  expect(missing).not.toContain("<img");
+  expect(missing).toContain('data-media-fallback="notice"');
+  setPublishedMedia([FIELD_MEDIA.clip1.poster]);
+  const published = render(<BeforeAfter title="Compare" before={FIELD_MEDIA.clip1.poster} />);
+  expect(published).toContain("<img");
+  expect(published).toContain('loading="lazy"');
+  expect(published).toContain('decoding="async"');
 });

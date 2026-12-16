@@ -16,7 +16,7 @@ async function until(check, label, limitMs = 12000) {
   throw new Error(`Browser timeout: ${label}${last ? ` (${last.message})` : ""}`);
 }
 
-async function withChrome(callback) {
+export async function withChrome(callback) {
   const options = [process.env.CHROME_BINARY, "google-chrome", "chromium", "chromium-browser"].filter(Boolean);
   const binary = options.find((item) => spawnSync("which", [item]).status === 0);
   assert.ok(binary, "Chrome/Chromium is required for interactive QA");
