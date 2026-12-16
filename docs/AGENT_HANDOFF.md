@@ -1,3 +1,7 @@
+## 16 décembre 2026 — PR #33
+
+Les deux réponses publiques /healthz indiquent release_sha null. Le scan ignore les liens, les fichiers vides et les noms hors catalogue. Un test couvre les liens valides, cassés et le répertoire redirigé. Consulter la CI de la PR avant toute décision. Obtenir les dix originaux, vérifier leurs empreintes et confirmer la version exécutée. Aucune publication ni activation de formulaire.
+
 # CUBAFOOD.CA — Agent handoff
 
 ## 2026-12-15 18:20 HNE — Claude — repli gracieux des médias porté sur `main` (PR brouillon, non fusionnée)

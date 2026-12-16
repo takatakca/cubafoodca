@@ -72,6 +72,7 @@ jobs:
         run: |
           node scripts/verify-field-media.mjs --manifest
           node --test scripts/verify-field-media.test.mjs
+          bun test tests/media-fallback.test.tsx
 
       - name: Verify language preferences under blocked storage
         run: bun test scripts/i18n-preferences.test.mjs

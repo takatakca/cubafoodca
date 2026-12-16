@@ -1,5 +1,5 @@
 import { test, expect, beforeEach } from "bun:test";
-import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -116,4 +116,21 @@ test("no page renders a raw <video> or <img> that bypasses the safe components",
   };
   walk("src");
   expect(offenders).toEqual([]);
+});
+
+test("the build publishes only managed regular files, never broken or redirected links", () => {
+  const root = mkdtempSync(join(tmpdir(), "cf-scan-"));
+  try {
+    const dir = join(root, "clips");
+    mkdirSync(dir);
+    writeFileSync(join(dir, "field-1.mp4"), "fixture");
+    writeFileSync(join(dir, "unlisted.mp4"), "fixture");
+    symlinkSync("field-1.mp4", join(dir, "field-2.mp4"));
+    symlinkSync("missing", join(dir, "field-3.mp4"));
+    symlinkSync(dir, join(root, "alias"), "dir");
+    expect(scanPublishedMedia(dir)).toEqual([FIELD_MEDIA.clip1.src]);
+    expect(scanPublishedMedia(join(root, "alias"))).toEqual([]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
