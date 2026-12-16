@@ -1,5 +1,21 @@
 # CUBAFOOD.CA — Agent handoff
 
+## 2026-12-15 18:20 HNE — Claude — repli gracieux des médias porté sur `main` (PR brouillon, non fusionnée)
+
+**Relu avant action :** WORKLOG, handoff, TASK_QUEUE sur `main` b6e5398 ; PR #17 (tête d80c534, brouillon, 96 commits derrière `main`) ; ticket #14 (fermé `not_planned` le 2026-12-10, mais ses commentaires disent que la porte légale reste ouverte : fermeture ≠ approbation) ; Drive promohavana (aucune note CUBAFOOD plus récente que la mienne du 2026-12-10).
+
+**Live revérifié en lecture seule, 2026-12-15 23:12 UTC (18:12 HNE) — PAS à 100 % :** DNS cubafood.ca et www = 209.145.49.63 ; `/healthz` apex et www = `release_sha:null` ; 10 médias sur 10 en 404 ; smoke lecture seule PASS (29 pages, 3 formulaires, 404). Le site servi n'est donc toujours pas le build de `main` b6e5398 (#19, #20, #32 fusionnés le 12-15 par l'opérateur, aucun redéploiement visible). Preuve « Public production evidence » sur main : échec.
+
+**Fait :** cherry-pick de 5fbd64b sur `main` (conflit `vite.config.ts` résolu en gardant la SHA de version et en ajoutant le scan des médias ; docs prises de `main`). Branche `claude/media-fallback-on-main-20261215`, commit ca72123. Vérifié localement : `bun test` 58/58, typecheck sans erreur, lint 0 erreur, build OK ; 29 pages du sitemap en 200 sans `<video>` ni `/media/cubafood/` ; `/healthz` local = SHA exact du HEAD. Voir `docs/MEDIA_FALLBACK.md`. Chevauchement possible avec les PR brouillon #25–#31 (lecture vidéo) sur `editorial.tsx` et `media.tsx` : à réconcilier avant fusion.
+
+**Rien fait :** aucun DNS, hébergement, déploiement, fusion, courriel, achat, reset, secret, POST ; `INTAKE_SERVER_ENABLED` non activé ; aucun fichier média ni approbation inventés.
+
+**Reste (opérateur/Matt) :** redéployer `main` sur Coolify (app `azuneijc8tgcpodlva3ps0vd`) avec `SOURCE_COMMIT` ou `VITE_CUBAFOOD_RELEASE_SHA` ; fournir les 10 vrais fichiers ; accès PostgreSQL staging + SMTP ; approbation légale (#14) ; OK documenté avant toute fusion. Puis preuve publique fraîche (santé SHA exact apex+www, 10/10 médias, 29 pages).
+
+**Verdict : NON TERMINÉ.** Le marqueur de fin n'est pas émis tant que la preuve LIVE manque.
+
+— Signé Claude, 2026-12-15 18:20 HNE (pas la signature légale de Matt).
+
 ## 12 décembre 2026, ~14 h 51 HNE — reprise Cuba Food, audit public exhaustif sans intervention LIVE
 
 **Mandat TAKATAK :** l'opérateur dispose de l'autorité opérationnelle rapportée par Matt. Réservés à Matt : codes de vérification, mots de passe et secrets saisis personnellement, paiements et signature. RESET INTERDIT ; aucun courriel, achat ou déconnexion. Cette délégation ne crée pas un accès Coolify/Contabo dans cette session : navigateur connecté hors contexte d'origine, aucun connecteur Coolify accessible. Ne pas inventer d'accès ou de preuve de rollback.
