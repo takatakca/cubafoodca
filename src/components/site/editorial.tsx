@@ -4,6 +4,9 @@ import { cn } from "@/lib/utils";
 import { useI18n, type T } from "@/i18n";
 import type { SourceRef, CropEntry } from "@/content/research";
 import { SOIL_LAYERS } from "@/content/research";
+import { isMediaPublished } from "@/lib/media-availability";
+import { attemptVideoPlayback } from "@/lib/video-playback";
+import { MediaUnavailable, SafeImage, SafeVideo } from "@/components/site/safe-media";
 
 /* ------------------------------------------------------------------ */
 /* Status labels                                                       */
@@ -86,6 +89,31 @@ export function EditorialHero({
   tone?: "dark" | "green" | "soil";
 }) {
   const { t } = useI18n();
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [heroVideoPlaying, setHeroVideoPlaying] = useState(false);
+  const [heroVideoFailed, setHeroVideoFailed] = useState(false);
+  const [heroVideoPlaybackFailed, setHeroVideoPlaybackFailed] = useState(false);
+  const [heroVideoStarting, setHeroVideoStarting] = useState(false);
+  const canPlayHeroVideo = Boolean(media?.video && isMediaPublished(media.video) && !heroVideoFailed);
+  const toggleHeroVideo = () => {
+    // Native disabled can drop keyboard focus before play() resolves.
+    if (heroVideoStarting) return;
+    const video = heroVideoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      setHeroVideoPlaybackFailed(false);
+      setHeroVideoStarting(true);
+      void attemptVideoPlayback(video).then((started) => {
+        setHeroVideoStarting(false);
+        if (!started) {
+          setHeroVideoPlaying(false);
+          setHeroVideoPlaybackFailed(true);
+        }
+      });
+    } else {
+      video.pause();
+    }
+  };
   const tones = {
     dark: "bg-charcoal text-cream",
     green: "bg-primary text-primary-foreground",
@@ -94,19 +122,48 @@ export function EditorialHero({
   return (
     <header className={cn("relative isolate overflow-hidden", tones[tone])}>
       {media?.video ? (
-        <video
-          className="absolute inset-0 -z-10 h-full w-full object-cover opacity-35"
-          src={media.video}
-          poster={media.poster ?? ""}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-hidden
-        />
+        <>
+          {media.poster ? (
+            <SafeImage
+              fallback="blank"
+              src={media.poster}
+              alt=""
+              className="absolute inset-0 -z-10 h-full w-full object-cover opacity-35"
+              loading="eager"
+            />
+          ) : null}
+          {canPlayHeroVideo ? (
+            <SafeVideo
+              decorative
+              videoRef={heroVideoRef}
+              className="absolute inset-0 -z-10 h-full w-full object-cover opacity-35"
+              src={media.video}
+              poster={media.poster}
+              muted
+              loop
+              playsInline
+              preload="none"
+              aria-hidden
+              onPlay={() => {
+                setHeroVideoPlaying(true);
+                setHeroVideoPlaybackFailed(false);
+                setHeroVideoStarting(false);
+              }}
+              onPause={() => {
+                setHeroVideoPlaying(false);
+                setHeroVideoStarting(false);
+              }}
+              onError={() => {
+                setHeroVideoPlaying(false);
+                setHeroVideoStarting(false);
+                setHeroVideoFailed(true);
+              }}
+            />
+          ) : null}
+        </>
       ) : media?.image ? (
-        <img
+        <SafeImage
+          fallback="blank"
           src={media.image}
           alt={media.alt ?? ""}
           className="absolute inset-0 -z-10 h-full w-full object-cover opacity-35"
@@ -127,6 +184,51 @@ export function EditorialHero({
               <StatusBadge key={s} status={s} />
             ))}
           </div>
+        ) : null}
+        {canPlayHeroVideo ? (
+          <button
+            type="button"
+            aria-pressed={heroVideoPlaying}
+            aria-busy={heroVideoStarting}
+            aria-disabled={heroVideoStarting}
+            onClick={toggleHeroVideo}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                toggleHeroVideo();
+              }
+            }}
+            className="eyebrow mt-8 inline-flex min-h-11 items-center justify-center rounded-full border border-cream/40 bg-charcoal/40 px-5 py-3 text-cream transition-colors hover:bg-cream/10 focus-visible:outline-2 focus-visible:outline-offset-2 aria-disabled:cursor-wait aria-disabled:opacity-70"
+          >
+            {t(
+              heroVideoStarting
+                ? {
+                    en: "Starting background video",
+                    es: "Iniciando el video de fondo",
+                    fr: "Démarrage de la vidéo d’arrière-plan",
+                  }
+                : heroVideoPlaying
+                  ? {
+                      en: "Pause background video",
+                      es: "Pausar video de fondo",
+                      fr: "Mettre la vidéo d’arrière-plan en pause",
+                    }
+                  : {
+                      en: "Play background video",
+                      es: "Reproducir video de fondo",
+                      fr: "Lire la vidéo d’arrière-plan",
+                    },
+            )}
+          </button>
+        ) : null}
+        {heroVideoPlaybackFailed ? (
+          <p role="status" aria-live="polite" className="eyebrow mt-3 max-w-xl text-cream/85">
+            {t({
+              en: "Playback did not start. Check the browser's media settings and try again.",
+              es: "La reproducción no comenzó. Comprueba la configuración multimedia del navegador e inténtalo de nuevo.",
+              fr: "La lecture n'a pas démarré. Vérifiez les réglages multimédias du navigateur et réessayez.",
+            })}
+          </p>
         ) : null}
         {children ? <div className="mt-10 flex flex-wrap gap-3">{children}</div> : null}
         {metrics?.length ? (
@@ -248,7 +350,7 @@ export function EditorialChapter({
 
   const figure = image ? (
     <figure className="overflow-hidden rounded-lg bg-current/5">
-      <img src={image} alt={imageAlt ?? t(title)} loading="lazy" className="h-full w-full object-cover" />
+      <SafeImage src={image} alt={imageAlt ?? t(title)} loading="lazy" className="h-full w-full object-cover" />
     </figure>
   ) : null;
 
@@ -468,6 +570,9 @@ export function MediaStage({
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [playbackFailed, setPlaybackFailed] = useState(false);
+  const [playbackStarting, setPlaybackStarting] = useState(false);
 
   const toggle = () => {
     const el = ref.current;
@@ -477,8 +582,14 @@ export function MediaStage({
       if (v !== el) v.pause();
     });
     if (el.paused) {
-      void el.play();
-      setPlaying(true);
+      setPlaybackStarting(true);
+      void attemptVideoPlayback(el).then((started) => {
+        setPlaybackStarting(false);
+        if (!started) {
+          setPlaying(false);
+          setPlaybackFailed(true);
+        }
+      });
     } else {
       el.pause();
       setPlaying(false);
@@ -505,7 +616,7 @@ export function MediaStage({
       <figure className={cn("overflow-hidden rounded-lg border border-current/15 bg-charcoal text-cream", className)}>
         <div
           className="flex aspect-video w-full items-center justify-center bg-cover bg-center p-6"
-          style={poster ? { backgroundImage: `url(${poster})` } : undefined}
+          style={poster && isMediaPublished(poster) ? { backgroundImage: `url(${poster})` } : undefined}
         >
           <p className="eyebrow rounded-full border border-cream/40 px-4 py-2 text-center">
             {t({
@@ -520,26 +631,45 @@ export function MediaStage({
     );
   }
 
+  if (!isMediaPublished(src) || failed) {
+    return (
+      <figure className={cn("overflow-hidden rounded-lg bg-charcoal text-cream", className)}>
+        <MediaUnavailable className="aspect-video w-full" />
+        {caption ? <figcaption className="p-4 text-sm opacity-70">{t(caption)}</figcaption> : null}
+      </figure>
+    );
+  }
+
   return (
     <figure className={cn("overflow-hidden rounded-lg bg-charcoal text-cream", className)}>
       <div className="relative">
-        <video
-          ref={ref}
+        <SafeVideo
+          videoRef={ref}
           src={src}
-          poster={poster ?? ""}
+          poster={poster}
           playsInline
           muted={muted}
           preload="metadata"
           controls={playing}
           title={title}
           className="aspect-video w-full bg-charcoal object-cover"
-          onPause={() => setPlaying(false)}
-          onPlay={() => setPlaying(true)}
+          onPause={() => {
+            setPlaying(false);
+            setPlaybackStarting(false);
+          }}
+          onPlay={() => {
+            setPlaying(true);
+            setPlaybackFailed(false);
+            setPlaybackStarting(false);
+          }}
+          onError={() => setFailed(true)}
         />
         {!playing ? (
           <button
             type="button"
             onClick={toggle}
+            disabled={playbackStarting}
+            aria-busy={playbackStarting}
             aria-label={`Play: ${title}`}
             className="absolute inset-0 flex items-center justify-center bg-charcoal/30 transition-colors hover:bg-charcoal/15"
           >
@@ -549,6 +679,15 @@ export function MediaStage({
               </svg>
             </span>
           </button>
+        ) : null}
+        {playbackFailed ? (
+          <p role="status" aria-live="polite" className="absolute inset-x-3 bottom-14 rounded bg-charcoal/85 p-3 text-sm text-cream">
+            {t({
+              en: "Playback did not start. Check the video controls and try again.",
+              es: "La reproducción no comenzó. Comprueba los controles del video e inténtalo de nuevo.",
+              fr: "La lecture n'a pas démarré. Vérifiez les commandes vidéo et réessayez.",
+            })}
+          </p>
         ) : null}
         <button
           type="button"

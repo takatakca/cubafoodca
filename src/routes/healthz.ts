@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// Non-secret release identity is injected by GitHub Actions during the build.
+// Vite fixes this identity at build time from GitHub or the source builder.
 // Local builds without it report null and cannot pass production verification.
-const builtSha = import.meta.env["VITE_CUBAFOOD_RELEASE_SHA"] as string | undefined;
+const builtSha = import.meta.env.VITE_CUBAFOOD_RELEASE_SHA as string | null | undefined;
 const releaseSha = builtSha && /^[a-f0-9]{40}$/.test(builtSha) ? builtSha : null;
 
 export const Route = createFileRoute("/healthz")({

@@ -1,0 +1,55 @@
+name: Inspect MochaHost media copies (read-only)
+# Read-only: proves that the ten CUBAFOOD field media files can be fetched from
+# the active MochaHost release over SSH and records their SHA-256 manifest as a
+# short-lived artifact. Changes nothing on the server and prints no paths,
+# environment values or secrets. Media files themselves are not uploaded.
+on:
+  push:
+    branches: [claude/sweet-brown-u1intp]
+    paths: ['.github/workflows/inspect-mochahost-media.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect-media:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    env:
+      HOST: ${{ secrets.CUBAFOOD_PRODUCTION_HOST }}
+      PORT: ${{ secrets.CUBAFOOD_PRODUCTION_SSH_PORT }}
+      SSH_USER: ${{ secrets.CUBAFOOD_PRODUCTION_USER }}
+      APP_ROOT: ${{ secrets.CUBAFOOD_PRODUCTION_APP_ROOT }}
+      KEY: ${{ secrets.CUBAFOOD_PRODUCTION_SSH_PRIVATE_KEY }}
+      KNOWN_HOSTS: ${{ secrets.CUBAFOOD_PRODUCTION_KNOWN_HOSTS }}
+    steps:
+      - name: Fetch active-release media over SSH and hash them on the runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in HOST PORT SSH_USER APP_ROOT KEY KNOWN_HOSTS; do
+            if [[ -z "${!name}" ]]; then echo "::error::Missing configuration: $name"; exit 1; fi
+          done
+          [[ "$PORT" =~ ^[0-9]+$ ]]
+          [[ "$APP_ROOT" =~ ^/[a-zA-Z0-9_./-]+$ ]]
+          umask 077
+          mkdir -p ~/.ssh media
+          printf '%s\n' "$KEY" > ~/.ssh/inspection_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          trap 'rm -f ~/.ssh/inspection_key' EXIT
+          # Read-only copy from the active release (scp never writes remotely here).
+          scp -q -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 \
+            -i ~/.ssh/inspection_key -P "$PORT" \
+            "$SSH_USER@$HOST:$APP_ROOT/current/public/media/cubafood/field-*" media/
+          ls media | sort
+          (cd media && sha256sum field-* | sort -k2) > cubafood-media.sha256
+          (cd media && stat -c '%s %n' field-* | sort -k2) > cubafood-media.sizes
+          echo "Files fetched: $(ls media | wc -l)"
+      - name: Upload manifest only
+        uses: actions/upload-artifact@v4
+        with:
+          name: cubafood-media-manifest
+          path: |
+            cubafood-media.sha256
+            cubafood-media.sizes
+          retention-days: 3
