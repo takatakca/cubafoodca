@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const workflow = readFileSync(new URL("../.github/workflows/deploy-mochahost.yml", import.meta.url), "utf8");
 const trigger = workflow.match(/^on:\n([\s\S]*?)^permissions:/m)?.[1] ?? "";
-const preflight = workflow.match(/      - name: Verify built release identity before remote deployment mutation\n([\s\S]*?)(?=\n      - name:|\n      # Build|$)/)?.[0] ?? "";
+const preflight = workflow.match(/      - name: Verify built release identity before any SSH or activation\n([\s\S]*?)(?=\n      - name:|\n      # Build|$)/)?.[0] ?? "";
 const mediaSeed = workflow.match(/      - name: Seed CUBAFOOD media before Nitro build\n([\s\S]*?)(?=\n      - name:|\n      # Build|$)/)?.[0] ?? "";
 const rollback = workflow.match(/      - name: Roll back failed activation\n([\s\S]*?)(?=\n      - name: Verify rollback health|$)/)?.[0] ?? "";
 
@@ -20,7 +20,7 @@ test("the immutable release SHA is injected at build time", () => {
 
 test("preflight runs after build and before every remote deployment mutation", () => {
   const buildIndex = workflow.indexOf("- name: Build Node.js Nitro release");
-  const preflightIndex = workflow.indexOf("- name: Verify built release identity before remote deployment mutation");
+  const preflightIndex = workflow.indexOf("- name: Verify built release identity before any SSH or activation");
   const verifySshIndex = workflow.indexOf("- name: Verify SSH access");
   const prepareIndex = workflow.indexOf("- name: Prepare remote deployment folders");
   const uploadIndex = workflow.indexOf("- name: Upload release archive");
@@ -42,9 +42,10 @@ test("preflight runs after build and before every remote deployment mutation", (
 
 test("the only remote access before preflight is read-only media retrieval", () => {
   const mediaSeedIndex = workflow.indexOf("- name: Seed CUBAFOOD media before Nitro build");
-  const preflightIndex = workflow.indexOf("- name: Verify built release identity before remote deployment mutation");
+  const preflightIndex = workflow.indexOf("- name: Verify built release identity before any SSH or activation");
 
   assert.ok(mediaSeedIndex >= 0 && mediaSeedIndex < preflightIndex);
+  assert.ok(mediaSeedIndex < workflow.indexOf("- name: Build Node.js Nitro release"));
   assert.ok(mediaSeed.length > 0, "Missing media seed step");
   assert.match(mediaSeed, /\bscp -4 -q -P "\$CUBAFOOD_PORT"/);
   assert.match(
@@ -60,6 +61,10 @@ test("the only remote access before preflight is read-only media retrieval", () 
 test("rollback does not rewind a release that never activated", () => {
   assert.ok(rollback.length > 0, "Missing rollback step");
   assert.match(rollback, /APP_ROOT='\$CUBAFOOD_APP_ROOT' RELEASE_ID='\$RELEASE_ID' bash -s" \\\n\s+< deploy\/mochahost\/automatic-rollback\.sh\)"/);
+  assert.ok(rollback.includes("failure() && env.ACTIVATION_ATTEMPTED == 'true'"));
+  assert.ok(rollback.includes("for attempt in 1 2 3 4 5; do"));
+  assert.ok(rollback.includes("[[ \"$sha\" =~ ^[a-f0-9]{40}$ ]]"));
+  assert.ok(rollback.includes("[[ \"$status\" == 124 || \"$status\" == 255 ]] || break"));
   const payload = readFileSync(new URL("../deploy/mochahost/automatic-rollback.sh", import.meta.url), "utf8");
   const ordered = [
     'set -euo pipefail',
