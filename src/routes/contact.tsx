@@ -66,15 +66,15 @@ function Page() {
           </div>
         </div>
       </section>
-      <section className="bg-charcoal py-24 text-cream md:py-32">
+      {(mail || whatsapp) && <section className="bg-charcoal py-24 text-cream md:py-32">
         <div className="shell grid gap-12 lg:grid-cols-2 lg:gap-24">
           <div>
             <p className="eyebrow text-secondary">{t({ en: "02 · Direct contact", es: "02 · Contacto directo", fr: "02 · Coordonnées directes" })}</p>
             <h2 className="poster mt-8 text-balance">{t({ en: "Stay connected.", es: "Sigamos conectados.", fr: "Gardons le contact." })}</h2>
             <p className="mt-7 max-w-lg text-base leading-relaxed opacity-80">{t({
-              en: "Verified direct contact options appear when the project has configured them. Until then, use the dedicated participation routes above.",
-              es: "Las opciones de contacto directo aparecen cuando el proyecto haya configurado sus datos. Mientras tanto, utiliza las vías de participación indicadas arriba.",
-              fr: "Les coordonnées directes s'affichent lorsqu'elles sont configurées par le projet. D'ici là, utilisez les parcours de participation ci-dessus.",
+              en: "Include the type of support you can offer and the region it covers. Keep personal or financial documents out of your first message.",
+              es: "Indica el apoyo que puedes ofrecer y la región donde puedes colaborar. Evita adjuntar documentos personales o financieros al primer mensaje.",
+              fr: "Précisez l’aide que vous proposez et la région où vous pouvez intervenir. Évitez de joindre des documents personnels ou financiers à votre premier message.",
             })}</p>
             <div className="mt-9"><StatusBadge status="CURRENT" /></div>
           </div>
@@ -89,15 +89,10 @@ function Page() {
                 WhatsApp <span aria-hidden="true">↗</span>
               </a>
             ) : null}
-            {!mail && !whatsapp ? (
-              <p className="border-t border-cream/25 pt-6 text-base leading-relaxed opacity-70">
-                {t({ en: "No public direct contact details are configured at this time.", es: "Por ahora no hay datos de contacto directo configurados para el público.", fr: "Aucune coordonnée directe n'est actuellement configurée pour le public." })}
-              </p>
-            ) : null}
             <div className="mt-10"><ActionLink to="/participate" variant="cream">{t({ en: "Explore all ways to participate", es: "Todas las formas de participar", fr: "Toutes les façons de participer" })}</ActionLink></div>
           </div>
         </div>
-      </section>
+      </section>}
     </main>
   );
 }

@@ -1,0 +1,158 @@
+name: Inspect active MochaHost release
+on:
+  push:
+    branches: [fix/cubafood-finalisation-20261207]
+    paths: ['.github/workflows/inspect-active-release.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    env:
+      HOST: ${{ secrets.CUBAFOOD_PRODUCTION_HOST }}
+      PORT: ${{ secrets.CUBAFOOD_PRODUCTION_SSH_PORT }}
+      SSH_USER: ${{ secrets.CUBAFOOD_PRODUCTION_USER }}
+      APP_ROOT: ${{ secrets.CUBAFOOD_PRODUCTION_APP_ROOT }}
+      KEY: ${{ secrets.CUBAFOOD_PRODUCTION_SSH_PRIVATE_KEY }}
+      KNOWN_HOSTS: ${{ secrets.CUBAFOOD_PRODUCTION_KNOWN_HOSTS }}
+    steps:
+      - name: Compare public DNS with configured MochaHost endpoint (read-only)
+        env:
+          HOST: ${{ secrets.CUBAFOOD_PRODUCTION_HOST }}
+        run: |
+          python3 - <<'PY'
+          import os, socket
+          for name, host in (("apex", "cubafood.ca"), ("www", "www.cubafood.ca"), ("configured_host", os.environ.get("HOST", ""))):
+              if not host:
+                  print(name + ": not configured")
+                  continue
+              try:
+                  rows = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+                  addresses = sorted({row[4][0] for row in rows})
+                  print(name + " IPv4/IPv6:", ", ".join(addresses))
+              except OSError as exc:
+                  print(name + " resolution failed:", type(exc).__name__)
+          PY
+      - name: Probe configured MochaHost origin without changing DNS (read-only)
+        env:
+          HOST: ${{ secrets.CUBAFOOD_PRODUCTION_HOST }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          ORIGIN_IP="$(python3 - <<'PY'
+          import os, socket
+          rows = socket.getaddrinfo(os.environ["HOST"], 443, socket.AF_INET, socket.SOCK_STREAM)
+          print(rows[0][4][0])
+          PY
+          )"
+          echo "Configured origin IPv4: $ORIGIN_IP"
+          curl --silent --show-error --max-time 20 --resolve "cubafood.ca:443:$ORIGIN_IP" --output origin-health.json --write-out 'Configured origin HTTPS status: %{http_code}\\n' https://cubafood.ca/healthz || true
+          if test -s origin-health.json; then jq '{ok,service,release_sha}' origin-health.json; else echo "Configured origin returned no readable health JSON"; fi
+      - name: Inspect release metadata read-only
+        shell: bash
+        run: |
+          set -eu
+          for name in HOST PORT SSH_USER APP_ROOT KEY KNOWN_HOSTS; do
+            if [[ -z "${!name}" ]]; then echo "::error::Missing configuration: $name"; exit 1; fi
+          done
+          [[ "$PORT" =~ ^[0-9]+$ ]]
+          [[ "$APP_ROOT" =~ ^/[a-zA-Z0-9_./-]+$ ]]
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/inspection_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          trap 'rm -f ~/.ssh/inspection_key' EXIT
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -i ~/.ssh/inspection_key -p "$PORT" "$SSH_USER@$HOST" "bash -s -- '$APP_ROOT'" <<'REMOTE'
+          set -eu
+          root="$1"
+          active="$(readlink -f "$root/current")"
+          test -d "$active"
+          echo "Active directory resolved"
+          sha=""
+          for marker in "$active/RELEASE_SHA" "$active/.output/RELEASE_SHA"; do
+            if test -f "$marker"; then
+              sha="$(cat "$marker")"
+              if [[ "$sha" =~ ^[a-f0-9]{40}$ ]]; then printf 'Active marker SHA: %s\n' "$sha"; else echo "Invalid release marker"; fi
+            fi
+          done
+          test -f "$active/server/index.mjs" && echo "Active Nitro entry present" || echo "Active Nitro entry missing"
+          if test -f "$root/app.js"; then echo "cPanel startup file present"; else echo "cPanel startup file missing"; fi
+          if test -f "$root/current/server/index.mjs"; then echo "Current symlink resolves to a Nitro entry"; else echo "Current symlink target lacks a Nitro entry"; fi
+          passenger_configs=0
+          for config in "$root/.htaccess" "$active/.htaccess" "$root/public/.htaccess"; do
+            if test -f "$config"; then
+              passenger_configs=$((passenger_configs + 1))
+              awk '$1=="PassengerAppRoot" || $1=="PassengerStartupFile" || $1=="PassengerAppType" {print $1 " configured"}' "$config"
+            fi
+          done
+          if [ "$passenger_configs" -eq 0 ]; then echo "No filesystem Passenger directives found in app-root/release/public .htaccess"; else echo "Passenger config files found: $passenger_configs"; fi
+          if [[ "$sha" =~ ^[a-f0-9]{40}$ ]] && grep -Fq "$sha" "$active/server/index.mjs" 2>/dev/null; then echo "Marker embedded in entry: yes"; else echo "Marker embedded in entry: not found"; fi
+          if command -v passenger-status >/dev/null 2>&1; then
+            if passenger-status --show=xml 2>/dev/null | grep -Fq "$active"; then echo "Passenger status references active release"; else echo "Passenger active release not confirmed"; fi
+          fi
+          if [[ "${sha:-}" =~ ^[a-f0-9]{40}$ ]]; then
+            if grep -rlF --include='*.mjs' --include='*.js' "$sha" "$active/server" 2>/dev/null | grep -q .; then echo "Marker found in compiled server modules"; else echo "Marker not found in compiled server modules"; fi
+          fi
+          if grep -rlF --include='*.mjs' --include='*.js' 'release_sha' "$active/server" 2>/dev/null | grep -q .; then echo "Health release field present in compiled modules"; else echo "Health release field not found in compiled modules"; fi
+          # Probe the existing compiled artifact in an isolated local process, without changing Passenger.
+          # Do not start it: production startup hooks have not been audited.
+          for pid in $(pgrep -u "$(id -u)" -f 'Passenger NodeApp|server/index.mjs' || true); do
+            cwd="$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)"
+            if [[ "$cwd" == "$active" || "$cwd" == "$active/"* ]]; then
+              echo "Running application process cwd matches active release"
+            elif [[ "$cwd" == "$root/"* ]]; then
+              echo "Running application process cwd differs from active release"
+            fi
+          done
+          # Classify own Node processes without printing arguments, paths or environment.
+          python3 - "$root" "$active" <<'PY'
+          import os, pathlib, sys
+          root, active = map(pathlib.Path, sys.argv[1:])
+          counts = dict(node=0, active=0, other_release=0, app_root=0, outside=0, unreadable=0)
+          for proc in pathlib.Path("/proc").iterdir():
+              if not proc.name.isdigit():
+                  continue
+              try:
+                  if proc.stat().st_uid != os.getuid():
+                      continue
+                  exe = (proc / "exe").resolve(strict=True).name
+                  if exe not in ("node", "nodejs"):
+                      continue
+                  counts["node"] += 1
+                  cwd = (proc / "cwd").resolve(strict=True)
+                  if cwd == active or active in cwd.parents:
+                      counts["active"] += 1
+                  elif root / "releases" in cwd.parents:
+                      counts["other_release"] += 1
+                  elif cwd == root or root in cwd.parents:
+                      counts["app_root"] += 1
+                  else:
+                      counts["outside"] += 1
+              except (OSError, RuntimeError):
+                  counts["unreadable"] += 1
+          print("Own process classification:", counts)
+          PY
+          if ! command -v passenger-status >/dev/null 2>&1; then
+            echo "Passenger status command unavailable"
+          elif ! passenger-status --show=xml >/dev/null 2>&1; then
+            echo "Passenger status inaccessible to SSH account"
+          fi
+          # Inspect only the compiled health handler, never dump source or environment.
+          python3 - "$active/server" "${sha:-}" <<'PY'
+          import pathlib, re, sys
+          root, sha = pathlib.Path(sys.argv[1]), sys.argv[2]
+          matches = 0
+          for path in root.rglob("*"):
+              if path.suffix not in (".js", ".mjs") or not path.is_file():
+                  continue
+              data = path.read_text(errors="replace")
+              if "release_sha" not in data or "cubafood-web" not in data:
+                  continue
+              matches += 1
+              print("Health handler candidate: marker present =", bool(sha and sha in data))
+              print("Health handler candidate: unresolved build variable =", "VITE_CUBAFOOD_RELEASE_SHA" in data)
+          print("Health handler candidates:", matches)
+          PY
+          REMOTE

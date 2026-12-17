@@ -96,3 +96,13 @@ Choisir l'origine qui doit servir `cubafood.ca` :
 
 Indépendamment : consentement/Loi 25 et anti-abus (#14), staging PostgreSQL et
 SMTP pour la PR #17, contrat TAKATAK #161.
+
+
+## 5. Consolidation PR #17 — 2026-12-10
+
+- Manifeste `deploy/cubafood-media.sha256` copié dans la PR #17 après vérification des runs read-only `48657318062` et `48657703659`.
+- `deploy-mochahost.yml` de la PR #17 utilise maintenant le manifest SHA-256 et un repli SCP **lecture seule** depuis la release active MochaHost si le public est incomplet/altéré.
+- `scripts/fingerprint-public-build.mjs` + tests unitaires consolidés dans la PR #17; la CI exécute le test offline et ne dépend d'aucun secret.
+- Aucun DNS, serveur, déploiement, secret, achat ou paiement modifié par cette consolidation.
+
+Les vérifications de #19 révision 4b1db3c2 sont reprises ici, y compris la comparaison des octets, le contrôle des dix URL publiques par empreinte et les vérifications de l’archive de secours. Ne pas réappliquer les mêmes fichiers lors de la mise en production.

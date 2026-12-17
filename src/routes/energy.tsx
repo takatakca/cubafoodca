@@ -150,7 +150,20 @@ function Page() {
               fr: "Besoins indicatifs, sans prétendre à une capacité installée ni à une consommation mesurée. Aucune puissance, aucun coût ni aucune date de livraison ne sont annoncés.",
             })}
           </p>
-          <div className="mt-12 flex flex-wrap gap-4">
+          <aside className="mt-12 max-w-3xl border-l-4 border-primary pl-6">
+            <h2 className="display text-2xl">{t({
+              en: "What would keep the irrigation pump running?",
+              es: "¿Qué hace falta para que siga funcionando la bomba de riego?",
+              fr: "Comment assurer le fonctionnement de la pompe d’irrigation ?",
+            })}</h2>
+            <p className="mt-4 leading-relaxed">{t({
+              en: "Describe when water is needed, how long the pump normally runs and what happens during a power cut. If you can help, specify whether you offer an assessment, equipment, installation or training for local repairs.",
+              es: "Indica cuándo se necesita el agua, cuántas horas suele funcionar la bomba y qué ocurre durante un apagón. Si puedes colaborar, especifica si ofreces una evaluación, equipos, instalación o capacitación para reparaciones locales.",
+              fr: "Indiquez à quel moment il faut irriguer, combien de temps la pompe fonctionne et ce qui se passe en cas de panne. Si vous proposez votre aide, précisez ce que vous pouvez fournir, de l’évaluation des besoins à la formation des personnes qui feront les réparations sur place.",
+            })}</p>
+          </aside>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <ActionLink to="/farmers">{t({ en: "Describe a farm need", es: "Describir una necesidad de la finca", fr: "Décrire un besoin agricole" })}</ActionLink>
             <ActionLink to="/needs">{t({ en: "See the equipment needs", es: "Ver los equipos necesarios", fr: "Voir les besoins en équipement" })}</ActionLink>
             <ActionLink to="/canada" variant="outline">{t({ en: "Share your expertise", es: "Compartir mi experiencia", fr: "Proposer son expertise" })}</ActionLink>
           </div>

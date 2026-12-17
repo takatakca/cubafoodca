@@ -36,7 +36,7 @@ function Page() {
         <>
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label={t({ en: "First name", es: "Nombre", fr: "Prénom" })} required>
-              <TextInput value={v.first_name ?? ""} onChange={(e) => set({ first_name: e.target.value })} required />
+              <TextInput autoComplete="given-name" maxLength={250} pattern=".*\S.*" value={v.first_name ?? ""} onChange={(e) => set({ first_name: e.target.value })} required />
             </Field>
             <Field label={t({ en: "Last name", es: "Apellidos", fr: "Nom" })}>
               <TextInput value={v.last_name ?? ""} onChange={(e) => set({ last_name: e.target.value })} />
@@ -66,6 +66,8 @@ function Page() {
       render: (v, set, toggle) => (
         <>
           <ChipGroup
+            label={t({ en: "Roles that interest you", es: "Funciones que te interesan", fr: "Rôles qui vous intéressent" })}
+            hideLabel
             options={CUBA_ROLES.map((r) => ({ id: r.id, label: t(r.label) }))}
             selected={v.selections}
             onToggle={toggle}
@@ -74,10 +76,10 @@ function Page() {
             <TextInput value={v.profession ?? ""} onChange={(e) => set({ profession: e.target.value })} />
           </Field>
           <Field label={t({ en: "Experience", es: "Experiencia", fr: "Expérience" })}>
-            <TextArea value={v.experience ?? ""} onChange={(e) => set({ experience: e.target.value })} />
+            <TextArea maxLength={4000} value={v.experience ?? ""} onChange={(e) => set({ experience: e.target.value })} />
           </Field>
           <Field label={t({ en: "Skills", es: "Habilidades", fr: "Compétences" })}>
-            <TextArea value={v.skills ?? ""} onChange={(e) => set({ skills: e.target.value })} />
+            <TextArea maxLength={4000} value={v.skills ?? ""} onChange={(e) => set({ skills: e.target.value })} />
           </Field>
         </>
       ),
@@ -91,13 +93,13 @@ function Page() {
             <TextInput value={v.availability ?? ""} onChange={(e) => set({ availability: e.target.value })} />
           </Field>
           <Field label={t({ en: "Message", es: "Mensaje", fr: "Message" })}>
-            <TextArea value={v.message ?? ""} onChange={(e) => set({ message: e.target.value })} />
+            <TextArea maxLength={4000} value={v.message ?? ""} onChange={(e) => set({ message: e.target.value })} />
           </Field>
           <p className="text-xs leading-relaxed opacity-60">
             {t({
               en: "This is a registration of interest. It is not an employment offer and does not guarantee participation.",
               es: "Este es un registro de interés. No es una oferta de empleo ni garantiza la participación.",
-              fr: "Ceci est une inscription d'intérêt, pas une offre d'emploi.",
+              fr: "Vous signalez votre intérêt. Cette démarche ne garantit ni un emploi ni une place dans le projet.",
             })}
           </p>
         </>
@@ -108,16 +110,16 @@ function Page() {
   return (
     <main>
       <EditorialHero
-        eyebrow="CCC — Cooperación Canadá–Cuba"
+        eyebrow={{ en: "CCC — Canada–Cuba cooperation", es: "CCC — Cooperación Canadá–Cuba", fr: "CCC — Coopération Canada–Cuba" }}
         title={{
-          en: "Cuba necesita manos para cultivar su futuro.",
+          en: "Help grow more food in Cuba.",
           es: "Cuba necesita manos para cultivar su futuro.",
-          fr: "Cuba necesita manos para cultivar su futuro.",
+          fr: "Aidez Cuba à produire plus de nourriture.",
         }}
         subtitle={{
-          en: "El proyecto se construye con los cubanos.",
+          en: "Farmers, workers and volunteers in Cuba are shaping this project.",
           es: "El proyecto se construye con los cubanos.",
-          fr: "El proyecto se construye con los cubanos.",
+          fr: "Le projet se construit avec les agriculteurs, les travailleurs et les bénévoles de Cuba.",
         }}
         body={{
           es: "Agricultores, operadores, mecánicos, electricistas, agrónomos, choferes, almaceneros, estudiantes y voluntarios. Si sabes trabajar la tierra o mantener funcionando lo que la hace producir, este proyecto te necesita.",

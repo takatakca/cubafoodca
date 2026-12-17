@@ -1,9 +1,7 @@
-import { supabase } from "@/integrations/supabase/client";
+import { submitIntake } from "./intake.functions";
+import type { IntakeConsent } from "./privacy-consent";
 
-/**
- * Public submission helpers. Every table accepts anonymous inserts only —
- * nothing is readable from the browser, so no visitor data is ever exposed.
- */
+/** Public submissions use the validated server endpoint. */
 
 export type ParticipantSubmission = {
   first_name: string;
@@ -103,28 +101,22 @@ function clean<T extends Record<string, unknown>>(row: T): Defined<T> {
   return out as Defined<T>;
 }
 
-export async function submitParticipant(row: ParticipantSubmission) {
-  const { error } = await supabase.from("participants").insert(clean(row));
-  if (error) throw new Error(error.message);
+export async function submitParticipant(row: ParticipantSubmission, consent: IntakeConsent, attempt: string) {
+  await submitIntake({ data: { table: "participants", row: clean(row), consent, attempt } });
 }
 
-export async function submitPartnerInquiry(row: PartnerSubmission) {
-  const { error } = await supabase.from("partner_inquiries").insert(clean(row));
-  if (error) throw new Error(error.message);
+export async function submitPartnerInquiry(row: PartnerSubmission, consent: IntakeConsent, attempt: string) {
+  await submitIntake({ data: { table: "partner_inquiries", row: clean(row), consent, attempt } });
 }
 
-export async function submitFarmerRegistration(row: FarmerSubmission) {
-  const { error } = await supabase.from("farmer_registrations").insert(clean(row));
-  if (error) throw new Error(error.message);
+export async function submitFarmerRegistration(row: FarmerSubmission, consent: IntakeConsent, attempt: string) {
+  await submitIntake({ data: { table: "farmer_registrations", row: clean(row), consent, attempt } });
 }
 
-export async function submitVolunteerInterest(row: VolunteerSubmission) {
-  const { error } = await supabase.from("volunteer_interest").insert(clean(row));
-  if (error) throw new Error(error.message);
+export async function submitVolunteerInterest(row: VolunteerSubmission, consent: IntakeConsent, attempt: string) {
+  await submitIntake({ data: { table: "volunteer_interest", row: clean(row), consent, attempt } });
 }
 
-/** Only PostgreSQL unique violations count as an existing subscription. */
-export async function subscribeToNewsletter(row: NewsletterSubmission) {
-  const { error } = await supabase.from("newsletter_subscribers").insert(clean(row));
-  if (error && error.code !== "23505") throw new Error(error.message);
+export async function subscribeToNewsletter(row: NewsletterSubmission, consent: IntakeConsent, attempt: string) {
+  await submitIntake({ data: { table: "newsletter_subscribers", row: clean(row), consent, attempt } });
 }

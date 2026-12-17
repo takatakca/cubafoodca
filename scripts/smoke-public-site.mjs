@@ -79,6 +79,11 @@ export async function checkPublishedSite({
   const formSet = new Set(formRoutes);
   const visitedPaths = [];
   const failures = [];
+  const canonicalFailures = [];
+  const landmarkFailures = [];
+  const linkFailures = [];
+  const routes = new Set(servedUrls.map(url => new URL(url).pathname.replace(/\/$/, '') || '/'));
+  let internalLinks = 0;
   // Audit *all* pages even when one fails: a single bad landmark must not hide
   // unrelated canonical, form or content errors. Never issue POST/INSERT.
   // Keep concurrency at three for the shared origin.
@@ -96,12 +101,28 @@ export async function checkPublishedSite({
         assert.match(html, /<title\b/i, `Missing page title at ${path}`);
 
         const mainCount = (html.match(/<main\b/gi) ?? []).length;
-        if (mainCount !== 1) problems.push(`Expected exactly one main landmark at ${path} (found ${mainCount})`);
+        if (mainCount !== 1) { landmarkFailures.push(path); problems.push(`Expected exactly one main landmark at ${path} (found ${mainCount})`); }
         try {
+          const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+          assert.equal(canonicalHref(head, origin), url, `Canonical mismatch at ${path}`);
           assert.equal(canonicalHref(html, origin), url, `Canonical mismatch at ${path}`);
         } catch (error) {
+          canonicalFailures.push(path);
           problems.push(`Canonical at ${path}: ${error instanceof Error ? error.message : String(error)}`);
         }
+      // Resolve internal links locally. Never follow user-supplied destinations.
+      for (const [tag] of html.matchAll(/<a\b[^>]*>/gi)) {
+        const href = attributeValue(tag, "href");
+        if (href === undefined) continue;
+        if (!href.trim() || href.trim() === "#" || !URL.canParse(href, url)) {
+          { linkFailures.push(path); problems.push(`Invalid or unlisted link at ${path}`); }
+          continue;
+        }
+        const target = new URL(href, url);
+        if (target.origin !== origin) continue;
+        internalLinks++;
+        if (!routes.has(target.pathname.replace(/\/$/, "") || "/")) { linkFailures.push(path); problems.push(`Invalid or unlisted link at ${path}`); }
+      }
         if (formSet.has(path)) {
           assert.match(html, /<form(?:\s|>)/i, `Missing SSR form at ${path}`);
           assert.match(html, /\brequired(?:=|\s|>)/i, `No required field at ${path}`);
@@ -126,9 +147,13 @@ export async function checkPublishedSite({
   if (unpublished.status !== 404) failures.push("Unknown journal entry must return actual HTTP 404");
   if (failures.length) {
     // Nonzero exit status preserved. Summarize without suppressing the failures.
-    throw new Error(`Page compliance failures: ${failures.length} findings across ${visitedPaths.length} pages. ${failures.join("; ")}`);
+    const summaries = [];
+    if (canonicalFailures.length) summaries.push(`Missing or incorrect canonical on ${canonicalFailures.length} pages: ${canonicalFailures.sort().join(", ")}`);
+    if (landmarkFailures.length) summaries.push(`Expected one main landmark on ${landmarkFailures.length} pages: ${landmarkFailures.sort().join(", ")}`);
+    if (linkFailures.length) summaries.push(`${linkFailures.length} invalid or unlisted links on ${[...new Set(linkFailures)].sort().join(", ")}`);
+    throw new Error(`Page compliance failures: ${failures.length} findings across ${visitedPaths.length} pages. ${failures.join("; ")}. ${summaries.join(". ")}`);
   }
-  return { verifiedPages: visitedPaths.length, forms: [...formSet], unpublishedStatus: unpublished.status };
+  return { verifiedPages: visitedPaths.length, internalLinks, forms: [...formSet], unpublishedStatus: unpublished.status };
 }
 
 async function main() {
@@ -140,7 +165,7 @@ async function main() {
   }
   const expectedSitemapXml = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
   const result = await checkPublishedSite({ baseUrl, expectedSitemapXml });
-  console.log(`CUBAFOOD smoke PASS: ${result.verifiedPages} published pages, ${result.forms.length} public forms (read-only), unknown article HTTP ${result.unpublishedStatus}`);
+  console.log(`CUBAFOOD smoke PASS: ${result.verifiedPages} published pages, ${result.internalLinks} internal links, ${result.forms.length} public forms (read-only), unknown article HTTP ${result.unpublishedStatus}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

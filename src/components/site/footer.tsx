@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useI18n } from "@/i18n";
 import { PRIMARY_NAV, SECONDARY_NAV, SITE } from "@/content/site";
 import { WhatsAppButton, EmailButton } from "./whatsapp";
+import { PrivacyNotice } from "./privacy-notice";
 
 export function Footer() {
   const { t } = useI18n();
@@ -35,7 +36,7 @@ export function Footer() {
                 ))}
                 <li>
                   <Link to="/contact" className="text-sm opacity-70 hover:opacity-100">
-                    Contact
+                    {t({ en: "Contact", es: "Contacto", fr: "Contact" })}
                   </Link>
                 </li>
               </ul>
@@ -72,6 +73,20 @@ export function Footer() {
             </div>
           </div>
         </div>
+
+        <section className="mt-12 border-t border-cream/15 pt-6" aria-labelledby="privacy-contact">
+          <h2 id="privacy-contact" className="text-sm font-semibold">
+            {t({ fr: "Protection des renseignements personnels", en: "Privacy and personal information", es: "Privacidad y datos personales" })}
+          </h2>
+          <p className="mt-2 text-sm">
+            {t({ fr: "Responsable : Pierre Lévesque", en: "Privacy officer: Pierre Lévesque", es: "Responsable de privacidad: Pierre Lévesque" })}
+          </p>
+          <p className="mt-2 text-sm">
+            {t({ fr: "Pour demander l'accès, la rectification, la suppression de vos renseignements ou le retrait de votre consentement, communiquez avec nous.", en: "Contact us to request access, correction, deletion of your personal information or withdrawal of consent.", es: "Contáctenos para solicitar acceso, rectificación, eliminación de sus datos o retirar su consentimiento." })}
+          </p>
+          <div className="mt-3"><EmailButton /></div>
+          <PrivacyNotice />
+        </section>
 
         <div className="mt-16 flex flex-col gap-3 border-t border-cream/15 pt-8 text-xs opacity-50 md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} CUBAFOOD.CA — {t({ en: "Canada–Cuba agricultural development initiative.", es: "Iniciativa de desarrollo agrícola Canadá–Cuba.", fr: "Initiative de développement agricole Canada–Cuba." })}</p>

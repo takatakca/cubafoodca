@@ -31,6 +31,7 @@ export function FieldMosaic({
         src={pick(i)}
         alt={label}
         loading="lazy"
+        decoding="async"
         className="h-full w-full object-cover transition-transform duration-[1.6s] ease-out group-hover:scale-105"
       />
       <div className="field-fade pointer-events-none absolute inset-0 opacity-60" />

@@ -348,7 +348,7 @@ export function EditorialChapter({
     </div>
   );
 
-  const figure = image ? (
+  const figure = image && isMediaPublished(image) ? (
     <figure className="overflow-hidden rounded-lg bg-current/5">
       <SafeImage src={image} alt={imageAlt ?? t(title)} loading="lazy" className="h-full w-full object-cover" />
     </figure>
@@ -611,21 +611,12 @@ export function MediaStage({
     );
   }
 
-  if (!src) {
+  if (!src) return null;
+
+  if (!isMediaPublished(src) || failed) {
     return (
-      <figure className={cn("overflow-hidden rounded-lg border border-current/15 bg-charcoal text-cream", className)}>
-        <div
-          className="flex aspect-video w-full items-center justify-center bg-cover bg-center p-6"
-          style={poster && isMediaPublished(poster) ? { backgroundImage: `url(${poster})` } : undefined}
-        >
-          <p className="eyebrow rounded-full border border-cream/40 px-4 py-2 text-center">
-            {t({
-              en: "Field documentary — coming soon",
-              es: "Documental de campo — próximamente",
-              fr: "Documentaire de terrain — bientôt",
-            })}
-          </p>
-        </div>
+      <figure className={cn("overflow-hidden rounded-lg bg-charcoal text-cream", className)}>
+        <MediaUnavailable className="aspect-video w-full" />
         {caption ? <figcaption className="p-4 text-sm opacity-70">{t(caption)}</figcaption> : null}
       </figure>
     );

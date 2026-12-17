@@ -103,10 +103,39 @@ function Page() {
         </div>
       </section>
 
+      <section className="bg-sand py-20 text-foreground md:py-28" aria-labelledby="expected-achieved-title">
+        <div className="shell">
+          <p className="eyebrow text-clay">{t({ en: "02 · Expected is not achieved", es: "02 · Esperado no significa logrado", fr: "02 · Attendu ne veut pas dire atteint" })}</p>
+          <h2 id="expected-achieved-title" className="headline mt-6 max-w-4xl text-balance">
+            {t({ en: "Plans and verified results belong in different columns.", es: "Los planes y los resultados verificados van en columnas distintas.", fr: "Les plans et les résultats vérifiés doivent rester distincts." })}
+          </h2>
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            <article className="rounded-lg border border-foreground/20 bg-background p-6 md:p-8">
+              <h3 className="display text-2xl">{t({ en: "Expected outcomes", es: "Resultados esperados", fr: "Résultats attendus" })}</h3>
+              <p className="mt-4 leading-relaxed opacity-80">{t({
+                en: "Goals, intended activities and future targets must be labelled as plans until evidence shows what actually happened.",
+                es: "Los objetivos, las actividades previstas y las metas futuras deben identificarse como planes hasta que existan pruebas de lo que ocurrió realmente.",
+                fr: "Les objectifs, activités prévues et cibles futures doivent être présentés comme des plans tant que des preuves ne démontrent pas ce qui s'est réellement produit.",
+              })}</p>
+              <div className="mt-6"><StatusBadge status="UNDER_EVALUATION" /></div>
+            </article>
+            <article className="rounded-lg border border-foreground/20 bg-background p-6 md:p-8">
+              <h3 className="display text-2xl">{t({ en: "Verified achieved outcomes", es: "Resultados logrados verificados", fr: "Résultats atteints vérifiés" })}</h3>
+              <p className="mt-4 leading-relaxed opacity-80">{t({
+                en: "A result is published as achieved only when it can be tied to dated, attributable evidence. If that evidence is not available, the public status stays unverified or not yet active.",
+                es: "Un resultado se publica como logrado únicamente cuando puede vincularse a pruebas fechadas y atribuibles. Si esas pruebas no están disponibles, el estado público sigue sin verificar o todavía no activo.",
+                fr: "Un résultat n'est publié comme atteint que s'il peut être relié à des preuves datées et attribuables. Sans ces preuves, l'état public demeure non vérifié ou pas encore actif.",
+              })}</p>
+              <div className="mt-6"><StatusBadge status="NOT_YET_ACTIVE" /></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section className="bg-charcoal py-24 text-cream md:py-32">
         <div className="shell grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-24">
           <div>
-            <p className="eyebrow text-secondary">{t({ en: "02 · Reporting without fabrication", es: "02 · Informes sin inventar datos", fr: "02 · Rapporter sans inventer" })}</p>
+            <p className="eyebrow text-secondary">{t({ en: "03 · Reporting without fabrication", es: "03 · Informes sin inventar datos", fr: "03 · Rapporter sans inventer" })}</p>
             <h2 className="poster mt-8 text-balance">{t({ en: "No figures without a source.", es: "Ninguna cifra sin fuente.", fr: "Pas de chiffres sans source." })}</h2>
           </div>
           <div className="lg:pt-8">

@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useI18n, type T } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { participantSubmission } from "@/lib/participant-submission";
 import type { ParticipantRecord } from "@/content/types";
 import { WhatsAppButton } from "./whatsapp";
+import { ConsentFields, readConsentChoice } from "./consent-fields";
+import { consentForMode, type IntakeConsent } from "@/lib/privacy-consent";
 import type { WhatsAppContext } from "@/lib/contact";
 import {
   submitParticipant,
@@ -65,34 +68,41 @@ export function Select({
 }
 
 export function ChipGroup({
+  label,
+  hideLabel = false,
   options,
   selected,
   onToggle,
 }: {
+  label: string;
+  hideLabel?: boolean;
   options: { id: string; label: string }[];
   selected: string[];
   onToggle: (id: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
-      {options.map((o) => {
-        const on = selected.includes(o.id);
-        return (
-          <button
-            key={o.id}
-            type="button"
-            aria-pressed={on}
-            onClick={() => onToggle(o.id)}
-            className={cn(
-              "min-h-11 rounded-full border px-4 py-2.5 text-sm transition-colors",
-              on ? "border-primary bg-primary text-primary-foreground" : "border-input hover:bg-muted",
-            )}
-          >
-            {o.label}
-          </button>
-        );
-      })}
-    </div>
+    <fieldset className="min-w-0">
+      <legend className={hideLabel ? "sr-only" : "eyebrow mb-2 opacity-65"}>{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => {
+          const on = selected.includes(o.id);
+          return (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onToggle(o.id)}
+              className={cn(
+                "min-h-11 rounded-full border px-4 py-2.5 text-sm transition-colors",
+                on ? "border-primary bg-primary text-primary-foreground" : "border-input hover:bg-muted",
+              )}
+            >
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }
 
@@ -127,9 +137,9 @@ function ErrorNote({ message }: { message: string | null }) {
   return (
     <p role="alert" className="mt-4 rounded-md border border-cuba-red/40 bg-cuba-red/5 px-4 py-3 text-sm">
       {t({
-        en: "We could not save your information. Your answers are still here — please try again.",
-        es: "No pudimos guardar tu información. Tus respuestas siguen aquí — inténtalo de nuevo.",
-        fr: "Nous n'avons pas pu enregistrer vos informations. Vos réponses sont conservées — réessayez.",
+        en: "We could not confirm receipt. Your answers are still here. Please try again.",
+        es: "No pudimos confirmar la recepción. Tus respuestas siguen aquí. Vuelve a intentarlo.",
+        fr: "Nous n’avons pas pu confirmer la réception. Vos réponses sont toujours affichées. Veuillez réessayer.",
       })}
     </p>
   );
@@ -147,20 +157,23 @@ function SubmitButton({ pending, label }: { pending: boolean; label: string }) {
   );
 }
 
-function useSubmitter<TRow>(save: (row: TRow) => Promise<void>) {
+function useSubmitter<TRow>(save: (row: TRow, consent: IntakeConsent, attempt: string) => Promise<void>) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const inFlight = useRef(false);
+  // A retry after a lost response reuses this form's nonce. No answers in browser storage.
+  const attempt = useRef<string | null>(null);
 
-  const run = async (row: TRow) => {
+  const run = async (row: TRow, consent: IntakeConsent) => {
     // State updates can batch: guard rapid Enter/click duplicate inserts.
     if (inFlight.current) return;
     inFlight.current = true;
     setPending(true);
     setError(null);
     try {
-      await save(row);
+      attempt.current ??= crypto.randomUUID();
+      await save(row, consent, attempt.current);
       setDone(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "error");
@@ -212,9 +225,11 @@ export function MultiStepForm({
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const { pending, error, done, run } = useSubmitter(submitParticipant);
 
-  // Announce and focus each new step to keyboard and screen-reader users.
+  // Preserve initial page focus. Also announce the first step when going back.
+  const previousStep = useRef(step);
   useEffect(() => {
-    if (step > 0) stepHeadingRef.current?.focus();
+    if (previousStep.current !== step) stepHeadingRef.current?.focus();
+    previousStep.current = step;
   }, [step]);
 
   const set = (patch: Partial<ParticipantRecord>) => setData((d) => ({ ...d, ...patch }));
@@ -222,29 +237,7 @@ export function MultiStepForm({
     setSelections((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
   const record = useMemo(
-    () => ({
-      first_name: data.first_name?.trim() ?? "",
-      last_name: data.last_name ?? "",
-      country,
-      province: data.province,
-      municipality: data.municipality,
-      city: data.city,
-      phone: data.phone,
-      whatsapp: data.whatsapp,
-      email: data.email,
-      preferred_language: lang,
-      participant_type: selections[0] ?? data.participant_type ?? participantTypeFallback,
-      profession: data.profession,
-      skills: selections.join(", "),
-      agricultural_experience: data.experience,
-      organization: data.organization,
-      availability: data.availability,
-      equipment_offered: data.equipment_offered,
-      support_requested: data.support_requested,
-      contribution_types: selections,
-      message: data.message,
-      source_page: sourcePage,
-    }),
+    () => participantSubmission(data, selections, country, lang, participantTypeFallback, sourcePage),
     [data, selections, country, lang, participantTypeFallback, sourcePage],
   );
 
@@ -281,7 +274,7 @@ export function MultiStepForm({
     }
   };
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     // Enter on an early step must never submit a partial record.
     if (!last) {
@@ -293,7 +286,7 @@ export function MultiStepForm({
       setStep(0);
       return;
     }
-    void run(record);
+    void run(record, consentForMode("request", lang, readConsentChoice(e.currentTarget)));
   };
 
   return (
@@ -313,6 +306,7 @@ export function MultiStepForm({
 
       <div className="mt-6 space-y-5">{current.render({ ...data, selections }, set, toggle)}</div>
 
+      {last ? <ConsentFields mode="request" /> : null}
       <ErrorNote message={error} />
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -345,7 +339,7 @@ export function MultiStepForm({
 /* ------------------------------ farmer form ------------------------------ */
 
 export function FarmerForm({ provinces }: { provinces: string[] }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [f, setF] = useState<Record<string, string>>({});
   const { pending, error, done, run } = useSubmitter(submitFarmerRegistration);
   const on = (k: string) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }));
@@ -385,7 +379,7 @@ export function FarmerForm({ provinces }: { provinces: string[] }) {
           storage: f["storage"],
           collaboration_interest: f["collaboration_interest"],
           message: f["message"],
-        });
+        }, consentForMode("request", lang, readConsentChoice(e.currentTarget)));
       }}
     >
       <h3 className="display text-2xl">
@@ -452,6 +446,7 @@ export function FarmerForm({ provinces }: { provinces: string[] }) {
           <TextArea value={f["message"] ?? ""} onChange={on("message")} />
         </Field>
       </div>
+      <ConsentFields mode="request" />
       <ErrorNote message={error} />
       <div className="mt-7 flex flex-wrap gap-3">
         <SubmitButton pending={pending} label={t({ en: "Register as a farmer", es: "Registrarme como agricultor", fr: "M'inscrire" })} />
@@ -470,7 +465,7 @@ export function PartnerForm({
   sourcePage: string;
   contributionOptions: { id: string; label: string }[];
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [f, setF] = useState<Record<string, string>>({});
   const [types, setTypes] = useState<string[]>([]);
   const { pending, error, done, run } = useSubmitter(submitPartnerInquiry);
@@ -514,7 +509,7 @@ export function PartnerForm({
           expertise_description: f["expertise_description"],
           message: f["message"],
           source_page: sourcePage,
-        });
+        }, consentForMode("request", lang, readConsentChoice(e.currentTarget)));
       }}
     >
       <h3 className="display text-2xl">
@@ -553,13 +548,12 @@ export function PartnerForm({
         </Field>
       </div>
       <div className="mt-6 space-y-5">
-        <Field label={t({ en: "How could you contribute?", es: "¿Cómo podría contribuir?", fr: "Comment pouvez-vous contribuer ?" })}>
-          <ChipGroup
-            options={contributionOptions}
-            selected={types}
-            onToggle={(id) => setTypes((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))}
-          />
-        </Field>
+        <ChipGroup
+          label={t({ en: "How could you contribute?", es: "¿Cómo podría contribuir?", fr: "Comment pouvez-vous contribuer ?" })}
+          options={contributionOptions}
+          selected={types}
+          onToggle={(id) => setTypes((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))}
+        />
         <Field label={t({ en: "Equipment description", es: "Descripción de equipos", fr: "Description de l'équipement" })}>
           <TextArea value={f["equipment_description"] ?? ""} onChange={on("equipment_description")} />
         </Field>
@@ -570,6 +564,7 @@ export function PartnerForm({
           <TextArea value={f["message"] ?? ""} onChange={on("message")} />
         </Field>
       </div>
+      <ConsentFields mode="request" />
       <ErrorNote message={error} />
       <div className="mt-7 flex flex-wrap gap-3">
         <SubmitButton pending={pending} label={t({ en: "Send inquiry", es: "Enviar consulta", fr: "Envoyer" })} />
@@ -582,7 +577,7 @@ export function PartnerForm({
 /* ----------------------------- volunteer form ---------------------------- */
 
 export function VolunteerForm({ categories }: { categories: { id: string; label: string }[] }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [f, setF] = useState<Record<string, string>>({});
   const [cats, setCats] = useState<string[]>([]);
   const { pending, error, done, run } = useSubmitter(submitVolunteerInterest);
@@ -619,7 +614,7 @@ export function VolunteerForm({ categories }: { categories: { id: string; label:
           volunteer_categories: cats,
           availability: f["availability"],
           message: f["message"],
-        });
+        }, consentForMode("request", lang, readConsentChoice(e.currentTarget)));
       }}
     >
       <h3 className="display text-2xl">
@@ -652,13 +647,12 @@ export function VolunteerForm({ categories }: { categories: { id: string; label:
         </Field>
       </div>
       <div className="mt-6 space-y-5">
-        <Field label={t({ en: "Where could you help?", es: "¿Dónde podrías ayudar?", fr: "Où pourriez-vous aider ?" })}>
-          <ChipGroup
-            options={categories}
-            selected={cats}
-            onToggle={(id) => setCats((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))}
-          />
-        </Field>
+        <ChipGroup
+          label={t({ en: "Where could you help?", es: "¿Dónde podrías ayudar?", fr: "Où pourriez-vous aider ?" })}
+          options={categories}
+          selected={cats}
+          onToggle={(id) => setCats((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))}
+        />
         <Field label={t({ en: "Professional background", es: "Experiencia profesional", fr: "Parcours professionnel" })}>
           <TextArea value={f["professional_background"] ?? ""} onChange={on("professional_background")} />
         </Field>
@@ -669,6 +663,7 @@ export function VolunteerForm({ categories }: { categories: { id: string; label:
           <TextArea value={f["message"] ?? ""} onChange={on("message")} />
         </Field>
       </div>
+      <ConsentFields mode="request" />
       <ErrorNote message={error} />
       <div className="mt-7 flex flex-wrap gap-3">
         <SubmitButton pending={pending} label={t({ en: "I can volunteer", es: "Puedo ser voluntario", fr: "Je peux aider" })} />
@@ -708,7 +703,7 @@ export function NewsletterForm({ sourcePage }: { sourcePage: string }) {
           country: f["country"],
           preferred_language: lang,
           source_page: sourcePage,
-        });
+        }, consentForMode("newsletter", lang, readConsentChoice(e.currentTarget)));
       }}
     >
       <TextInput
@@ -727,7 +722,8 @@ export function NewsletterForm({ sourcePage }: { sourcePage: string }) {
       />
       <SubmitButton pending={pending} label={t({ en: "Follow the project", es: "Seguir el proyecto", fr: "Suivre le projet" })} />
       <div className="sm:col-span-3">
-        <ErrorNote message={error} />
+        <ConsentFields mode="newsletter" />
+      <ErrorNote message={error} />
       </div>
     </form>
   );

@@ -4,7 +4,7 @@ import { isMediaPublished } from "@/lib/media-availability";
 import { cn } from "@/lib/utils";
 
 /** Honest placeholder used wherever a project media file is not published or fails to load. */
-export function MediaUnavailable({ className }: { className?: string | undefined }) {
+export function MediaUnavailable({ className, failed = false }: { className?: string | undefined; failed?: boolean }) {
   const { t } = useI18n();
   return (
     <div
@@ -12,7 +12,11 @@ export function MediaUnavailable({ className }: { className?: string | undefined
       className={cn("flex items-center justify-center bg-charcoal p-6 text-center text-cream", className)}
     >
       <p className="eyebrow max-w-xs opacity-70">
-        {t({
+        {t(failed ? {
+          en: "This field recording could not be loaded.",
+          es: "No se pudo cargar este archivo de la visita.",
+          fr: "Impossible de charger ce document de terrain.",
+        } : {
           en: "Field footage will appear here once the project team publishes the files.",
           es: "Las imágenes de campo aparecerán aquí cuando el equipo del proyecto publique los archivos.",
           fr: "Les images de terrain apparaîtront ici dès que l'équipe du projet aura publié les fichiers.",
@@ -73,7 +77,7 @@ export function SafeVideo({ src, poster, decorative, videoRef, className, onErro
   }, [autoPlay]);
 
   if (!src || !isMediaPublished(src) || failed) {
-    return decorative ? <BlankMedia className={className} /> : <MediaUnavailable className={className} />;
+    return decorative ? <BlankMedia className={className} /> : <MediaUnavailable className={className} failed={failed} />;
   }
 
   return (
@@ -118,7 +122,7 @@ export function SafeImage({ src, alt, className, fallback, onError, ...rest }: S
 
   if (!src || !isMediaPublished(src) || failed) {
     const mode = fallback ?? (alt ? "notice" : "blank");
-    return mode === "notice" ? <MediaUnavailable className={className} /> : <BlankMedia className={className} />;
+    return mode === "notice" ? <MediaUnavailable className={className} failed={failed} /> : <BlankMedia className={className} />;
   }
 
   return (

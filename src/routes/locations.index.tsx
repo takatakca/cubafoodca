@@ -1,3 +1,4 @@
+import { isMediaPublished } from "@/lib/media-availability";
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/i18n";
 import { SITE } from "@/content/site";
@@ -64,7 +65,7 @@ function Page() {
           />
           <div className="mt-14 grid gap-7 lg:grid-cols-2">
             <article className="overflow-hidden bg-card">
-              <SafeImage src={FIELD_MEDIA.clip1.poster} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+              {isMediaPublished(FIELD_MEDIA.clip1.poster) && <SafeImage src={FIELD_MEDIA.clip1.poster} alt="" loading="lazy" className="aspect-video w-full object-cover" />}
               <div className="p-8 md:p-10">
                 <p className="eyebrow text-clay">01 · MATANZAS</p>
                 <h3 className="display mt-6 text-4xl md:text-5xl">MATANZAS</h3>

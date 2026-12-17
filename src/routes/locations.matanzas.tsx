@@ -1,3 +1,4 @@
+import { isMediaPublished } from "@/lib/media-availability";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useI18n } from "@/i18n";
 import {
@@ -494,18 +495,18 @@ function Page() {
               </div>
             ))}
           </div>
-          <div className="mt-12">
+          {isMediaPublished(FIELD_MEDIA.clip3.src) && <div className="mt-12">
             <MediaStage
               src={FIELD_MEDIA.clip3.src}
               poster={FIELD_MEDIA.clip3.poster}
-              title="Field documentation — Matanzas project area"
+              title={t({ en: "Matanzas field visit", fr: "Visite de terrain à Matanzas", es: "Visita de campo en Matanzas" })}
               caption={{
                 en: "Unedited field documentation. No person shown is presented as project staff.",
                 es: "Documentación de campo sin editar. Ninguna persona mostrada se presenta como personal del proyecto.",
                 fr: "Documentation brute. Aucune personne montrée n'est présentée comme membre du projet.",
               }}
             />
-          </div>
+          </div>}
         </div>
       </section>
 

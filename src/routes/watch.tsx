@@ -1,3 +1,4 @@
+import { FieldVisit } from "@/components/site/field-visit";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/i18n";
@@ -24,6 +25,8 @@ function Page() {
   const films = VIDEOS.filter((video) => Boolean(video.src) && !video.comingSoon && isMediaPublished(video.src));
   const [activeId, setActiveId] = useState(films[0]?.id ?? "");
   const active = films.find((film) => film.id === activeId) ?? films[0];
+
+  if (!active) return <FieldVisit />;
 
   return (
     <main>

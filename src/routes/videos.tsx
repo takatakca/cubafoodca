@@ -1,3 +1,4 @@
+import { FieldVisit } from "@/components/site/field-visit";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/i18n";
@@ -5,7 +6,7 @@ import { VIDEOS, VIDEO_CATEGORIES, FIELD_MEDIA } from "@/content/media";
 import { EditorialHero, SectionIntro, StatusBadge } from "@/components/site/editorial";
 import { ActionLink } from "@/components/site/primitives";
 import { isMediaPublished } from "@/lib/media-availability";
-import { SafeImage, SafeVideo } from "@/components/site/safe-media";
+import { SafeVideo } from "@/components/site/safe-media";
 
 export const Route = createFileRoute("/videos")({
   head: () => ({
@@ -13,7 +14,7 @@ export const Route = createFileRoute("/videos")({
       { title: "Films et vidéos de terrain | CUBAFOOD.CA" },
       {
         name: "description",
-        content: "Authentic field footage from the CUBAFOOD.CA agricultural development area in Matanzas. Browse available recordings and clearly marked upcoming interviews.",
+        content: "Authentic field footage from the CUBAFOOD.CA agricultural development area in Matanzas. Explore the team's original recordings and written field journal.",
       },
       { property: "og:title", content: "From the land — CUBAFOOD.CA" },
       { property: "og:type", content: "website" },
@@ -26,20 +27,21 @@ function Page() {
   const { t } = useI18n();
   const [category, setCategory] = useState("all");
   const published = VIDEOS.filter((video) => !video.comingSoon && video.src && isMediaPublished(video.src));
-  const upcoming = VIDEOS.filter((video) => video.comingSoon);
+  const categories = VIDEO_CATEGORIES.filter((item) => published.some((video) => video.category === item.id));
   const available = published.filter((video) => category === "all" || video.category === category);
   const lead = published[0];
+  if (!lead) return <FieldVisit />;
 
   return (
     <main>
       <EditorialHero
         eyebrow={{ en: "CUBAFOOD · Field recordings", es: "CUBAFOOD · Grabaciones de campo", fr: "CUBAFOOD · Images de terrain" }}
-        title={{ en: "See the place. Not a promise.", es: "Conoce el lugar. No una promesa.", fr: "Voir le terrain. Pas une promesse." }}
+        title={{ en: "A visit to Matanzas.", es: "Una visita a Matanzas.", fr: "Une visite à Matanzas." }}
         subtitle={{ en: "Real images from Matanzas.", es: "Imágenes reales de Matanzas.", fr: "Des images réelles de Matanzas." }}
         body={{
-          en: "Original field recordings provided by the project team. We distinguish footage already available from stories not yet filmed. Nothing here is presented as proof of a completed harvest.",
-          es: "Grabaciones originales de campo facilitadas por el equipo del proyecto. Distinguimos las imágenes disponibles de las historias aún por filmar. Ninguna imagen constituye prueba de una cosecha realizada.",
-          fr: "Des images de terrain fournies par l'équipe du projet. Nous distinguons les séquences disponibles des reportages qui restent à tourner. Aucune image n'est présentée comme la preuve d'une récolte réalisée.",
+          en: "Original field recordings provided by the project team. Nothing here is presented as proof of a completed harvest.",
+          es: "Grabaciones originales de campo facilitadas por el equipo del proyecto. Ninguna imagen constituye prueba de una cosecha realizada.",
+          fr: "Des images de terrain fournies par l'équipe du projet. Aucune image n'est présentée comme la preuve d'une récolte réalisée.",
         }}
         statuses={["PROJECT_FACT", "AWAITING_APPROVAL"]}
         media={{ video: FIELD_MEDIA.clip1.src, poster: FIELD_MEDIA.clip1.poster }}
@@ -81,7 +83,7 @@ function Page() {
         </section>
       ) : null}
 
-      <section className="bg-background py-18 md:py-28" aria-labelledby="film-archive">
+      <section className="bg-background py-18 md:py-28" aria-label={t({ en: "Published recordings", es: "Grabaciones publicadas", fr: "Vidéos publiées" })}>
         <div className="shell">
           <SectionIntro
             eyebrow={{ en: "The archive · Available now", es: "Archivo · Disponible", fr: "Archives · À regarder" }}
@@ -94,7 +96,7 @@ function Page() {
           />
 
           <div className="mt-12 flex flex-wrap gap-2" role="group" aria-label={t({ en: "Filter videos by category", es: "Filtrar videos por categoría", fr: "Filtrer les vidéos par catégorie" })}>
-            {[{ id: "all", label: { en: "All recordings", es: "Todas las grabaciones", fr: "Toutes les vidéos" } }, ...VIDEO_CATEGORIES].map((c) => (
+            {[{ id: "all", label: { en: "All recordings", es: "Todas las grabaciones", fr: "Toutes les vidéos" } }, ...categories].map((c) => (
               <button
                 key={c.id}
                 type="button"
@@ -144,34 +146,9 @@ function Page() {
         </div>
       </section>
 
-      <section className="bg-soil py-20 text-soil-foreground md:py-28">
-        <div className="shell">
-          <SectionIntro
-            eyebrow={{ en: "Coming later · Not published", es: "Próximamente · Sin publicar", fr: "À venir · Non publié" }}
-            title={{ en: "The stories still to tell.", es: "Historias que aún faltan por contar.", fr: "Les récits encore à documenter." }}
-            lede={{
-              en: "Future interview and reportage concepts. These videos do not exist in the published archive yet.",
-              es: "Ideas de futuras entrevistas y reportajes. Estos videos todavía no existen en el archivo publicado.",
-              fr: "Projets d'entrevues et de reportages. Ces vidéos ne font pas encore partie des archives publiées.",
-            }}
-          />
-          <div className="mt-12 grid gap-px bg-cream/20 md:grid-cols-3">
-            {upcoming.map((video, i) => (
-              <article key={video.id} className="bg-soil p-7 md:p-9">
-                <span className="display text-5xl text-clay">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="display mt-10 text-2xl">{t(video.title)}</h3>
-                <p className="mt-5 text-sm leading-relaxed opacity-75">{t(video.description)}</p>
-                <div className="mt-8"><StatusBadge status="NOT_YET_ACTIVE" /></div>
-              </article>
-            ))}
-          </div>
-          <div className="mt-12">
-            <ActionLink to="/contact" variant="outline">
-              {t({ en: "Get in touch", es: "Contactar", fr: "Entrer en contact" })}
-            </ActionLink>
-          </div>
-        </div>
-      </section>
+      <div className="shell pb-16">
+        <ActionLink to="/journal">{t({ en: "Read the field journal", es: "Leer el diario de campo", fr: "Lire le carnet de terrain" })}</ActionLink>
+      </div>
     </main>
   );
 }

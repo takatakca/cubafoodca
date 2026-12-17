@@ -45,6 +45,7 @@ test("the only remote access before preflight is read-only media retrieval", () 
   const preflightIndex = workflow.indexOf("- name: Verify built release identity before remote deployment mutation");
 
   assert.ok(mediaSeedIndex >= 0 && mediaSeedIndex < preflightIndex);
+  assert.ok(mediaSeedIndex < workflow.indexOf("- name: Build Node.js Nitro release"));
   assert.ok(mediaSeed.length > 0, "Missing media seed step");
   assert.match(mediaSeed, /\bscp -4 -q -P "\$CUBAFOOD_PORT"/);
   assert.match(
@@ -59,13 +60,32 @@ test("the only remote access before preflight is read-only media retrieval", () 
 
 test("rollback does not rewind a release that never activated", () => {
   assert.ok(rollback.length > 0, "Missing rollback step");
-  assert.match(rollback, /TARGET_RELEASE="\$APP_ROOT\/releases\/\$RELEASE_ID"/);
-  assert.match(rollback, /CURRENT_RELEASE="\$\(readlink -f "\$APP_ROOT\/current" \|\| true\)"/);
-  assert.match(rollback, /if \[ "\$CURRENT_RELEASE" != "\$TARGET_RELEASE" \]; then/);
-  assert.match(rollback, /Failed deployment never became current; leaving the active release unchanged\./);
-  assert.match(rollback, /APP_ROOT='\$CUBAFOOD_APP_ROOT' RELEASE_ID='\$RELEASE_ID' bash -s/);
-
-  const guardIndex = rollback.indexOf('if [ "$CURRENT_RELEASE" != "$TARGET_RELEASE" ]; then');
-  const rollbackSwitchIndex = rollback.indexOf('ln -s "$PREVIOUS_RELEASE" "$APP_ROOT/current.new"');
-  assert.ok(guardIndex >= 0 && rollbackSwitchIndex > guardIndex);
+  assert.match(rollback, /APP_ROOT='\$CUBAFOOD_APP_ROOT' RELEASE_ID='\$RELEASE_ID' bash -s" \\\n\s+< deploy\/mochahost\/automatic-rollback\.sh\)"/);
+  assert.ok(rollback.includes("failure() && env.ACTIVATION_ATTEMPTED == 'true'"));
+  assert.ok(rollback.includes("for attempt in 1 2 3 4 5; do"));
+  assert.ok(rollback.includes("[[ \"$sha\" =~ ^[a-f0-9]{40}$ ]]"));
+  assert.ok(rollback.includes("[[ \"$status\" == 124 || \"$status\" == 255 ]] || break"));
+  const payload = readFileSync(new URL("../deploy/mochahost/automatic-rollback.sh", import.meta.url), "utf8");
+  const ordered = [
+    'set -euo pipefail',
+    'exit 3',
+    'root="$(readlink -e "$APP_ROOT")"',
+    'mkdir "$root/.manual-release.lock" || refuse',
+    'candidate="$root/releases/$RELEASE_ID"',
+    '[[ -L "$root/current" && "$(readlink -e "$root/current")" = "$candidate" ]] ||\n  refuse "current is not this attempt"',
+    'previous="$(cat "$candidate/.rollback-target")"',
+    '"$(readlink -e "$root/previous")" = "$previous" ]] ||\n  refuse "previous is not the pinned release"',
+    '[[ "$sha" = "${id%%-*}" && ! "$sha" =~ ^0+$ ]] || refuse "previous SHA mismatch"',
+    'ln -sfnT "$previous" "$root/current.new"',
+    'mv -Tf "$root/current.new" "$root/current"',
+    'test "$(readlink -e "$root/current")" = "$previous"',
+    'touch "$root/tmp/restart.txt"',
+  ];
+  let last = -1;
+  for (const command of ordered) {
+    const position = payload.indexOf(command);
+    assert.ok(position > last, "Missing or out-of-order rollback guard: " + command);
+    last = position;
+  }
+  assert.doesNotMatch(payload.slice(0, payload.indexOf('ln -sfnT')), /^\s*(?:ln|mv|rm|touch)\s/m);
 });
