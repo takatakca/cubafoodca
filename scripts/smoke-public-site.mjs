@@ -77,70 +77,83 @@ export async function checkPublishedSite({
   assert.ok(servedUrls.length >= minPages, "Unexpectedly small sitemap");
 
   const formSet = new Set(formRoutes);
-  const pages = [];
+  const visitedPaths = [];
+  const failures = [];
   const canonicalFailures = [];
   const landmarkFailures = [];
   const linkFailures = [];
-  const routes = new Set(servedUrls.map(url => new URL(url).pathname));
+  const routes = new Set(servedUrls.map(url => new URL(url).pathname.replace(/\/$/, '') || '/'));
   let internalLinks = 0;
-  // Limit parallelism on the shared hosting account; no POST/INSERT is issued.
+  // Audit *all* pages even when one fails: a single bad landmark must not hide
+  // unrelated canonical, form or content errors. Never issue POST/INSERT.
+  // Keep concurrency at three for the shared origin.
   for (let i = 0; i < servedUrls.length; i += 3) {
     const group = servedUrls.slice(i, i + 3);
     const results = await Promise.all(group.map(async (url) => {
       const path = new URL(url).pathname;
-      const res = await request(path);
-      assert.equal(res.status, 200, `Public page ${path} returned ${res.status}`);
-      assert.match(res.headers.get("content-type") ?? "", /text\/html/i, `Expected HTML at ${path}`);
-      const html = await res.text();
-      assert.match(html, /<html\b/i, `Missing document shell at ${path}`);
-      assert.match(html, /<title\b/i, `Missing page title at ${path}`);
+      const problems = [];
       try {
-        const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
-        assert.equal(canonicalHref(head, origin), url);
-        assert.equal(canonicalHref(html, origin), url);
-      } catch {
-        // Still check the remaining routes, form shells and the genuine 404.
-        canonicalFailures.push(path);
-      }
-      if ((html.match(/<main(?:\s|>)/gi) ?? []).length !== 1) landmarkFailures.push(path);
+        const res = await request(path);
+        assert.equal(res.status, 200, `Public page ${path} returned ${res.status}`);
+        assert.match(res.headers.get("content-type") ?? "", /text\/html/i, `Expected HTML at ${path}`);
+        const html = await res.text();
+        assert.match(html, /<html\b/i, `Missing document shell at ${path}`);
+        assert.match(html, /<title\b/i, `Missing page title at ${path}`);
+
+        const mainCount = (html.match(/<main\b/gi) ?? []).length;
+        if (mainCount !== 1) { landmarkFailures.push(path); problems.push(`Expected exactly one main landmark at ${path} (found ${mainCount})`); }
+        try {
+          const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+          assert.equal(canonicalHref(head, origin), url, `Canonical mismatch at ${path}`);
+          assert.equal(canonicalHref(html, origin), url, `Canonical mismatch at ${path}`);
+        } catch (error) {
+          canonicalFailures.push(path);
+          problems.push(`Canonical at ${path}: ${error instanceof Error ? error.message : String(error)}`);
+        }
       // Resolve internal links locally. Never follow user-supplied destinations.
       for (const [tag] of html.matchAll(/<a\b[^>]*>/gi)) {
         const href = attributeValue(tag, "href");
         if (href === undefined) continue;
         if (!href.trim() || href.trim() === "#" || !URL.canParse(href, url)) {
-          linkFailures.push(path);
+          { linkFailures.push(path); problems.push(`Invalid or unlisted link at ${path}`); }
           continue;
         }
         const target = new URL(href, url);
         if (target.origin !== origin) continue;
         internalLinks++;
-        if (!routes.has(target.pathname.replace(/\/$/, "") || "/")) linkFailures.push(path);
+        if (!routes.has(target.pathname.replace(/\/$/, "") || "/")) { linkFailures.push(path); problems.push(`Invalid or unlisted link at ${path}`); }
       }
-      if (formSet.has(path)) {
-        assert.match(html, /<form(?:\s|>)/i, `Missing SSR form at ${path}`);
-        assert.match(html, /\brequired(?:=|\s|>)/i, `No required field at ${path}`);
+        if (formSet.has(path)) {
+          assert.match(html, /<form(?:\s|>)/i, `Missing SSR form at ${path}`);
+          assert.match(html, /\brequired(?:=|\s|>)/i, `No required field at ${path}`);
+        }
+        if (path === VOLUNTEER_INFO_ROUTE) {
+          assert.ok(html.includes("/cuba") && html.includes("/canada"), "Volunteer orientation must link to Cuba and Canada");
+        }
+      } catch (error) {
+        problems.push(error instanceof Error ? error.message : String(error));
       }
-      if (path === VOLUNTEER_INFO_ROUTE) {
-        // This editorial orientation page routes visitors to Cuba/Canada;
-        // it has no dedicated form pending approved intake safeguards.
-        assert.ok(html.includes("/cuba") && html.includes("/canada"), "Volunteer orientation must link to Cuba and Canada");
-      }
-      return path;
+      return { path, problems };
     }));
-    pages.push(...results);
+    for (const result of results) {
+      visitedPaths.push(result.path);
+      failures.push(...result.problems);
+    }
   }
-  for (const path of formSet) assert.ok(pages.includes(path), `Form route absent from sitemap: ${path}`);
-
+  for (const path of formSet) {
+    if (!visitedPaths.includes(path)) failures.push(`Form route absent from sitemap: ${path}`);
+  }
   const unpublished = await request(unpublishedPath);
-  assert.equal(unpublished.status, 404, "Unknown journal entry must return actual HTTP 404");
-  const problems = [];
-  if (canonicalFailures.length) problems.push(`Missing or incorrect canonical on ${canonicalFailures.length} pages: ${canonicalFailures.sort().join(", ")}`);
-  if (landmarkFailures.length) problems.push(`Expected one main landmark on ${landmarkFailures.length} pages: ${landmarkFailures.sort().join(", ")}`);
-  if (linkFailures.length) problems.push(`${linkFailures.length} invalid or unlisted links on ${[...new Set(linkFailures)].sort().join(", ")}`);
-  if (problems.length) {
-    throw new Error(`GET ${pages.length} pages and ${formSet.size} forms OK, unknown journal 404 OK, ${internalLinks} internal links checked. ${problems.join(". ")}`);
+  if (unpublished.status !== 404) failures.push("Unknown journal entry must return actual HTTP 404");
+  if (failures.length) {
+    // Nonzero exit status preserved. Summarize without suppressing the failures.
+    const summaries = [];
+    if (canonicalFailures.length) summaries.push(`Missing or incorrect canonical on ${canonicalFailures.length} pages: ${canonicalFailures.sort().join(", ")}`);
+    if (landmarkFailures.length) summaries.push(`Expected one main landmark on ${landmarkFailures.length} pages: ${landmarkFailures.sort().join(", ")}`);
+    if (linkFailures.length) summaries.push(`${linkFailures.length} invalid or unlisted links on ${[...new Set(linkFailures)].sort().join(", ")}`);
+    throw new Error(`Page compliance failures: ${failures.length} findings across ${visitedPaths.length} pages. ${failures.join("; ")}. ${summaries.join(". ")}`);
   }
-  return { verifiedPages: pages.length, internalLinks, forms: [...formSet], unpublishedStatus: unpublished.status };
+  return { verifiedPages: visitedPaths.length, internalLinks, forms: [...formSet], unpublishedStatus: unpublished.status };
 }
 
 async function main() {

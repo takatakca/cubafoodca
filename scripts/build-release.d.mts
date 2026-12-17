@@ -1,1 +1,1 @@
-export function buildRelease(explicit: string | undefined, sourceCommit: string | undefined): string | null;
+export function buildRelease(explicit: string | undefined, sourceCommit?: string): string | null;

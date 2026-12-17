@@ -33,7 +33,7 @@ function Page() {
       <EditorialHero
         eyebrow={{ en: "CCC · Screening room", es: "CCC · Sala de proyección", fr: "CCC · Salle de projection" }}
         title={{ en: "Watch the land speak.", es: "Deja que la tierra cuente su historia.", fr: "Laissez le terrain raconter son histoire." }}
-        subtitle={{ en: "Available field recordings.", es: "Grabaciones de campo disponibles.", fr: "Séquences de terrain disponibles." }}
+        subtitle={films.length ? { en: "Available field recordings.", es: "Grabaciones de campo disponibles.", fr: "Séquences de terrain disponibles." } : { en: "Field recordings are being prepared.", es: "Las grabaciones de campo están en preparación.", fr: "Les séquences de terrain sont en préparation." }}
         body={{
           en: "A film-first experience of documented project footage, not simulated agricultural operations. Choose a sequence below and press play.",
           es: "Una experiencia visual basada en imágenes reales del proyecto, no en operaciones agrícolas simuladas. Elige una secuencia y pulsa reproducir.",

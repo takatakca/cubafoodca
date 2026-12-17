@@ -14,12 +14,12 @@ async function check(path, expected) {
   });
   assert.equal(response.status, expected ? 200 : 404, path);
   const html = await response.text();
+  assert.equal((html.match(/<main(?:\s|>)/gi) ?? []).length, 1, "Main landmark count at " + path);
   const links = [...html.matchAll(/<link\b[^>]*>/gi)]
     .map(([tag]) => tag)
     .filter((tag) => /\srel=["']canonical["']/i.test(tag));
   assert.equal(links.length, expected ? 1 : 0, "Canonical count at " + path);
   if (expected) {
-    assert.equal((html.match(/<main(?:\s|>)/gi) ?? []).length, 1, "Main landmark count at " + path);
     assert.ok(!html.includes('data-media-fallback="notice"'), "Unpublished media slot at " + path);
     for (const [, raw] of html.matchAll(/<a\b[^>]*?\shref=["']([^"']*)["']/gi)) {
       assert.ok(raw && raw !== "#", "Empty link at " + path);
