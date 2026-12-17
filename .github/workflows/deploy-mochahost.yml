@@ -198,7 +198,7 @@ jobs:
           CUBAFOOD_MEDIA_DIR: public/media/cubafood
         run: bash scripts/build-field-release.sh
 
-      - name: Verify built release identity before any SSH or activation
+      - name: Verify built release identity before remote deployment mutation
         shell: bash
         run: |
           set -euo pipefail
