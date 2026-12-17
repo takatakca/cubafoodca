@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const workflow = readFileSync(new URL("../.github/workflows/deploy-mochahost.yml", import.meta.url), "utf8");
 const trigger = workflow.match(/^on:\n([\s\S]*?)^permissions:/m)?.[1] ?? "";
-const preflight = workflow.match(/      - name: Verify built release identity before any SSH or activation\n([\s\S]*?)(?=\n      - name:|\n      # Build|$)/)?.[0] ?? "";
+const preflight = workflow.match(/      - name: Verify built release identity before remote deployment mutation\n([\s\S]*?)(?=\n      - name:|\n      # Build|$)/)?.[0] ?? "";
 const mediaSeed = workflow.match(/      - name: Seed CUBAFOOD media before Nitro build\n([\s\S]*?)(?=\n      - name:|\n      # Build|$)/)?.[0] ?? "";
 const rollback = workflow.match(/      - name: Roll back failed activation\n([\s\S]*?)(?=\n      - name: Verify rollback health|$)/)?.[0] ?? "";
 
@@ -20,7 +20,7 @@ test("the immutable release SHA is injected at build time", () => {
 
 test("preflight runs after build and before every remote deployment mutation", () => {
   const buildIndex = workflow.indexOf("- name: Build Node.js Nitro release");
-  const preflightIndex = workflow.indexOf("- name: Verify built release identity before any SSH or activation");
+  const preflightIndex = workflow.indexOf("- name: Verify built release identity before remote deployment mutation");
   const verifySshIndex = workflow.indexOf("- name: Verify SSH access");
   const prepareIndex = workflow.indexOf("- name: Prepare remote deployment folders");
   const uploadIndex = workflow.indexOf("- name: Upload release archive");
@@ -42,7 +42,7 @@ test("preflight runs after build and before every remote deployment mutation", (
 
 test("the only remote access before preflight is read-only media retrieval", () => {
   const mediaSeedIndex = workflow.indexOf("- name: Seed CUBAFOOD media before Nitro build");
-  const preflightIndex = workflow.indexOf("- name: Verify built release identity before any SSH or activation");
+  const preflightIndex = workflow.indexOf("- name: Verify built release identity before remote deployment mutation");
 
   assert.ok(mediaSeedIndex >= 0 && mediaSeedIndex < preflightIndex);
   assert.ok(mediaSeedIndex < workflow.indexOf("- name: Build Node.js Nitro release"));
